@@ -19,6 +19,16 @@ function cssBesideItsModule(asset: { names: string[]; originalFileNames: string[
   return 'assets/[name]-[hash][extname]';
 }
 
+// A component's module is `components/I9kButton.js`, where the `./components/*` export looks.
+// Since Vite 8.4 an SFC and its `<script>` sub-module are both named `I9kButton.vue`, so the
+// sub-module is told apart by its query (`?vue&type=script&setup=true&lang.ts`).
+function moduleBesideItsSource(chunk: { name: string; facadeModuleId: string | null }) {
+  if (!chunk.name.endsWith('.vue')) return '[name].js';
+  const base = chunk.name.slice(0, -'.vue'.length);
+  const query = chunk.facadeModuleId?.split('?')[1];
+  return query ? `${base}.vue_${query.replace(/\W+/g, '_')}.js` : `${base}.js`;
+}
+
 export default defineConfig({
   plugins: [vue(), injectChunkCss()],
   css: {
@@ -57,7 +67,7 @@ export default defineConfig({
         // One module per source file, so a consumer imports one component and its styles alone.
         preserveModules: true,
         preserveModulesRoot: 'src',
-        entryFileNames: '[name].js',
+        entryFileNames: moduleBesideItsSource,
         assetFileNames: cssBesideItsModule,
       },
     },
