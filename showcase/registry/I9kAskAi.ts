@@ -4,7 +4,7 @@ export const I9kAskAiEntry: ShowcaseEntry = {
   name: 'I9kAskAi',
   section: 'chrome',
   summary:
-    'A heading and a row of pill links that open ChatGPT, Perplexity and Claude in a new tab with a question about the site already typed in.',
+    'A heading and a row of round logo links that open ChatGPT, Perplexity and Claude in a new tab with a question about the site already typed in.',
   agentPrompt: `Use I9kAskAi from @9klabs/design for an "Ask AI about this site" row, usually in I9kFooter's \`extra\` slot.
 
 import { I9kAskAi } from '@9klabs/design';
@@ -29,7 +29,7 @@ Usage:
   gotchas: [
     'The prompt is sent as typed: nothing is translated, so pass one per language.',
     'Links always open in a new tab and send no referrer; there is no prop to change that.',
-    'The logos sit on white discs in their brand colours on both themes; only the pill follows the theme.',
+    'Each link shows only the logo, on a white disc in its brand colour on both themes; the name is its accessible label and tooltip. Only the round border follows the theme.',
   ],
   demos: [
     {

@@ -39,13 +39,14 @@ const links = computed(() =>
         <a
           class="i9k-ask-ai__link"
           :href="link.href"
+          :aria-label="link.name"
+          :title="link.name"
           target="_blank"
           rel="noopener noreferrer"
           @click="$emit('click', link.id, $event)"
           ><span class="i9k-ask-ai__mark" :class="`i9k-ask-ai__mark--${link.id}`"
             ><I9kIcon :name="link.icon" size="1.05em" /></span
-          >{{ link.name }}</a
-        >
+        ></a>
       </li>
     </ul>
   </div>
@@ -82,23 +83,16 @@ const links = computed(() =>
 }
 .i9k-ask-ai__link {
   display: inline-flex;
-  align-items: center;
-  gap: var(--spacing-4);
-  padding-block: var(--spacing-3);
-  padding-inline: var(--spacing-3) var(--spacing-6);
+  padding: var(--spacing-3);
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-pill);
+  border-radius: 50%;
   background: var(--surface-color);
-  color: var(--theme-text-color);
   font-size: 0.9rem;
-  font-weight: 600;
-  text-decoration: none;
   transition: var(--transition);
 }
 .i9k-ask-ai__link:hover,
 .i9k-ask-ai__link:focus-visible {
   border-color: var(--primary-color);
-  color: var(--primary-text-color);
   transform: translateY(-1px);
 }
 /* Each logo sits on a white disc in its own brand colour, so it reads the same

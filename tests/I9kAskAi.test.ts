@@ -26,7 +26,11 @@ describe('I9kAskAi', () => {
   it('links every assistant in order, in a new tab without a referrer', () => {
     const wrapper = mount(I9kAskAi, { props: { prompt } });
     const links = wrapper.findAll('a');
-    expect(links.map((link) => link.text())).toEqual(['ChatGPT', 'Perplexity', 'Claude']);
+    expect(links.map((link) => link.attributes('aria-label'))).toEqual([
+      'ChatGPT',
+      'Perplexity',
+      'Claude',
+    ]);
     for (const link of links) {
       expect(link.attributes('target')).toBe('_blank');
       expect(link.attributes('rel')).toBe('noopener noreferrer');
@@ -54,6 +58,16 @@ describe('I9kAskAi', () => {
     expect(mount(I9kAskAi, { props: { prompt, align: 'center' } }).classes()).toContain(
       'i9k-ask-ai--center',
     );
+  });
+
+  it('shows only the logos, naming each assistant in a tooltip', () => {
+    const links = mount(I9kAskAi, { props: { prompt } }).findAll('a');
+    expect(links.map((link) => link.text())).toEqual(['', '', '']);
+    expect(links.map((link) => link.attributes('title'))).toEqual([
+      'ChatGPT',
+      'Perplexity',
+      'Claude',
+    ]);
   });
 
   it('keeps the logos out of the accessible name', () => {
