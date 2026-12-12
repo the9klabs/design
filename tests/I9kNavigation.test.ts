@@ -1,6 +1,6 @@
-import { defineComponent } from 'vue';
+import { defineComponent, nextTick } from 'vue';
 import { mount } from '@vue/test-utils';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import I9kNavigation from '../src/components/I9kNavigation.vue';
 
@@ -69,5 +69,138 @@ describe('I9kNavigation', () => {
 
     expect(wrapper.get('b').text()).toBe('false');
     expect(wrapper.get('i').text()).toBe('false');
+  });
+});
+
+describe('I9kNavigation phone menu', () => {
+  let growPastPhone: () => void = () => {};
+  beforeEach(() => {
+    vi.stubGlobal('matchMedia', () => ({
+      matches: false,
+      addEventListener: (_: string, listener: () => void) => {
+        growPastPhone = listener;
+      },
+      removeEventListener: () => {},
+    }));
+  });
+
+  const mounted: { unmount: () => void }[] = [];
+  const mountOpen = async () => {
+    const wrapper = mount(I9kNavigation, {
+      props: { links, phoneMenu: true, openLabel: 'Open', closeLabel: 'Close' },
+      slots: { actions: '<button class="theme">Theme</button><a class="login" href="#in">In</a>' },
+      attachTo: document.body,
+    });
+    mounted.push(wrapper);
+    await wrapper.get('.navigation__toggle').trigger('click');
+    return wrapper;
+  };
+  const expanded = (wrapper: ReturnType<typeof mount>) =>
+    wrapper.get('.navigation__toggle').attributes('aria-expanded');
+
+  afterEach(() => {
+    while (mounted.length) mounted.pop()?.unmount();
+    vi.unstubAllGlobals();
+  });
+
+  it('has no menu button unless asked for', () => {
+    expect(mount(I9kNavigation, { props: { links } }).find('.navigation__toggle').exists()).toBe(
+      false,
+    );
+  });
+
+  it('opens the links and actions it already holds, naming the button for what it will do', async () => {
+    const wrapper = await mountOpen();
+    const toggle = wrapper.get('.navigation__toggle');
+
+    expect(expanded(wrapper)).toBe('true');
+    expect(toggle.attributes('aria-label')).toBe('Close');
+    const menu = wrapper.get(`[id="${toggle.attributes('aria-controls')}"]`);
+    expect(menu.findAll('.navigation__link')).toHaveLength(2);
+    expect(menu.find('.theme').exists()).toBe(true);
+
+    await toggle.trigger('click');
+    expect(expanded(wrapper)).toBe('false');
+    expect(toggle.attributes('aria-label')).toBe('Open');
+  });
+
+  it('keeps the pinned action out of the menu, and its link closes the menu', async () => {
+    expect(mount(I9kNavigation, { props: { links } }).find('.navigation__pinned').exists()).toBe(
+      false,
+    );
+    const wrapper = mount(I9kNavigation, {
+      props: { links, phoneMenu: true },
+      slots: { pinned: '<a class="signup" href="#up">Sign up</a>' },
+      attachTo: document.body,
+    });
+    mounted.push(wrapper);
+    const toggle = wrapper.get('.navigation__toggle');
+    await toggle.trigger('click');
+
+    const menu = wrapper.get(`[id="${toggle.attributes('aria-controls')}"]`);
+    expect(menu.find('.signup').exists()).toBe(false);
+
+    await wrapper.get('.signup').trigger('click');
+    expect(expanded(wrapper)).toBe('false');
+  });
+
+  it('locks page scrolling only while open, and releases it when unmounted open', async () => {
+    const wrapper = await mountOpen();
+    expect(document.body.style.overflow).toBe('hidden');
+
+    await wrapper.get('.navigation__toggle').trigger('click');
+    expect(document.body.style.overflow).toBe('');
+
+    await wrapper.get('.navigation__toggle').trigger('click');
+    wrapper.unmount();
+    expect(document.body.style.overflow).toBe('');
+  });
+
+  it('closes on Escape and gives focus back to the button', async () => {
+    const wrapper = await mountOpen();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    await nextTick();
+
+    expect(expanded(wrapper)).toBe('false');
+    expect(document.activeElement).toBe(wrapper.get('.navigation__toggle').element);
+  });
+
+  it('closes on a link of its own or of the actions, but not on another control', async () => {
+    const wrapper = await mountOpen();
+    await wrapper.get('.theme').trigger('click');
+    expect(expanded(wrapper)).toBe('true');
+
+    await wrapper.get('.login').trigger('click');
+    expect(expanded(wrapper)).toBe('false');
+
+    await wrapper.get('.navigation__toggle').trigger('click');
+    await wrapper.get('.navigation__link').trigger('click');
+    expect(expanded(wrapper)).toBe('false');
+  });
+
+  it.each([
+    [
+      'a press outside',
+      () => document.body.dispatchEvent(new Event('pointerdown', { bubbles: true })),
+    ],
+    ['the back button', () => window.dispatchEvent(new PopStateEvent('popstate'))],
+    ['growing past a phone', () => growPastPhone()],
+  ])('closes on %s', async (_, leave) => {
+    const wrapper = await mountOpen();
+    leave();
+    await nextTick();
+
+    expect(expanded(wrapper)).toBe('false');
+  });
+
+  it('closes when focus moves on to the page', async () => {
+    const wrapper = await mountOpen();
+    await wrapper
+      .get('.login')
+      .trigger('focusout', { relatedTarget: wrapper.get('.theme').element });
+    expect(expanded(wrapper)).toBe('true');
+
+    await wrapper.get('.login').trigger('focusout', { relatedTarget: document.body });
+    expect(expanded(wrapper)).toBe('false');
   });
 });

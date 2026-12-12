@@ -18,6 +18,7 @@ import { I9kChatOptionsEntry } from './I9kChatOptions';
 import { I9kClusterEntry } from './I9kCluster';
 import { I9kCollapsibleEntry } from './I9kCollapsible';
 import { I9kContainerEntry } from './I9kContainer';
+import { I9kEdgeBlurEntry } from './I9kEdgeBlur';
 import { I9kFaqListEntry } from './I9kFaqList';
 import { I9kFieldEntry } from './I9kField';
 import { I9kFooterEntry } from './I9kFooter';
@@ -131,4 +132,5 @@ export const entries: ShowcaseEntry[] = [
   I9kLanguageSwitcherEntry,
   I9kBlurredCirclesEntry,
   I9kGlowEntry,
+  I9kEdgeBlurEntry,
 ];
