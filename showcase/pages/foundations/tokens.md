@@ -53,6 +53,11 @@ background, tuned per theme.
 Glass tokens (`--glass-bg`, `--glass-blur`) are for overlays such as the navigation bar. Content
 surfaces stay opaque, so their contrast holds over images and decorative backgrounds.
 
+## Motion
+
+Anything that rises or unfolds uses `--motion-ease`, for `--motion-duration-short` (text and menus)
+or `--motion-duration-long` (cards). Turn it off under `prefers-reduced-motion: reduce`.
+
 ## Every token
 
 <DocsColorTokens />

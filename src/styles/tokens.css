@@ -104,6 +104,12 @@
   /* Motion: normalizes the -1px / -2px / -4px hover lifts to one distance. */
   --lift: -2px;
 
+  /* Motion: one settling ease for anything that rises or unfolds, at the pace
+     of text and menus (short) or of cards (long). */
+  --motion-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-duration-short: 600ms;
+  --motion-duration-long: 1100ms;
+
   /* Pixel accents: the one pixel unit, the notch depth and the gap between
      pixel blocks and segments. */
   --pixel-size: 4px;

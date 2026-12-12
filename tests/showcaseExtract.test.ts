@@ -116,7 +116,7 @@ describe('showcase emit and slot extraction', () => {
   });
 
   it('reads named slots in template order', () => {
-    expect(component('I9kNavigation').slots).toEqual(['brand', 'actions']);
+    expect(component('I9kNavigation').slots).toEqual(['brand', 'actions', 'pinned']);
   });
 
   it('lists a slot rendered in both branches of a v-if once', () => {
