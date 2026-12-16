@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { computed } from 'vue';
+
 import icons from '../icons/paths.json';
 import type { I9kIconName } from '../types/icons';
 
@@ -15,10 +17,12 @@ const props = withDefaults(
   { title: '', desc: '', size: '1.2em' },
 );
 
-const icon = icons[props.name] as IconDefinition;
-const viewBox = typeof icon === 'string' ? '0 0 24 24' : icon.viewBox;
-const path = typeof icon === 'string' ? icon : icon.path;
-const isDecorative = !props.title && !props.desc;
+// Computed, so a caller can swap the glyph in place (a copy button showing a
+// check once it has copied) without remounting the element that holds focus.
+const icon = computed(() => icons[props.name] as IconDefinition);
+const viewBox = computed(() => (typeof icon.value === 'string' ? '0 0 24 24' : icon.value.viewBox));
+const path = computed(() => (typeof icon.value === 'string' ? icon.value : icon.value.path));
+const isDecorative = computed(() => !props.title && !props.desc);
 </script>
 
 <template>
