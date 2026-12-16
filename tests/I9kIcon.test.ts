@@ -39,3 +39,48 @@ describe('I9kIcon editor icons', () => {
     expect(wrapper.get('path').attributes('d')).toMatch(/^M/);
   });
 });
+
+describe('I9kIcon share icons', () => {
+  it.each(['link', 'markdown', 'check'] as const)('ships the %s icon', (name) => {
+    expect(I9K_ICON_NAMES).toContain(name);
+    const wrapper = mount(I9kIcon, { props: { name } });
+    expect(wrapper.get('svg').attributes('viewBox')).toBe('0 0 24 24');
+    expect(wrapper.get('path').attributes('d')).toMatch(/^M/);
+  });
+});
+
+describe('I9kIcon prop updates', () => {
+  it('redraws in place when name changes', async () => {
+    const wrapper = mount(I9kIcon, { props: { name: 'link' } });
+    const svg = wrapper.get('svg').element;
+    const linkPath = wrapper.get('path').attributes('d');
+
+    await wrapper.setProps({ name: 'check' });
+
+    expect(wrapper.get('path').attributes('d')).not.toBe(linkPath);
+    expect(wrapper.get('path').attributes('d')).toBe(
+      'M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z',
+    );
+    expect(wrapper.get('svg').element).toBe(svg);
+  });
+
+  it('takes the viewBox of an icon that declares its own', async () => {
+    const wrapper = mount(I9kIcon, { props: { name: 'mail' } });
+
+    await wrapper.setProps({ name: '9klabs' });
+    expect(wrapper.get('svg').attributes('viewBox')).toBe('0 0 1024 1024');
+
+    await wrapper.setProps({ name: 'mail' });
+    expect(wrapper.get('svg').attributes('viewBox')).toBe('0 0 24 24');
+  });
+
+  it('becomes an image when a title is given later', async () => {
+    const wrapper = mount(I9kIcon, { props: { name: 'mail' } });
+    expect(wrapper.get('svg').attributes('aria-hidden')).toBe('true');
+
+    await wrapper.setProps({ title: 'Email' });
+
+    expect(wrapper.get('svg').attributes('aria-hidden')).toBeUndefined();
+    expect(wrapper.get('svg').attributes('role')).toBe('img');
+  });
+});
