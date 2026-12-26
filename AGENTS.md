@@ -98,7 +98,7 @@ as manual escape hatches. Visual changes need light/dark and LTR/RTL checks.
 ### Website migration in progress
 
 `docs/migrations/ismail9k-com-component-library.md` is the source of truth for the ongoing
-migration of the live Nuxt site at `../ismail9k.com` (consumed via a `file:` dependency). Its
+migration of the live Nuxt site at `../ismail9k.com` (consumed from git, as `github:the9klabs/design`). Its
 invariants govern this repo: the package lands a replacement before the website drops the old
 contract, and **no legacy selector or prop may be removed until its ledger row is complete and
 repository search shows zero live usage**. This is why components emit legacy classes alongside
@@ -230,8 +230,8 @@ is `pnpm run build:showcase`, and the output directory comes from `pages_build_o
 pnpm version from `package.json` or the lockfile, so the project sets `PNPM_VERSION` (matching
 `packageManager` in `package.json`) and `NODE_VERSION` as environment variables; bump
 `PNPM_VERSION` whenever `packageManager` changes, or the frozen install fails. The one workflow,
-`.github/workflows/ci.yml`, runs `pnpm run check` on every push and pull request and deploys
-nothing.
+`.github/workflows/ci.yml`, runs `pnpm run check` on every pull request and every push to
+`main`, and deploys nothing.
 
 ## Build, Test, and Development Commands
 
@@ -248,7 +248,7 @@ nothing.
 - `pnpm run format:check`: verify Prettier formatting without rewriting files.
 - `pnpm run typecheck`: type-check the library, Storybook, and unit tests.
 - `pnpm run build`: create the ESM library and declarations in `dist/`.
-- `pnpm run check`: run the complete test, formatting, lint, type, library, and Storybook build pipeline.
+- `pnpm run check`: run the complete test, formatting, lint, type, library, Storybook, and docs site build pipeline.
 - `pnpm exec vitest run tests/I9kButton.test.ts`: run a single test file.
 - `pnpm exec vitest run -t 'renders an anchor'`: run tests matching a name across the suite.
 
@@ -261,7 +261,7 @@ Use TypeScript and Vue Single-File Components where practical. Prettier enforces
 Write tests with Vitest and mount Vue components with Vue Test Utils in the configured jsdom environment. Assert public rendering and interaction behavior rather than implementation details. Add focused cases for new variants, state changes, events, and accessibility contracts. Keep each test independent and use explicit imports from `vitest`. No coverage threshold is configured; cover changed behavior and run `pnpm run check` before opening a pull request.
 
 Some suites are not ordinary component tests and are slower because they invoke a real Vite build to
-inspect emitted CSS with PostCSS: `normalizeStyles.test.ts` (global cascade layers) and
+inspect emitted CSS with PostCSS, for example `normalizeStyles.test.ts` (global cascade layers) and
 `I9kExistingComponentStyles.test.ts` (per-component scoped output, built without the
 `components` layer plugin). `I9kComponentContracts.test.ts`
 and `I9kScopedStyles.test.ts` assert on source text to pin the public export list, shared token
@@ -271,6 +271,12 @@ token, and update them deliberately rather than loosening the assertion.
 ## Commit & Pull Request Guidelines
 
 Recent history follows Conventional Commits such as `feat: add I9kInput` and `fix: refine selector for Arabic page header titles`. Use a lowercase type (`feat`, `fix`, `chore`, `docs`, or `test`) and a concise imperative summary. Pull requests should explain the user-facing effect, list verification performed, and link relevant issues. Include Storybook screenshots or recordings for visual changes, noting light/dark and RTL checks when applicable. Keep generated artifacts and unrelated refactors out of the change.
+
+## Docs
+
+- `docs/architecture.md`: a map of the parts and how the builds flow
+- `docs/glossary.md`: what each project word means
+- `docs/decisions.md`: what was decided, and why
 
 ## Agent configuration
 
