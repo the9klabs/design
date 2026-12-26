@@ -4,10 +4,11 @@ import I9kNinoSky from '../src/components/I9kNinoSky.vue';
 const meta = {
   title: 'Components/I9kNinoSky',
   component: I9kNinoSky,
-  args: { boopLabel: 'Say hi to Nino', height: 'md', animated: true },
+  args: { boopLabel: 'Say hi to Nino', height: 'md', theme: 'night', animated: true },
   argTypes: {
     boopLabel: { control: 'text' },
     height: { control: 'select', options: ['sm', 'md', 'lg'] },
+    theme: { control: 'select', options: ['night', 'winter'] },
     animated: { control: 'boolean' },
   },
 } satisfies Meta<typeof I9kNinoSky>;
@@ -18,6 +19,8 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
 
 export const Small: Story = { args: { height: 'sm' } };
+
+export const Winter: Story = { args: { theme: 'winter' } };
 
 export const Still: Story = { args: { animated: false } };
 

@@ -4,7 +4,7 @@ export const I9kNinoSkyEntry: ShowcaseEntry = {
   name: 'I9kNinoSky',
   section: 'content',
   summary:
-    'A pixel night sky with Nino drifting through it: twinkling dotted stars, two dotted planets, eyes that follow the pointer, a boop (a new face, a spin and a burst of sparkles) on click, tap, Enter or Space, and a drag: pick Nino up, throw him around the window, and if he comes to rest above the sky he swoops back to it, dizzy. It has no background of its own and follows the page theme. Made for the space under a footer.',
+    'A pixel night sky with Nino drifting through it: twinkling dotted stars, two dotted planets, eyes that follow the pointer, a boop (a new face, a spin and a burst of sparkles) on click, tap, Enter or Space, and a drag: pick Nino up, throw him around the window, and if he comes to rest above the sky he swoops back to it, dizzy. It has no background of its own and follows the page theme. A `theme` prop swaps the plain night for a winter one. Made for the space under a footer.',
   agentPrompt: `Use I9kNinoSky from @9klabs/design to end a page with a small moment of delight: a full-width pixel night sky with Nino floating in it.
 
 import { I9kNinoSky } from '@9klabs/design';
@@ -12,6 +12,7 @@ import { I9kNinoSky } from '@9klabs/design';
 Props:
 - boopLabel: string (required) — the boop button's accessible name, localized by you, e.g. "Say hi to Nino" / "سلّم على نينو". The sky and Nino are decoration, so this is the scene's one name.
 - height?: 'sm' | 'md' | 'lg' (default 'md') — 12rem / 18rem / 24rem.
+- theme?: 'night' | 'winter' (default 'night') — winter turns the white stars into falling snow and puts snowy text-character pines and a snowman under them. Your page decides when it is winter.
 - animated?: boolean (default true) — false stops the drift, twinkle, spin and sparkles, as prefers-reduced-motion does. Nino still looks at the pointer and changes his face.
 
 Emits:
@@ -33,11 +34,16 @@ Usage, as a full-width band after the footer:
     'It renders fully on the server: the stars and planets are in the first paint, before hydration, so it needs no `<ClientOnly>`. The canvas takes over once it has drawn, painting the same pixels. Without JavaScript the sky stays, still.',
     'The stars are one tile repeated from the top-left corner and the planets are sized by `height`. Overriding `--i9k-nino-sky-height` shows more or less of the star field; it does not resize the planets.',
     'It adds one tab stop (the boop button) with a visible focus ring.',
+    'The winter land stands on the sky’s bottom edge. If a bar is fixed over the end of the page, set `--i9k-nino-sky-land-inset` on the component to the bar’s height and the snow rises above it.',
     'It makes no sound and tracks nothing; listen to `boop` or `dizzy` if your page wants to.',
     'While airborne, Nino is `position: fixed` with z-index 300, so he flies over the page. An ancestor with a transform, filter, perspective, `contain: paint` or `will-change: transform` becomes his containing block and bounds him to itself instead of the window, so keep the sky out of one.',
     'The Nino button sets `touch-action: none`: a swipe that starts on him drags him instead of scrolling the page. Swipes elsewhere in the sky still scroll.',
   ],
   demos: [
+    {
+      label: 'Winter',
+      code: `<I9kNinoSky boop-label="Say hi to Nino" theme="winter" />`,
+    },
     {
       label: 'Small sky',
       code: `<I9kNinoSky boop-label="Say hi to Nino" height="sm" />`,

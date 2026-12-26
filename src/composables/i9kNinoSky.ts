@@ -1,4 +1,9 @@
-import type { I9kComponentSize, I9kNinoExpression, I9kNinoLook } from '../types/components';
+import type {
+  I9kComponentSize,
+  I9kNinoExpression,
+  I9kNinoLook,
+  I9kNinoSkyTheme,
+} from '../types/components';
 
 /** Everything in the sky sits on a 4 CSS px grid: the dotted-pixel look. */
 export const SKY_GRID = 4;
@@ -141,6 +146,19 @@ export function starAlpha(star: SkyStar, timeMs: number, periodScale = 1): numbe
 }
 
 /**
+ * Where a star has fallen to as a snowflake: down at a speed of its own, with a
+ * slight sway. It wraps within its tile, and the tile repeats, so the snow has
+ * no seam; at time 0 it is where the star is, as the server paints it.
+ */
+export function snowfallAt(star: SkyStar, timeMs: number): SkyDot {
+  const speed = 80 / star.period;
+  return {
+    x: star.x + Math.round(4 * Math.sin((2 * Math.PI * timeMs) / (star.period * 2))),
+    y: Math.round(star.y + speed * timeMs) % SKY_TILE_HEIGHT,
+  };
+}
+
+/**
  * Planet radii per sky height. They are fixed rather than measured, so the
  * server paints the planets at the size the canvas draws them; the values keep
  * the sizes each preset height had when they were measured.
@@ -152,6 +170,16 @@ export const SKY_PLANET_RADII: Record<I9kComponentSize, { crescent: number; ring
 };
 
 export type SkyPlanet = 'crescent' | 'ringed';
+
+/**
+ * Each planet's centre, as a share of the sky from its start edge and its top.
+ * The stylesheet places the server's planets at the same shares. Winter lifts
+ * the ringed planet clear of the pines.
+ */
+export const SKY_PLANET_SPOTS: Record<I9kNinoSkyTheme, Record<SkyPlanet, SkyDot>> = {
+  night: { crescent: { x: 0.14, y: 0.32 }, ringed: { x: 0.84, y: 0.72 } },
+  winter: { crescent: { x: 0.14, y: 0.32 }, ringed: { x: 0.84, y: 0.3 } },
+};
 
 /** Half the size of a box, centred on the planet, that holds every one of its dots. */
 export function planetReach(kind: SkyPlanet, radius: number): number {
