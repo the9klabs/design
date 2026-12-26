@@ -7,6 +7,10 @@ with live demos and an API reference read from source, plus foundations and guid
 also Markdown at its URL plus `.md`, and
 [`llms.txt`](https://design.the9klabs.com/llms.txt) indexes them for AI agents.
 
+## Who it's for
+
+People and AI agents who build the 9k products with Vue 3.
+
 ## Install
 
 ```bash
@@ -253,10 +257,11 @@ contract.
 
 ## Typography
 
-The package ships the ismail9k brand fonts through its shared stylesheet, so consumers only need:
+The shared stylesheet names the ismail9k brand fonts but does not include the font files. Import the bundled copies next to it, or load the families yourself:
 
 ```ts
 import '@9klabs/design/base.css';
+import '@9klabs/design/font-faces.css';
 ```
 
 - **English UI and display:** IBM Plex Sans, exposed as `--font-sans`.
@@ -269,6 +274,8 @@ While a Thmanyah file is still downloading, Arabic text is drawn in a size-match
 Arabic text automatically uses Thmanyah Sans through `:lang(ar)`. Arabic headings use Thmanyah Serif Display. Use `.i9k-root` on an app shell to explicitly apply IBM Plex Sans, and `.i9k-arabic` / `.i9k-arabic-display` when language metadata is unavailable.
 
 ## Development
+
+You need Node.js (CI uses version 22) and pnpm, at the version `packageManager` in `package.json` names.
 
 ```bash
 pnpm install
@@ -292,3 +299,11 @@ pnpm pack --dry-run
 `components.json`, to `showcase-dist/`.
 
 Storybook provides isolated component documentation, light and dark theme previews, and accessibility checks. It is development tooling only and is excluded from the published npm tarball.
+
+## Docs
+
+- [Documentation site](https://design.the9klabs.com): components, foundations and guides for people who use the package
+- [Architecture](docs/architecture.md): how it is built
+- [Glossary](docs/glossary.md): the words this project uses
+- [Decisions](docs/decisions.md): what was decided, and why
+- [Migration ledger](docs/migrations/ismail9k-com-component-library.md): which old classes and props can be removed, and when
