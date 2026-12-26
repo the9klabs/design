@@ -1,12 +1,11 @@
-import { SKY_GRID, createRandom, type SkyDot } from '../composables/i9kNinoSky';
+import { createRandom } from '../composables/i9kNinoSky';
 import type { I9kComponentSize } from '../types/components';
 
 /**
- * The land under I9kNinoSky's winter theme, on the sky's own 4px grid. It
- * follows the sky's rule for depth: what is far is halftone dots, like the
- * planets, and what is near is solid pixels, like Nino.
+ * The land under I9kNinoSky's winter theme: snow and a snowman in pixels on the
+ * sky's own 4px grid, and pines drawn in text characters.
  *
- * Artwork is rows of characters, one per pixel: `.` is empty, any other
+ * Pixel artwork is rows of characters, one per pixel: `.` is empty, any other
  * character is a tone the component colours.
  */
 export type PixelRows = readonly string[];
@@ -29,39 +28,63 @@ export function pixelPaths(rows: PixelRows): PixelPath[] {
   return [...paths].map(([tone, d]) => ({ tone, d }));
 }
 
-const TIER_ROWS = 6;
-
-function pineHalfWidth(row: number): number {
-  return Math.floor(row * 0.17 + (row % TIER_ROWS) * 0.6);
+/** One row of a text-character pine: the boughs that stick out carry snow. */
+export interface PineRow {
+  snowStart: string;
+  needles: string;
+  snowEnd: string;
 }
 
-/**
- * A pine `height` pixels tall: tiers of boughs (`p`, shaded `q` on the side
- * away from the moon) with snow (`w`) where a bough sticks out, on a trunk (`t`).
- */
-export function pineRows(height: number): string[] {
-  const boughs = height - 2;
-  const reach = Math.max(...Array.from({ length: boughs }, (_, row) => pineHalfWidth(row)));
+const TIER_ROWS = 3;
+
+function pineHalfWidth(row: number): number {
+  if (row <= 0) return 0;
+  return Math.max(1, Math.round(row * 0.3 + ((row - 1) % TIER_ROWS) * 0.6));
+}
+
+/** A pine of `height` rows, its point and its trunk included. */
+export function pineRows(height: number): PineRow[] {
   return Array.from({ length: height }, (_, row) => {
-    if (row >= boughs) return `${'.'.repeat(reach)}t${'.'.repeat(reach)}`;
+    if (row === 0) return { snowStart: '', needles: '^', snowEnd: '' };
+    if (row === height - 1) return { snowStart: '', needles: '|', snowEnd: '' };
     const half = pineHalfWidth(row);
-    const above = row === 0 ? -1 : pineHalfWidth(row - 1);
-    let line = '';
-    for (let x = -reach; x <= reach; x += 1) {
-      const side = Math.abs(x);
-      if (side > half) line += '.';
-      else if (side > above) line += 'w';
-      else line += x > 0 || side === half ? 'q' : 'p';
-    }
-    return line;
+    const exposed = Math.max(0, half - pineHalfWidth(row - 1));
+    const covered = half - exposed;
+    return {
+      snowStart: '/'.repeat(exposed),
+      needles: `${'/'.repeat(covered)}|${'\\'.repeat(covered)}`,
+      snowEnd: '\\'.repeat(exposed),
+    };
   });
 }
 
-/** The same pine far away: one halftone dot per pixel, in CSS px. */
-export function pineDots(height: number): SkyDot[] {
-  return pineRows(height).flatMap((row, y) =>
-    [...row].flatMap((pixel, x) => (pixel === '.' ? [] : [{ x: x * SKY_GRID, y: y * SKY_GRID }])),
-  );
+/** One character's cell in CSS px. */
+const CHAR_WIDTH = 7;
+export const PINE_ROW_HEIGHT = 13;
+
+/** Each character as a stroke from its cell's top centre. */
+const CHAR_STROKES: Record<string, string> = {
+  '/': 'm2.5 1l-5 11',
+  '\\': 'm-2.5 1l5 11',
+  '|': 'm0 .5v12',
+  '^': 'm-3 10l3-3l3 3',
+};
+
+/**
+ * The pine as two SVG paths, centred on x 0 with its point at the top. Strokes
+ * rather than text, so it looks the same whatever fonts the visitor has.
+ */
+export function pinePaths(height: number): { needles: string; snow: string } {
+  const paths = { needles: '', snow: '' };
+  pineRows(height).forEach(({ snowStart, needles, snowEnd }, row) => {
+    const line = snowStart + needles + snowEnd;
+    [...line].forEach((char, index) => {
+      const covered = index >= snowStart.length && index < line.length - snowEnd.length;
+      const x = (index - (line.length - 1) / 2) * CHAR_WIDTH;
+      paths[covered ? 'needles' : 'snow'] += `M${x} ${row * PINE_ROW_HEIGHT}${CHAR_STROKES[char]}`;
+    });
+  });
+  return paths;
 }
 
 /** Snow, shade, dark, nose and scarf. */
@@ -107,6 +130,7 @@ export function driftRows(): string[] {
 export interface WinterPine {
   /** Where its trunk stands, as a share of the sky's width from the start edge. */
   x: string;
+  /** In rows of characters. */
   height: number;
   far: boolean;
   /** Left out of a narrow sky, where the pines would stand on each other. */
@@ -115,20 +139,20 @@ export interface WinterPine {
 
 // Tall at the edges and low under each planet, so the two frame the sky and Nino's path.
 const PINES: readonly WinterPine[] = [
-  { x: '8%', height: 21, far: true, wide: true },
-  { x: '18%', height: 17, far: true, wide: true },
-  { x: '27%', height: 14, far: true, wide: false },
-  { x: '39%', height: 11, far: true, wide: true },
-  { x: '62%', height: 11, far: true, wide: true },
-  { x: '71%', height: 15, far: true, wide: false },
-  { x: '81%', height: 17, far: true, wide: true },
-  { x: '91%', height: 22, far: true, wide: true },
-  { x: '3%', height: 34, far: false, wide: false },
-  { x: '12%', height: 22, far: false, wide: true },
-  { x: '22%', height: 26, far: false, wide: true },
-  { x: '76%', height: 24, far: false, wide: true },
-  { x: '86%', height: 20, far: false, wide: true },
-  { x: '96%', height: 36, far: false, wide: false },
+  { x: '8%', height: 9, far: true, wide: true },
+  { x: '18%', height: 7, far: true, wide: true },
+  { x: '27%', height: 7, far: true, wide: false },
+  { x: '39%', height: 5, far: true, wide: true },
+  { x: '62%', height: 5, far: true, wide: true },
+  { x: '71%', height: 7, far: true, wide: false },
+  { x: '81%', height: 7, far: true, wide: true },
+  { x: '91%', height: 9, far: true, wide: true },
+  { x: '3%', height: 12, far: false, wide: false },
+  { x: '12%', height: 8, far: false, wide: true },
+  { x: '22%', height: 10, far: false, wide: true },
+  { x: '76%', height: 9, far: false, wide: true },
+  { x: '86%', height: 8, far: false, wide: true },
+  { x: '96%', height: 13, far: false, wide: false },
 ];
 
 const PINE_SCALE: Record<I9kComponentSize, number> = { sm: 0.7, md: 1, lg: 1.3 };

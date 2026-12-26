@@ -12,7 +12,7 @@ import { I9kNinoSky } from '@9klabs/design';
 Props:
 - boopLabel: string (required) — the boop button's accessible name, localized by you, e.g. "Say hi to Nino" / "سلّم على نينو". The sky and Nino are decoration, so this is the scene's one name.
 - height?: 'sm' | 'md' | 'lg' (default 'md') — 12rem / 18rem / 24rem.
-- theme?: 'night' | 'winter' (default 'night') — winter turns the white stars into falling snow and puts snowy pixel pines and a snowman under them. Your page decides when it is winter.
+- theme?: 'night' | 'winter' (default 'night') — winter turns the white stars into falling snow and puts snowy text-character pines and a snowman under them. Your page decides when it is winter.
 - animated?: boolean (default true) — false stops the drift, twinkle, spin and sparkles, as prefers-reduced-motion does. Nino still looks at the pointer and changes his face.
 
 Emits:

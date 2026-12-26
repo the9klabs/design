@@ -17,6 +17,7 @@ import {
   snowfallAt,
   starAlpha,
 } from '../src/composables/i9kNinoSky';
+import { pineRows } from '../src/utils/ninoSkyWinter';
 import { NINO_BEAT } from '../src/data/nino';
 import { I9kNinoSkyEntry } from '../showcase/registry/I9kNinoSky';
 
@@ -517,6 +518,15 @@ async function pointerClick(wrapper: SkyWrapper) {
 // jsdom lays Nino out at (0, 0) with no size, so pressing at (0, 0) grabs his
 // top-left corner and his top-left then follows the pointer exactly.
 describe('I9kNinoSky themes', () => {
+  it('draws a pine with a point, a trunk and mirrored snowy boughs', () => {
+    const rows = pineRows(9);
+    expect(rows).toHaveLength(9);
+    expect(rows[0].needles).toBe('^');
+    expect(rows[8].needles).toBe('|');
+    expect(rows.every((row) => row.snowStart.length === row.snowEnd.length)).toBe(true);
+    expect(rows.some((row) => row.snowStart)).toBe(true);
+  });
+
   const winter = { boopLabel: 'Hi', theme: 'winter' as const };
 
   it('shows the plain night sky unless asked for winter', async () => {

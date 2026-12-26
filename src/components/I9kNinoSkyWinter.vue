@@ -1,16 +1,16 @@
 <script setup lang="ts">
 import { computed, useId } from 'vue';
 
-import { SKY_GRID, skyDotsPath } from '../composables/i9kNinoSky';
+import { SKY_GRID } from '../composables/i9kNinoSky';
 import type { I9kComponentSize } from '../types/components';
 import {
   DRIFT_MIN_DEPTH,
   DRIFT_TILE_HEIGHT,
   DRIFT_TILE_WIDTH,
+  PINE_ROW_HEIGHT,
   SNOWMAN_ROWS,
   driftRows,
-  pineDots,
-  pineRows,
+  pinePaths,
   pixelPaths,
   winterPines,
 } from '../utils/ninoSkyWinter';
@@ -26,18 +26,22 @@ const patternId = `i9k-nino-sky-drift-${useId()}`;
 const drift = pixelPaths(driftRows());
 const snowman = pixelPaths(SNOWMAN_ROWS);
 
-/** Puts a piece of artwork's foot on the snow, centred on its own x. */
-const stand = (rows: number, columns: number) =>
-  `translate(${(-columns * SKY_GRID) / 2} ${-(rows + DRIFT_MIN_DEPTH) * SKY_GRID})`;
+/** How far under the sky's foot line everything stands, so the snow covers its feet. */
+const FOOT = DRIFT_MIN_DEPTH * SKY_GRID;
+const FAR_SCALE = 0.75;
+
+const snowmanTransform = `translate(${(-SNOWMAN_ROWS[0].length * SKY_GRID) / 2} ${
+  -SNOWMAN_ROWS.length * SKY_GRID - FOOT
+}) scale(${SKY_GRID})`;
 
 const pines = computed(() =>
   winterPines(props.height).map((pine) => {
-    const rows = pineRows(pine.height);
+    const scale = pine.far ? FAR_SCALE : 1;
+    const top = -pine.height * PINE_ROW_HEIGHT * scale - FOOT;
     return {
       ...pine,
-      transform: stand(rows.length, rows[0].length),
-      dots: pine.far ? skyDotsPath(pineDots(pine.height)) : '',
-      paths: pine.far ? [] : pixelPaths(rows),
+      transform: `translate(0 ${top}) scale(${scale})`,
+      paths: pinePaths(pine.height),
     };
   }),
 );
@@ -68,24 +72,15 @@ const pines = computed(() =>
         :x="pine.x"
         y="100%"
         overflow="visible"
-        :class="{ 'i9k-nino-sky-winter__wide': pine.wide }"
+        class="i9k-nino-sky-winter__pine"
+        :class="{
+          'i9k-nino-sky-winter__pine--far': pine.far,
+          'i9k-nino-sky-winter__pine--wide': pine.wide,
+        }"
       >
         <g :transform="pine.transform">
-          <path
-            v-if="pine.far"
-            class="i9k-nino-sky-winter__far"
-            stroke-width="2"
-            stroke-dasharray="2 2"
-            :d="pine.dots"
-          />
-          <g v-else :transform="`scale(${SKY_GRID})`">
-            <path
-              v-for="path in pine.paths"
-              :key="path.tone"
-              :class="`i9k-nino-sky-winter__pixels--${path.tone}`"
-              :d="path.d"
-            />
-          </g>
+          <path class="i9k-nino-sky-winter__needles" :d="pine.paths.needles" />
+          <path class="i9k-nino-sky-winter__pine-snow" :d="pine.paths.snow" />
         </g>
       </svg>
       <svg y="100%" overflow="visible">
@@ -97,7 +92,7 @@ const pines = computed(() =>
         />
       </svg>
       <svg x="33%" y="100%" overflow="visible">
-        <g :transform="`${stand(SNOWMAN_ROWS.length, SNOWMAN_ROWS[0].length)} scale(${SKY_GRID})`">
+        <g :transform="snowmanTransform">
           <path
             v-for="path in snowman"
             :key="path.tone"
@@ -115,9 +110,8 @@ const pines = computed(() =>
   --i9k-nino-sky-snow: hsl(212 50% 90%);
   --i9k-nino-sky-snow-shade: hsl(214 30% 66%);
   --i9k-nino-sky-ground: hsl(214 20% 20%);
-  --i9k-nino-sky-pine: hsl(160 34% 30%);
-  --i9k-nino-sky-pine-shade: hsl(164 36% 22%);
-  --i9k-nino-sky-trunk: hsl(24 24% 26%);
+  --i9k-nino-sky-pine: hsl(168 32% 38%);
+  --i9k-nino-sky-pine-far: hsl(200 18% 30%);
   --i9k-nino-sky-dark: hsl(215 14% 34%);
   position: absolute;
   inset: 0 0 var(--i9k-nino-sky-land-inset, 0px);
@@ -138,9 +132,8 @@ const pines = computed(() =>
   --i9k-nino-sky-snow: hsl(212 52% 80%);
   --i9k-nino-sky-snow-shade: hsl(214 38% 70%);
   --i9k-nino-sky-ground: hsl(212 50% 92%);
-  --i9k-nino-sky-pine: hsl(160 30% 40%);
-  --i9k-nino-sky-pine-shade: hsl(164 32% 32%);
-  --i9k-nino-sky-trunk: hsl(24 24% 40%);
+  --i9k-nino-sky-pine: hsl(160 34% 32%);
+  --i9k-nino-sky-pine-far: hsl(190 16% 62%);
   --i9k-nino-sky-dark: hsl(215 18% 28%);
 }
 
@@ -153,9 +146,26 @@ const pines = computed(() =>
   transform: scaleX(-1);
 }
 
-.i9k-nino-sky-winter__far {
-  stroke: var(--i9k-nino-sky-planet);
-  stroke-opacity: 0.34;
+.i9k-nino-sky-winter__pine {
+  fill: none;
+  stroke-width: 1.8px;
+  shape-rendering: geometricPrecision;
+}
+
+.i9k-nino-sky-winter__needles {
+  stroke: var(--i9k-nino-sky-pine);
+}
+
+.i9k-nino-sky-winter__pine-snow {
+  stroke: var(--i9k-nino-sky-snow);
+}
+
+.i9k-nino-sky-winter__pine--far .i9k-nino-sky-winter__needles {
+  stroke: var(--i9k-nino-sky-pine-far);
+}
+
+.i9k-nino-sky-winter__pine--far .i9k-nino-sky-winter__pine-snow {
+  stroke-opacity: 0.5;
 }
 
 .i9k-nino-sky-winter__pixels--w {
@@ -168,18 +178,6 @@ const pines = computed(() =>
 
 .i9k-nino-sky-winter__pixels--g {
   stroke: var(--i9k-nino-sky-ground);
-}
-
-.i9k-nino-sky-winter__pixels--p {
-  stroke: var(--i9k-nino-sky-pine);
-}
-
-.i9k-nino-sky-winter__pixels--q {
-  stroke: var(--i9k-nino-sky-pine-shade);
-}
-
-.i9k-nino-sky-winter__pixels--t {
-  stroke: var(--i9k-nino-sky-trunk);
 }
 
 .i9k-nino-sky-winter__pixels--d {
@@ -195,7 +193,7 @@ const pines = computed(() =>
 }
 
 @media (max-width: 768px) {
-  .i9k-nino-sky-winter__wide {
+  .i9k-nino-sky-winter__pine--wide {
     display: none;
   }
 }

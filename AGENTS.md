@@ -144,8 +144,9 @@ plans behind this work live in `docs/superpowers/`.
 - `I9kNinoSky`'s `theme` (`night`, `winter`) is composed into the sky, never laid over it: the
   planets' spots per theme are in `SKY_PLANET_SPOTS` and repeated in the stylesheet for the
   server's sky, winter's white stars fall (`snowfallAt`), and the land is
-  `I9kNinoSkyWinter.vue`, internal to it, drawn from the pixel rows in `src/utils/ninoSkyWinter.ts`.
-  Far things are halftone dots, near things solid pixels, all on the 4px grid. Which theme shows,
+  `I9kNinoSkyWinter.vue`, internal to it, drawn from `src/utils/ninoSkyWinter.ts`: snow and a
+  snowman on the sky's 4px grid, and pines in text characters (the owner's pick), stroked rather
+  than typed so no font changes them. Which theme shows,
   and when, is the consumer's choice.
 - `I9kSection variant="primary"` fills the section with the brand green and re-maps the theme
   tokens its header and body read (`--primary-color` becomes white, `--on-primary-color` green,
