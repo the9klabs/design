@@ -20,6 +20,7 @@ export type {
   I9kNinoLook,
   I9kNinoSize,
 } from './types/components';
+export type { I9kNinoSkyTheme } from './types/components';
 export { I9K_NINO_ACTIONS, I9K_NINO_EXPRESSIONS } from './types/components';
 export type {
   I9kNinoMazeDifficulty,

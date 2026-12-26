@@ -9,9 +9,12 @@ import I9kNinoSky from '../src/components/I9kNinoSky.vue';
 import {
   DIZZY_FACE_MS,
   SKY_PLANET_RADII,
+  SKY_PLANET_SPOTS,
   SKY_TILE_STARS,
+  SKY_TILE_HEIGHT,
   SKY_TILE_WIDTH,
   planetDots,
+  snowfallAt,
   starAlpha,
 } from '../src/composables/i9kNinoSky';
 import { NINO_BEAT } from '../src/data/nino';
@@ -513,6 +516,75 @@ async function pointerClick(wrapper: SkyWrapper) {
 
 // jsdom lays Nino out at (0, 0) with no size, so pressing at (0, 0) grabs his
 // top-left corner and his top-left then follows the pointer exactly.
+describe('I9kNinoSky themes', () => {
+  const winter = { boopLabel: 'Hi', theme: 'winter' as const };
+
+  it('shows the plain night sky unless asked for winter', async () => {
+    const wrapper = mount(I9kNinoSky, { props: { boopLabel: 'Hi' } });
+    expect(wrapper.find('.i9k-nino-sky-winter').exists()).toBe(false);
+
+    await wrapper.setProps({ theme: 'winter' });
+    expect(wrapper.get('.i9k-nino-sky-winter').attributes('aria-hidden')).toBe('true');
+    expect(wrapper.findAll('button')).toHaveLength(1);
+
+    await wrapper.setProps({ theme: 'night' });
+    expect(wrapper.find('.i9k-nino-sky-winter').exists()).toBe(false);
+  });
+
+  it('moves the ringed planet at once when a still sky changes theme', async () => {
+    const drawn = recordDrawing(1000, 500);
+    const wrapper = mount(I9kNinoSky, { props: { boopLabel: 'Hi', animated: false } });
+    const lowest = () =>
+      Math.max(...drawn.filter((square) => square.alpha === 0.34).map((square) => square.y));
+    const night = lowest();
+
+    await wrapper.setProps({ theme: 'winter' });
+    expect(night - lowest()).toBeGreaterThan(100);
+    wrapper.unmount();
+  });
+
+  it('places the server’s winter planets where the canvas draws them', () => {
+    const css = readFileSync('src/components/I9kNinoSky.vue', 'utf8');
+    const { crescent, ringed } = SKY_PLANET_SPOTS.winter;
+
+    expect(crescent).toEqual(SKY_PLANET_SPOTS.night.crescent);
+    expect(css).toMatch(
+      new RegExp(`--winter \\.i9k-nino-sky__planet--ringed \\{\\s*top: ${ringed.y * 100}%`),
+    );
+  });
+
+  it('lets the white stars fall as snow and keeps a still sky still', () => {
+    const star = SKY_TILE_STARS.find((candidate) => candidate.tone === 'faint')!;
+    expect(snowfallAt(star, 0)).toEqual({ x: star.x, y: star.y });
+
+    const later = snowfallAt(star, 60_000);
+    expect(later.y).not.toBe(star.y);
+    expect(later.y).toBeLessThan(SKY_TILE_HEIGHT);
+  });
+
+  it('server-renders the winter land without style attributes and hydrates it', async () => {
+    const render = () => h(I9kNinoSky, winter);
+    const html = await renderToString(createSSRApp({ render }));
+    expect(html).toContain('i9k-nino-sky-winter__land');
+    expect(html).not.toMatch(/\sstyle=/);
+    const land = html.slice(html.indexOf('<div class="i9k-nino-sky-winter"'));
+    expect(land.length).toBeLessThan(24_000);
+
+    const container = document.createElement('div');
+    container.innerHTML = html;
+    document.body.append(container);
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const app = createSSRApp({ render });
+    app.mount(container);
+    await nextTick();
+
+    expect([...warn.mock.calls, ...error.mock.calls].flat().join(' ')).not.toMatch(/hydration/i);
+    app.unmount();
+    container.remove();
+  });
+});
+
 describe('I9kNinoSky drag', () => {
   it('picks Nino up only once the pointer moves past the threshold', async () => {
     const wrapper = mount(I9kNinoSky, { props: { boopLabel: 'Hi', animated: false } });

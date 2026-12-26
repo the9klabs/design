@@ -2,12 +2,14 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue';
 
 import I9kNino from './I9kNino.vue';
+import I9kNinoSkyWinter from './I9kNinoSkyWinter.vue';
 import {
   DIZZY_FACE_MS,
   DRAG_THRESHOLD,
   RETURN_MS,
   SKY_GRID,
   SKY_PLANET_RADII,
+  SKY_PLANET_SPOTS,
   SKY_TILE_HEIGHT,
   SKY_TILE_STARS,
   SKY_TILE_WIDTH,
@@ -26,6 +28,7 @@ import {
   skyDotsPath,
   skyStarSize,
   skyTilePaths,
+  snowfallAt,
   starAlpha,
   stepBody,
   tilePeriodFactor,
@@ -41,6 +44,7 @@ import type {
   I9kNinoExposed,
   I9kNinoExpression,
   I9kNinoLook,
+  I9kNinoSkyTheme,
 } from '../types/components';
 
 const props = withDefaults(
@@ -53,6 +57,11 @@ const props = withDefaults(
     boopLabel: string;
     height?: I9kComponentSize;
     /**
+     * What the sky shows. `winter` turns the white stars into falling snow and
+     * puts snowy pines and a snowman under them. The consumer decides when.
+     */
+    theme?: I9kNinoSkyTheme;
+    /**
      * Motion is on by default. Setting this false stops the drift, the twinkle,
      * the spin and the sparkles, beside the prefers-reduced-motion media query,
      * not instead of it. Nino still looks at the pointer and changes his face,
@@ -60,7 +69,7 @@ const props = withDefaults(
      */
     animated?: boolean;
   }>(),
-  { height: 'md', animated: true },
+  { height: 'md', theme: 'night', animated: true },
 );
 
 const emit = defineEmits<{
@@ -95,6 +104,7 @@ const drawn = ref(false);
 const classes = computed(() => [
   'i9k-nino-sky',
   `i9k-nino-sky--${props.height}`,
+  `i9k-nino-sky--${props.theme}`,
   ...(props.animated ? ['i9k-nino-sky--animated'] : []),
   ...(drawn.value ? ['i9k-nino-sky--drawn'] : []),
 ]);
@@ -195,10 +205,10 @@ function measure() {
   const radii = SKY_PLANET_RADII[props.height];
   const around = (dots: SkyDot[], cx: number, cy: number) =>
     dots.map((dot) => ({ x: dot.x + Math.round(cx), y: dot.y + Math.round(cy) }));
-  planets = [
-    ...around(planetDots('crescent', radii.crescent), fromStart(0.14), skyHeight * 0.32),
-    ...around(planetDots('ringed', radii.ringed), fromStart(0.84), skyHeight * 0.72),
-  ];
+  planets = (['crescent', 'ringed'] as const).flatMap((kind) => {
+    const spot = SKY_PLANET_SPOTS[props.theme][kind];
+    return around(planetDots(kind, radii[kind]), fromStart(spot.x), skyHeight * spot.y);
+  });
 }
 
 function draw(now: number) {
@@ -229,10 +239,12 @@ function draw(now: number) {
       const top = row * SKY_TILE_HEIGHT;
       const scale = tilePeriodFactor(column, row);
       for (const star of SKY_TILE_STARS) {
-        const x = left + star.x;
-        const y = top + star.y;
+        const snow = star.tone === 'faint' && props.theme === 'winter';
+        const spot = snow ? snowfallAt(star, time) : star;
+        const x = left + spot.x;
+        const y = top + spot.y;
         if (x >= skyWidth || y >= skyHeight) continue;
-        const alpha = starAlpha(star, time, scale);
+        const alpha = starAlpha(star, snow ? 0 : time, scale);
         context.globalAlpha = star.tone === 'faint' ? alpha * 0.45 : alpha;
         context.fillStyle = tones[star.tone];
         const size = skyStarSize(star.tone);
@@ -614,6 +626,15 @@ function onClick(event: MouseEvent) {
 }
 
 watch(() => props.animated, refresh);
+// After the render, so the canvas reads the new theme's colours.
+watch(
+  () => props.theme,
+  () => {
+    measure();
+    draw(motionTime);
+  },
+  { flush: 'post' },
+);
 
 onMounted(() => {
   mounted = true;
@@ -736,6 +757,7 @@ onBeforeUnmount(() => {
       </div>
       <canvas ref="canvas" class="i9k-nino-sky__canvas" aria-hidden="true" />
     </div>
+    <I9kNinoSkyWinter v-if="theme === 'winter'" :height="height" />
     <div
       ref="flight"
       class="i9k-nino-sky__flight"
@@ -788,6 +810,11 @@ onBeforeUnmount(() => {
 
 .i9k-nino-sky--lg {
   --i9k-nino-sky-height: 24rem;
+}
+
+/* The white stars are snow. On a light page they stay blue enough to see. */
+:global(html.light .i9k-nino-sky--winter) {
+  --i9k-nino-sky-star: hsl(214 45% 45%);
 }
 
 /* The stars and planets fade in from the top edge, so the sky has no line
@@ -875,6 +902,11 @@ onBeforeUnmount(() => {
   top: round(72%, 1px);
   left: 84%;
   left: round(84%, 1px);
+}
+
+.i9k-nino-sky--winter .i9k-nino-sky__planet--ringed {
+  top: 30%;
+  top: round(30%, 1px);
 }
 
 .i9k-nino-sky__planet--ringed:dir(rtl) {

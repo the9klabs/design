@@ -58,6 +58,9 @@ export type I9kNinoLook = 'center' | 'up' | 'down' | 'start' | 'end';
  */
 export type I9kNinoSize = 'sm' | 'md' | 'lg' | 'auto';
 
+/** What I9kNinoSky shows: the plain night sky, or a season of it. */
+export type I9kNinoSkyTheme = 'night' | 'winter';
+
 /**
  * Nino's one-shot actions, played through the exposed `play()`. A runtime
  * array for the same reason as I9K_NINO_EXPRESSIONS.

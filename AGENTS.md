@@ -141,6 +141,12 @@ plans behind this work live in `docs/superpowers/`.
   element is `position: fixed` so the sky's `overflow: hidden` cannot clip it, which means an
   ancestor with a transform or filter would trap him; keep the sky out of one. Landing above the
   sky's top edge swoops him back and plays the `dizzy` expression and action.
+- `I9kNinoSky`'s `theme` (`night`, `winter`) is composed into the sky, never laid over it: the
+  planets' spots per theme are in `SKY_PLANET_SPOTS` and repeated in the stylesheet for the
+  server's sky, winter's white stars fall (`snowfallAt`), and the land is
+  `I9kNinoSkyWinter.vue`, internal to it, drawn from the pixel rows in `src/utils/ninoSkyWinter.ts`.
+  Far things are halftone dots, near things solid pixels, all on the 4px grid. Which theme shows,
+  and when, is the consumer's choice.
 - `I9kSection variant="primary"` fills the section with the brand green and re-maps the theme
   tokens its header and body read (`--primary-color` becomes white, `--on-primary-color` green,
   and so on), so nested components stay visible without props of their own. It re-maps them on
