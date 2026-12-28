@@ -28,16 +28,25 @@ const attrs = useAttrs();
 const localId = useId();
 const focused = ref(false);
 
+// An Arabic or Persian keyboard types ٤٨٢ or ۴۸۲ for 482. The low four bits of each of those
+// characters are its value, so the code is the same whichever keyboard typed it.
+function digitsOf(text: string) {
+  return text
+    .replace(/[\u0660-\u0669\u06f0-\u06f9]/g, (digit) => String(digit.charCodeAt(0) & 0xf))
+    .replace(/\D/g, '')
+    .slice(0, props.length);
+}
+
 const resolvedId = computed(() => i9kStringAttr(attrs.id) ?? localId);
 const nativeAttrs = computed(() => omitI9kAttrs(attrs, ['id', 'aria-invalid']));
-const digits = computed(() => props.modelValue.replace(/\D/g, '').slice(0, props.length));
+const digits = computed(() => digitsOf(props.modelValue));
 const boxes = computed(() =>
   Array.from({ length: props.length }, (_, index) => digits.value[index] ?? ''),
 );
 const activeIndex = computed(() => Math.min(digits.value.length, props.length - 1));
 
 function commit(target: HTMLInputElement, raw: string) {
-  const next = raw.replace(/\D/g, '').slice(0, props.length);
+  const next = digitsOf(raw);
 
   // The input stays in step with the model even when the parent does not accept the value.
   if (target.value !== next) {

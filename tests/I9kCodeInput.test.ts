@@ -35,6 +35,50 @@ describe('I9kCodeInput', () => {
     expect(wrapper.emitted('complete')).toEqual([['482913']]);
   });
 
+  it.each([
+    ['Arabic', '٤٨٢٩١٣'],
+    ['Persian', '۴۸۲۹۱۳'],
+    ['mixed', '482٩١۳'],
+  ])('turns %s digits into 0-9 as they are typed', async (_keyboard, typed) => {
+    const wrapper = mountInput();
+    const input = wrapper.get('input');
+
+    await input.setValue(typed);
+
+    expect(wrapper.emitted('update:modelValue')).toEqual([['482913']]);
+    expect(wrapper.emitted('complete')).toEqual([['482913']]);
+    expect(input.element.value).toBe('482913');
+  });
+
+  it('converts every Arabic and Persian digit', async () => {
+    const wrapper = mountInput({ length: 20 });
+
+    await wrapper.get('input').setValue('٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹');
+
+    expect(wrapper.emitted('update:modelValue')).toEqual([['01234567890123456789']]);
+  });
+
+  it('keeps the Arabic digits of a pasted message', () => {
+    const wrapper = mountInput();
+
+    paste(wrapper, 'رمز الدخول: ٤٨٢ ٩١٣');
+
+    expect(wrapper.emitted('update:modelValue')).toEqual([['482913']]);
+  });
+
+  it('draws a model that holds Arabic digits', () => {
+    const wrapper = mountInput({ modelValue: '٤٨' });
+
+    expect(wrapper.findAll('[data-i9k-code-box]').map((box) => box.text())).toEqual([
+      '4',
+      '8',
+      '',
+      '',
+      '',
+      '',
+    ]);
+  });
+
   it('ignores letters', async () => {
     const wrapper = mountInput();
 
