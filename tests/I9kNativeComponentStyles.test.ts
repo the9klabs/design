@@ -177,7 +177,9 @@ describe('native component compiled styles', () => {
     expect(selectedRule?.selector).toMatch(
       /\.i9k-radio-group__option\[data-v-[^\]]+\]:has\(input:checked\)/,
     );
-    expect(reducedMotionRule?.selector).toMatch(/\.i9k-radio-group__option\[data-v-[^\]]+\]:hover/);
+    expect(reducedMotionRule?.selector).toMatch(
+      /\.i9k-radio-group__option\[data-v-[^\]]+\]:not\(:has\(input:disabled\)\):hover/,
+    );
   });
 
   it('styles disabled card groups and options without removing enabled interaction', async () => {

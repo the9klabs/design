@@ -311,7 +311,7 @@ const fieldsetAttrs = computed(() =>
     transition: none;
   }
 
-  .i9k-radio-group--card .i9k-radio-group__option:hover {
+  .i9k-radio-group--card .i9k-radio-group__option:not(:has(input:disabled)):hover {
     transform: none;
   }
 }

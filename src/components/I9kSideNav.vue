@@ -58,6 +58,7 @@ withDefaults(
   border-inline-start: 3px solid transparent;
   border-radius: var(--radius-sm);
   color: var(--text-color-light);
+  font-weight: 500;
   text-decoration: none;
   transition:
     color 160ms ease,
@@ -78,6 +79,18 @@ withDefaults(
   background: var(--theme-bg-color);
   color: var(--primary-text-color);
   font-weight: 600;
+}
+
+/* Forced colors drops the fill and the text color above and draws every transparent border, so
+   there the border is what marks the current link, and only that one. */
+@media (forced-colors: active) {
+  .i9k-side-nav__link {
+    border-inline-start-color: Canvas;
+  }
+
+  .i9k-side-nav__link[aria-current='page'] {
+    border-inline-start-color: CanvasText;
+  }
 }
 
 .i9k-side-nav__footer {

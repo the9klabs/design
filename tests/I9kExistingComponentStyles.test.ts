@@ -165,6 +165,39 @@ describe('scoped existing component compiled styles', () => {
     expect(stylesheet.index(arabic!)).toBeGreaterThan(stylesheet.index(latin!));
   });
 
+  it('makes the current SideNav link heavier than the others, which base.css sets in bold', async () => {
+    const stylesheet = await buildComponentStylesheet('I9kSideNav');
+    const weights = new Map<string, number>();
+
+    stylesheet.walkRules((rule) => {
+      const weight = declarations(rule).get('font-weight');
+      if (weight) weights.set(rule.selector.replace(/\[data-v-[^\]]+\]/g, ''), Number(weight));
+    });
+
+    expect(weights.get('.i9k-side-nav__link[aria-current=page]')).toBeGreaterThan(
+      weights.get('.i9k-side-nav__link')!,
+    );
+  });
+
+  // Forced colors drops the text color and draws transparent borders, so every link looks alike.
+  it('marks only the current SideNav link in forced colors', async () => {
+    const stylesheet = await buildComponentStylesheet('I9kSideNav');
+    const borders = new Map<string, string | undefined>();
+
+    stylesheet.walkRules((rule) => {
+      if (!isMediaRule(rule, 'forced-colors')) return;
+      borders.set(
+        rule.selector.replace(/\[data-v-[^\]]+\]/g, ''),
+        declarations(rule).get('border-inline-start-color')?.toLowerCase(),
+      );
+    });
+
+    expect(Object.fromEntries(borders)).toEqual({
+      '.i9k-side-nav__link': 'canvas',
+      '.i9k-side-nav__link[aria-current=page]': 'canvastext',
+    });
+  });
+
   it('disables the ProfileCard scoped transition for reduced motion', async () => {
     const stylesheet = await buildComponentStylesheet('I9kProfileCard');
     let reducedMotionRule: Rule | undefined;

@@ -98,4 +98,14 @@ const accessibleName = (item: I9kSocialLink) => {
   font-size: 0.8em;
   place-items: center;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .social-link {
+    transition: none;
+  }
+
+  .social-link:hover {
+    transform: none;
+  }
+}
 </style>
