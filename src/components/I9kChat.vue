@@ -97,7 +97,10 @@ defineExpose({ scrollToEnd });
   margin-inline-start: auto;
 }
 
+/* Positioned, so the visually hidden text in the bubbles scrolls with the log instead of making the
+   page as tall as the whole conversation. */
 .i9k-chat__log {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--spacing-5);

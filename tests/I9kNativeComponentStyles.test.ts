@@ -87,6 +87,26 @@ describe('native component compiled styles', () => {
     ).toBeDefined();
   });
 
+  // jsdom has no layout, so these pin the rules. Without them a hidden element is placed against
+  // the page: focusing it scrolls nothing, and a long scroller makes the page itself longer.
+  it.each([
+    ['I9kCheckboxGroup', '.i9k-checkbox-group'],
+    ['I9kRadioGroup', '.i9k-radio-group'],
+  ])('lays the hidden input of %s over its whole option', async (component, block) => {
+    const stylesheet = await buildComponentStylesheet(component);
+
+    expect(findRule(stylesheet, 'position', 'relative', `${block}__option`)).toBeDefined();
+    expect(findRule(stylesheet, 'inset', '0', `${block}__input`)).toBeDefined();
+    expect(findRule(stylesheet, 'height', '100%', `${block}__input`)).toBeDefined();
+    expect(findRule(stylesheet, 'height', '1px', 'input')).toBeUndefined();
+  });
+
+  it('keeps the visually hidden text of a chat inside its log', async () => {
+    const stylesheet = await buildComponentStylesheet('I9kChat');
+
+    expect(findRule(stylesheet, 'position', 'relative', '.i9k-chat__log')).toBeDefined();
+  });
+
   it('renders a custom aligned default radio while keeping card marks hidden', async () => {
     const stylesheet = await buildComponentStylesheet('I9kRadioGroup');
 
