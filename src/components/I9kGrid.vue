@@ -52,14 +52,14 @@ withDefaults(
 }
 
 .i9k-grid--columns-auto {
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
 }
 
 @media (max-width: 768px) {
   .i9k-grid--columns-2,
   .i9k-grid--columns-3,
   .i9k-grid--columns-auto {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 </style>

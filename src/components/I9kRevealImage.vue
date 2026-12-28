@@ -181,6 +181,7 @@ onBeforeUnmount(() => {
 <template>
   <img
     v-if="eager"
+    class="i9k-reveal-image--eager"
     :sizes="sizes"
     :srcset="srcset"
     :src="src"
@@ -251,6 +252,13 @@ onBeforeUnmount(() => {
   position: relative;
   display: block;
   overflow: hidden;
+}
+
+/* The eager form is the <img> itself, with no wrapper to size it: its width attribute is its
+   size, up to the width of its container, and it keeps its proportions when it shrinks. */
+.i9k-reveal-image--eager {
+  max-width: 100%;
+  height: auto;
 }
 
 .i9k-reveal-image__placeholder {

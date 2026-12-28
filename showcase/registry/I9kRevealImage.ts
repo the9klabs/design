@@ -19,7 +19,7 @@ Props:
 - alt: string (required) — its alternative text; pass '' for a decorative image.
 - width, height: number | string (both required) — the image's intrinsic size. They set the box's shape, so the placeholder takes exactly the image's space.
 - srcset?: string, sizes?: string — passed to the <img> as they are.
-- eager?: boolean (default false) — for an image in the first screen: renders only <img loading="eager" fetchpriority="high" decoding="async">, with no placeholder, observer or reveal.
+- eager?: boolean (default false) — for an image in the first screen: renders only <img loading="eager" fetchpriority="high" decoding="async">, with no placeholder, observer or reveal. It shows at its width, shrinking in proportion in a narrower container.
 
 Emits: load and error, each with the image's native event.
 

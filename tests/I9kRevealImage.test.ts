@@ -416,6 +416,7 @@ describe('I9kRevealImage in the browser', () => {
     const wrapper = mount(I9kRevealImage, { props: { ...props, eager: true } });
 
     expect(wrapper.element.tagName).toBe('IMG');
+    expect(wrapper.classes()).toEqual(['i9k-reveal-image--eager']);
     expect(wrapper.attributes('loading')).toBe('eager');
     expect(wrapper.attributes('fetchpriority')).toBe('high');
     expect(wrapper.attributes('data-state')).toBeUndefined();
