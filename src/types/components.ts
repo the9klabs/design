@@ -140,6 +140,8 @@ export interface I9kSideNavLink {
   href: string;
   /** The section the reader is in: rendered with aria-current="page". */
   current?: boolean;
+  /** Subpages listed under this link. Pass them only while the group is open. */
+  children?: Omit<I9kSideNavLink, 'children'>[];
 }
 
 /** How big I9kNinoMaze's maze is and how many bugs patrol it. */

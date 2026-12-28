@@ -6,7 +6,8 @@ import { linkAttrs, linkTag } from '../utils/links';
  * A vertical list of section links for an app's sidebar (I9kSidebarLayout's
  * `sidebar` slot). The caller decides which link is current, because only it
  * knows its routes; the current link carries aria-current="page", which is
- * also what I9kSidebarLayout reads to scroll it into view.
+ * also what I9kSidebarLayout reads to scroll it into view. A link's children
+ * show whenever they are given, so the caller passes them for the open group.
  */
 withDefaults(
   defineProps<{
@@ -25,11 +26,24 @@ withDefaults(
         <component
           :is="linkTag(linkComponent, link.href)"
           class="i9k-side-nav__link"
+          :class="{ 'i9k-side-nav__link--open': link.children?.length }"
           v-bind="linkAttrs(linkComponent, link.href)"
           :aria-current="link.current ? 'page' : undefined"
         >
           {{ link.label }}
         </component>
+        <ul v-if="link.children?.length" class="i9k-side-nav__list i9k-side-nav__list--nested">
+          <li v-for="child in link.children" :key="child.id">
+            <component
+              :is="linkTag(linkComponent, child.href)"
+              class="i9k-side-nav__link"
+              v-bind="linkAttrs(linkComponent, child.href)"
+              :aria-current="child.current ? 'page' : undefined"
+            >
+              {{ child.label }}
+            </component>
+          </li>
+        </ul>
       </li>
     </ul>
     <div v-if="$slots.footer" class="i9k-side-nav__footer">
@@ -50,6 +64,11 @@ withDefaults(
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.i9k-side-nav__list--nested {
+  margin-block-start: var(--spacing-2);
+  margin-inline-start: var(--spacing-6);
 }
 
 .i9k-side-nav__link {
@@ -73,6 +92,11 @@ withDefaults(
 .i9k-side-nav__link:focus-visible {
   outline: 3px solid var(--focus-color);
   outline-offset: 2px;
+}
+
+.i9k-side-nav__link--open {
+  color: var(--text-color);
+  font-weight: 600;
 }
 
 .i9k-side-nav__link[aria-current='page'] {

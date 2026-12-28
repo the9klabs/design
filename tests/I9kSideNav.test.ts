@@ -76,4 +76,60 @@ describe('I9kSideNav', () => {
     expect(wrapper.get('nav').element.contains(footer.element)).toBe(true);
     expect(wrapper.get('ul').element.contains(footer.element)).toBe(false);
   });
+
+  describe('a link with children', () => {
+    const grouped = [
+      { id: 'dashboard', label: 'Dashboard', href: '/admin' },
+      {
+        id: 'sales',
+        label: 'Sales',
+        href: '/admin/orders',
+        children: [
+          { id: 'orders', label: 'Orders', href: '/admin/orders', current: true },
+          { id: 'report', label: 'Sales report', href: '/admin/sales' },
+        ],
+      },
+    ];
+
+    it("lists the children in a list inside their parent's item", () => {
+      const wrapper = mount(I9kSideNav, { props: { label: 'Admin sections', links: grouped } });
+
+      expect(wrapper.findAll('li li a').map((link) => link.text())).toEqual([
+        'Orders',
+        'Sales report',
+      ]);
+      expect(wrapper.findAll('li ul')).toHaveLength(1);
+    });
+
+    it('marks only the current child, though its parent leads to the same page', () => {
+      // RouterLink and NuxtLink set aria-current themselves on an exact match.
+      const ExactMatchLink = defineComponent({
+        props: { to: { type: String, required: true } },
+        template: `<a :href="to" :aria-current="to === '/admin/orders' ? 'page' : undefined"><slot /></a>`,
+      });
+      const wrapper = mount(I9kSideNav, {
+        props: { label: 'Admin sections', links: grouped, linkComponent: ExactMatchLink },
+      });
+
+      expect(wrapper.findAll('[aria-current="page"]').map((link) => link.text())).toEqual([
+        'Orders',
+      ]);
+    });
+
+    it('renders children through the link component too', () => {
+      const wrapper = mount(I9kSideNav, {
+        props: { label: 'Admin sections', links: grouped, linkComponent: RouterLinkStub },
+      });
+
+      expect(wrapper.findAll('li li [data-router-link]')).toHaveLength(2);
+    });
+
+    it('renders no inner list for an empty children list', () => {
+      const wrapper = mount(I9kSideNav, {
+        props: { label: 'Admin sections', links: [{ ...grouped[0]!, children: [] }] },
+      });
+
+      expect(wrapper.find('li ul').exists()).toBe(false);
+    });
+  });
 });
