@@ -97,7 +97,7 @@ if (isDevelopment && props.date && !formattedDate.value) {
   flex-shrink: 0;
   margin-block-start: var(--spacing-10);
   margin-inline-end: var(--spacing-7);
-  color: var(--dark-gray-color);
+  color: var(--text-color-light);
   font-size: var(--i9k-timeline-time-size);
   font-weight: 700;
   text-align: end;

@@ -287,6 +287,14 @@ describe('scoped existing component compiled styles', () => {
     expect(thumbnailRule && hasDeclaration(thumbnailRule, 'display', 'block')).toBe(true);
   });
 
+  it('sets the TimelineCard date in the quiet text color of each theme', async () => {
+    const stylesheet = await buildComponentStylesheet('I9kTimelineCard');
+    const date = findRule(stylesheet, 'text-align', 'end', '.i9k-timeline-card__time');
+
+    // Not --dark-gray-color, which is one gray for both themes and too faint in each.
+    expect(declarations(date).get('color')).toBe('var(--text-color-light)');
+  });
+
   it('limits the TimelineCard stretched title link to linked cards', async () => {
     const stylesheet = await buildComponentStylesheet('I9kTimelineCard');
     const stretchedLinkRule = findRule(stylesheet, 'inset', '0', '.i9k-timeline-card__title');

@@ -109,8 +109,12 @@ defineExpose({ focus });
   transition: var(--transition);
 }
 
-.i9k-chat-composer:focus-within {
-  border-color: var(--primary-color);
+/* The field has no edge of its own, so its focus ring is drawn around the composer, like
+   I9kInput's. :where() lets the invalid border below still show while the visitor types. */
+.i9k-chat-composer:where(:has(.i9k-chat-composer__field:focus-visible)) {
+  border-color: var(--focus-color);
+  outline: 2px solid var(--focus-color);
+  outline-offset: 1px;
 }
 
 .i9k-chat-composer--invalid {
@@ -137,6 +141,7 @@ defineExpose({ focus });
 
 .i9k-chat-composer__field::placeholder {
   color: var(--text-color-light);
+  opacity: 1;
 }
 
 .i9k-chat-composer__send {
@@ -164,7 +169,7 @@ defineExpose({ focus });
 }
 
 .i9k-chat-composer__send:focus-visible {
-  outline: 2px solid var(--primary-color);
+  outline: 2px solid var(--focus-color);
   outline-offset: 2px;
 }
 

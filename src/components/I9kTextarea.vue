@@ -123,6 +123,12 @@ if (isDevelopment) {
   resize: none;
 }
 
+/* Left alone, each browser picks its own gray, and Firefox fades that further. */
+.i9k-textarea::placeholder {
+  color: var(--text-color-light);
+  opacity: 1;
+}
+
 .i9k-textarea:focus-visible {
   border-color: var(--focus-color);
   outline: 2px solid var(--focus-color);

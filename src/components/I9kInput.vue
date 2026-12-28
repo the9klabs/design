@@ -210,6 +210,12 @@ if (isDevelopment) {
   font-size: var(--control-font-size-lg);
 }
 
+/* Left alone, each browser picks its own gray, and Firefox fades that further. */
+.i9k-input::placeholder {
+  color: var(--text-color-light);
+  opacity: 1;
+}
+
 .i9k-input:focus-visible {
   border-color: var(--focus-color);
   outline: 2px solid var(--focus-color);

@@ -107,6 +107,29 @@ describe('native component compiled styles', () => {
     expect(findRule(stylesheet, 'position', 'relative', '.i9k-chat__log')).toBeDefined();
   });
 
+  it.each([
+    ['I9kInput', '.i9k-input'],
+    ['I9kTextarea', '.i9k-textarea'],
+    ['I9kPhoneInput', '.i9k-phone-input__number'],
+    ['I9kChatComposer', '.i9k-chat-composer__field'],
+  ])('gives the %s placeholder the theme color for quiet text', async (component, field) => {
+    const stylesheet = await buildComponentStylesheet(component);
+    const rule = findRule(stylesheet, 'color', 'var(--text-color-light)', '::placeholder');
+
+    expect(rule?.selector).toContain(field);
+    expect(rule && hasDeclaration(rule, 'opacity', '1')).toBe(true);
+  });
+
+  it('draws the ChatComposer focus ring around the composer in the focus color', async () => {
+    const stylesheet = await buildComponentStylesheet('I9kChatComposer');
+    const ring = '2px solid var(--focus-color)';
+
+    expect(
+      findRule(stylesheet, 'outline', ring, ':has(.i9k-chat-composer__field:focus-visible)'),
+    ).toBeDefined();
+    expect(findRule(stylesheet, 'outline', ring, '.i9k-chat-composer__send[data-v')).toBeDefined();
+  });
+
   it('renders a custom aligned default radio while keeping card marks hidden', async () => {
     const stylesheet = await buildComponentStylesheet('I9kRadioGroup');
 

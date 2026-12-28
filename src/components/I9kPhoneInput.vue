@@ -224,6 +224,12 @@ if (isDevelopment) {
   padding: 0 var(--i9k-phone-input-padding);
 }
 
+/* Left alone, each browser picks its own gray, and Firefox fades that further. */
+.i9k-phone-input__number::placeholder {
+  color: var(--text-color-light);
+  opacity: 1;
+}
+
 /* The select is invisible, so its focus ring is drawn on the face. */
 .i9k-phone-input__number:focus-visible,
 .i9k-phone-input__country:has(.i9k-phone-input__select:focus-visible) {
