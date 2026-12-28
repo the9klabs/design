@@ -22,6 +22,7 @@ Props:
 - alt: string (required) — the photo's alternative text. Pass '' when the person is already named beside the avatar.
 - bandanaSrc: string (required) — the bandana: a wide image with a transparent background.
 - size?: 'sm' | 'md' | 'lg' (default 'md') — 8rem, 11rem or 14rem across.
+- pixel?: boolean (default false) — draws the ring and the photo's edge in square pixel steps instead of a smooth circle.
 - loading?: 'eager' | 'lazy' (default 'eager') — pass 'lazy' when the avatar is below the fold. It applies to both images.
 
 Emits: none.
@@ -51,6 +52,12 @@ Usage:
   <I9kBandanaAvatar src="${PHOTO}" bandana-src="${BANDANA}" alt="A person" size="sm" />
   <I9kBandanaAvatar src="${PHOTO}" bandana-src="${BANDANA}" alt="A person" size="md" />
   <I9kBandanaAvatar src="${PHOTO}" bandana-src="${BANDANA}" alt="A person" size="lg" />
+</div>`,
+    },
+    {
+      label: 'Pixel ring',
+      code: `<div style="padding: var(--spacing-8)">
+  <I9kBandanaAvatar src="${PHOTO}" bandana-src="${BANDANA}" alt="A person" size="lg" pixel />
 </div>`,
     },
   ],

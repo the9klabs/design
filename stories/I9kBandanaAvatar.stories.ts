@@ -13,7 +13,7 @@ const bandanaSrc =
 const meta = {
   title: 'Components/I9kBandanaAvatar',
   component: I9kBandanaAvatar,
-  args: { src, bandanaSrc, alt: 'A person', size: 'md' },
+  args: { src, bandanaSrc, alt: 'A person', size: 'md', pixel: false },
   argTypes: {
     size: { control: 'select', options: ['sm', 'md', 'lg'] },
     loading: { control: 'select', options: ['eager', 'lazy'] },
@@ -24,6 +24,8 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
+
+export const Pixel: Story = { args: { pixel: true } };
 
 export const Sizes: Story = {
   render: (args) => ({

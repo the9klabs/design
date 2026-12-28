@@ -171,6 +171,15 @@ describe('I9kBandanaAvatar', () => {
     expect(html).not.toMatch(/\sstyle=/);
   });
 
+  it('draws a pixel ring only when asked to', () => {
+    const round = mount(I9kBandanaAvatar, { props });
+    expect(round.classes()).not.toContain('i9k-bandana-avatar--pixel');
+
+    const pixel = mount(I9kBandanaAvatar, { props: { ...props, pixel: true } });
+    expect(pixel.classes()).toContain('i9k-bandana-avatar--pixel');
+    expect(pixel.get('img').attributes('alt')).toBe('Abdelrahman Ismail');
+  });
+
   it('passes attributes such as a class to its root', () => {
     const wrapper = mount(I9kBandanaAvatar, { props, attrs: { class: 'hero-avatar' } });
 
