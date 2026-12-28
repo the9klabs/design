@@ -240,7 +240,8 @@ pnpm version from `package.json` or the lockfile, so the project sets `PNPM_VERS
   `package-lock.json`, because Cloudflare picks its package manager from the lockfile it finds.
   The one exception is `prepare`, which stays `npm run build`: consumers install this package from
   git, and npm-based ones (`ismail9k.com`, `the9klabs.com`) run `prepare` where pnpm is not
-  installed.
+  installed. `.npmrc` is there for those installs too: npm 10 crashes on vitest's peer dependencies
+  without its `legacy-peer-deps`, and pnpm ignores it.
 - `pnpm run storybook`: start the component workshop at port 6006.
 - `pnpm test`: run the Vitest suite once.
 - `pnpm run test:watch`: rerun affected tests while developing.
