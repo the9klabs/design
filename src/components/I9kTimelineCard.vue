@@ -12,18 +12,33 @@ const props = withDefaults(
   }>(),
   { linked: false, locale: 'en', size: 'md' },
 );
-const formattedDate = computed(() =>
-  new Intl.DateTimeFormat(props.locale, {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-    timeZone: 'UTC',
-  }).format(props.date instanceof Date ? props.date : new Date(`${props.date}T00:00:00Z`)),
+
+// A string shows the day written in it, whatever time or offset follows, and a Date shows its day
+// in UTC. So the server and every reader show the same day.
+const ISO_DAY = /^\d{4}(?:-\d{2}){0,2}(?=$|[T ])/;
+const day = computed(() =>
+  props.date instanceof Date ? props.date : new Date(ISO_DAY.exec(props.date)?.[0] ?? NaN),
 );
+const formattedDate = computed(() =>
+  Number.isNaN(day.value.getTime())
+    ? ''
+    : new Intl.DateTimeFormat(props.locale, {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        timeZone: 'UTC',
+      }).format(day.value),
+);
+const isDevelopment = Boolean((import.meta as ImportMeta & { env?: { DEV?: boolean } }).env?.DEV);
+
+if (isDevelopment && props.date && !formattedDate.value) {
+  console.warn(`I9kTimelineCard cannot read "${props.date}": pass an ISO date or a Date.`);
+}
 </script>
 
 <template>
   <div :class="['timeline', 'i9k-timeline-card', `i9k-timeline-card--${size}`]">
+    <!-- Rendered even when empty: it is the column that keeps the rail in line with other cards. -->
     <p class="timeline__time i9k-timeline-card__time">{{ formattedDate }}</p>
     <div class="timeline__rail i9k-timeline-card__rail" />
     <div
