@@ -142,6 +142,12 @@ export interface I9kSideNavLink {
   current?: boolean;
 }
 
+/** One action in an I9kMenu; `id` is what `select` reports. */
+export interface I9kMenuItem {
+  id: string;
+  label: string;
+}
+
 /** How big I9kNinoMaze's maze is and how many bugs patrol it. */
 export type I9kNinoMazeDifficulty = 'easy' | 'normal' | 'hard';
 

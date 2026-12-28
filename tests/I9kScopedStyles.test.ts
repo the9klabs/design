@@ -26,6 +26,7 @@ const migratedComponents = [
   ['I9kBandanaAvatar.vue', 'i9k-bandana-avatar'],
   ['I9kRevealImage.vue', 'i9k-reveal-image'],
   ['I9kProfileMenu.vue', 'i9k-profile-menu'],
+  ['I9kMenu.vue', 'i9k-menu'],
   ['I9kTimelineCard.vue', 'i9k-timeline-card'],
   ['I9kBadge.vue', 'i9k-badge'],
   ['I9kCluster.vue', 'i9k-cluster'],

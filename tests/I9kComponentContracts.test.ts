@@ -55,6 +55,11 @@ const sideNavExports = [
   "export { default as I9kSideNav } from './components/I9kSideNav.vue';",
 ] as const;
 
+const menuExports = [
+  "export type { I9kMenuItem } from './types/components';",
+  "export { default as I9kMenu } from './components/I9kMenu.vue';",
+] as const;
+
 const glowExports = [
   "export type { I9kGlowPosition } from './types/components';",
   "export { default as I9kGlow } from './components/I9kGlow.vue';",
@@ -173,6 +178,10 @@ describe('shared component contracts', () => {
   });
 
   it.each(learningFrameExports)('exports %s', (statement) => {
+    expect(indexSource).toContain(statement);
+  });
+
+  it.each(menuExports)('exports %s', (statement) => {
     expect(indexSource).toContain(statement);
   });
 

@@ -10,6 +10,7 @@ export type { I9kToastVariant } from './types/components';
 export type { I9kCollapsibleVariant } from './types/components';
 export type { I9kBreadcrumbItem } from './types/components';
 export type { I9kSideNavLink } from './types/components';
+export type { I9kMenuItem } from './types/components';
 export type { I9kTabItem } from './types/components';
 export type { I9kFooterColumn, I9kFooterLink } from './types/components';
 export type {
@@ -65,6 +66,7 @@ export { default as I9kGlow } from './components/I9kGlow.vue';
 export { default as I9kIcon } from './components/I9kIcon.vue';
 export { default as I9kIconButton } from './components/I9kIconButton.vue';
 export { default as I9kLanguageSwitcher } from './components/I9kLanguageSwitcher.vue';
+export { default as I9kMenu } from './components/I9kMenu.vue';
 export { default as I9kNavigation } from './components/I9kNavigation.vue';
 export { default as I9kNavMenu } from './components/I9kNavMenu.vue';
 export { default as I9kProfileMenu } from './components/I9kProfileMenu.vue';
