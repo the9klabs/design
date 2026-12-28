@@ -11,7 +11,7 @@ import { I9kSideNav, type I9kSideNavLink } from '@9klabs/design';
 
 Props:
 - label: string (required) — the navigation landmark's accessible name, such as "Admin sections".
-- links: I9kSideNavLink[] (required) — { id: string; label: string; href: string; current?: boolean }. Set current on the section the reader is in; that link renders aria-current="page".
+- links: I9kSideNavLink[] (required) — { id: string; label: string; href: string; current?: boolean; children?: links without children of their own }. Set current on the section the reader is in; that link renders aria-current="page". Pass children for the open group only, and set current on the child, not on its parent.
 - linkComponent?: string | object | null (default null) — render the links with this component instead of a plain <a>, receiving the destination as \`to\`. Pass an imported component (RouterLink from 'vue-router', or NuxtLink from '#components' in Nuxt), not its name as a string. Links to other sites (\`https:\`, \`mailto:\`, \`tel:\`, \`//host\`) stay a plain <a>.
 
 Slots:
@@ -29,6 +29,7 @@ Usage:
   gotchas: [
     'Nothing is current unless a link says so: the component never compares hrefs with the location.',
     'The caller sets `current`, so mark the section, not only the exact page. A router link component may additionally set aria-current on its own exact match.',
+    'Children show whenever they are given: pass them only for the group that is open.',
     'Text only: there is no icon slot.',
   ],
   demos: [
@@ -40,6 +41,24 @@ Usage:
     { id: 'dashboard', label: 'Dashboard', href: '#dashboard' },
     { id: 'courses', label: 'Courses', href: '#courses', current: true },
     { id: 'orders', label: 'Orders', href: '#orders' },
+  ]"
+/>`,
+    },
+    {
+      label: 'With subpages',
+      code: `<I9kSideNav
+  label="Admin sections"
+  :links="[
+    { id: 'dashboard', label: 'Dashboard', href: '#dashboard' },
+    {
+      id: 'sales',
+      label: 'Sales',
+      href: '#orders',
+      children: [
+        { id: 'orders', label: 'Orders', href: '#orders', current: true },
+        { id: 'report', label: 'Sales report', href: '#report' },
+      ],
+    },
   ]"
 />`,
     },
