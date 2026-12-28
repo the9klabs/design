@@ -16,6 +16,7 @@ Use a pixel accent only for:
 - **progress and levels**: how far through a course, which level of four;
 - **achievements**: what was earned, what is still locked;
 - **numbers and identifiers**: scores, counts, amounts, dates, references, codes;
+- **what a lesson holds**: a prompt, a file, a quiz, and the lock on it;
 - **an identity mark** when a person has no photo.
 
 Never use it for panels, cards, buttons, inputs, navigation, headings or body text. Those stay in
@@ -41,14 +42,15 @@ the calm language, so an accent keeps meaning something.
 
 ## Components
 
-`I9kPixelMeter` draws progress and levels in pixel blocks, and `I9kPixelAvatar` is an identity
-mark drawn from a seed.
+`I9kPixelMeter` draws progress and levels in pixel blocks, `I9kPixelAvatar` is an identity mark
+drawn from a seed, and `I9kPixelIcon` marks what a lesson holds.
 
 ```vue demo
 <div style="display: grid; gap: var(--spacing-6)">
   <I9kPixelMeter :value="2" label="Tech level" value-text="Vibe Coder" blink><span>Vibe Coder</span><template #end>2 / 4</template></I9kPixelMeter>
   <I9kPixelMeter :value="21" :max="100" :segments="false" tone="primary" label="Course progress"><template #end>21%</template></I9kPixelMeter>
   <I9kCluster><I9kPixelAvatar seed="user_1" /><I9kPixelAvatar seed="user_2" /><I9kPixelAvatar seed="user_3" /></I9kCluster>
+  <I9kCluster><I9kPixelIcon name="prompt" /><I9kPixelIcon name="file" /><I9kPixelIcon name="quiz" /><I9kPixelIcon name="lock" tone="neutral" /></I9kCluster>
 </div>
 ```
 

@@ -46,3 +46,15 @@ export const I9K_ICON_NAMES = [
 ] as const;
 
 export type I9kIconName = (typeof I9K_ICON_NAMES)[number];
+
+export const I9K_PIXEL_ICON_NAMES = [
+  'prompt',
+  'code',
+  'file',
+  'quiz',
+  'link',
+  'note',
+  'lock',
+] as const;
+
+export type I9kPixelIconName = (typeof I9K_PIXEL_ICON_NAMES)[number];

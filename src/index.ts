@@ -1,5 +1,5 @@
 export type { I9kComponentSize, I9kIconButtonVariant, I9kTone } from './types/components';
-export type { I9kPixelMeterTone } from './types/components';
+export type { I9kPixelIconTone, I9kPixelMeterTone } from './types/components';
 export type { I9kBadgeVariant } from './types/components';
 export type { I9kGlowPosition } from './types/components';
 export type { I9kGridColumns } from './types/components';
@@ -30,6 +30,7 @@ export type {
 export { formatI9kNinoMazeSeed, parseI9kNinoMazeSeed } from './utils/ninoMaze';
 export type { I9kCheckboxOption, I9kRadioOption } from './types/forms';
 export type { I9kIconName } from './types/icons';
+export type { I9kPixelIconName } from './types/icons';
 export type { I9kAskAiProvider, I9kAskAiProviderInfo } from './utils/askAi';
 export { askAiUrl, I9K_ASK_AI_PROVIDERS } from './utils/askAi';
 export { I9K_COUNTRY_DIAL_CODES } from './data/countries';
@@ -95,6 +96,7 @@ export { default as I9kField } from './components/I9kField.vue';
 export { default as I9kGrid } from './components/I9kGrid.vue';
 export { default as I9kInput } from './components/I9kInput.vue';
 export { default as I9kLevelMeter } from './components/I9kLevelMeter.vue';
+export { default as I9kPixelIcon } from './components/I9kPixelIcon.vue';
 export { default as I9kPixelMeter } from './components/I9kPixelMeter.vue';
 export { default as I9kPixelAvatar } from './components/I9kPixelAvatar.vue';
 export { default as I9kTooltip } from './components/I9kTooltip.vue';

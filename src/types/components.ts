@@ -25,6 +25,9 @@ export type I9kTone = 'neutral' | 'primary' | 'success' | 'warning' | 'danger';
 /** A pixel accent's colour: the accent for a level or an achievement, primary for progress. */
 export type I9kPixelMeterTone = 'accent' | 'primary';
 
+/** A pixel icon's colour: the accent orange, the primary green, or gray. */
+export type I9kPixelIconTone = 'accent' | 'primary' | 'neutral';
+
 /**
  * Nino's expressions. Exported as a runtime array as well as a type so a
  * consumer can iterate the set (a picker, a story, a test) without keeping a
