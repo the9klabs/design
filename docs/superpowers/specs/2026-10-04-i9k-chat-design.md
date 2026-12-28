@@ -45,7 +45,7 @@ Exposes `scrollToEnd()`. The log is `aria-live="polite"`.
 | `speakerLabel` | `string`          | —          | Screen-reader prefix, e.g. "You".                |
 | `wide`         | `boolean`         | `false`    | Full width (rich results).                       |
 | `editable`     | `boolean`         | `false`    | Render the bubble as a button that emits `edit`. |
-| `editLabel`    | `string`          | —          | Accessible name for the editable bubble.         |
+| `editLabel`    | `string`          | —          | Read out after an editable answer.               |
 
 Slots: `default`, `after` (under the bubble, on its side — e.g. "↩ Change").
 Logical corners and alignment, so the tail mirrors in Arabic. User bubbles keep line

@@ -104,17 +104,37 @@ describe('I9kChatBubble', () => {
     expect(wrapper.classes()).toContain('i9k-chat-bubble--wide');
   });
 
-  it('renders an editable bubble as a labelled button that emits edit', async () => {
+  it('renders an editable bubble as a button named by its answer, which emits edit', async () => {
     const wrapper = mount(I9kChatBubble, {
-      props: { from: 'user', editable: true, editLabel: 'Change your answer' },
+      props: {
+        from: 'user',
+        speakerLabel: 'You',
+        editable: true,
+        editLabel: 'Change your answer',
+      },
       slots: { default: 'Ismail' },
     });
 
-    const button = wrapper.find('button.i9k-chat-bubble__body');
+    const button = wrapper.get('button.i9k-chat-bubble__body');
     expect(button.attributes('type')).toBe('button');
-    expect(button.attributes('aria-label')).toBe('Change your answer');
+    // The answer is the name, so nothing may replace it; the hint is read out after it.
+    expect(button.text()).toBe('You: Ismail');
+    expect(button.attributes('aria-label')).toBeUndefined();
+    const hint = wrapper.get(`[id="${button.attributes('aria-describedby')}"]`);
+    expect(hint.text()).toBe('Change your answer');
+    expect(hint.attributes('hidden')).toBeDefined();
     await button.trigger('click');
     expect(wrapper.emitted('edit')).toHaveLength(1);
+  });
+
+  it('describes an editable bubble only when it has an edit label', () => {
+    const wrapper = mount(I9kChatBubble, {
+      props: { from: 'user', editable: true },
+      slots: { default: 'Ismail' },
+    });
+
+    expect(wrapper.get('button').attributes('aria-describedby')).toBeUndefined();
+    expect(wrapper.find('[hidden]').exists()).toBe(false);
   });
 });
 

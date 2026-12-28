@@ -8,7 +8,7 @@ export interface I9kSocialLink {
   icon?: I9kIconName;
 }
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     items: I9kSocialLink[];
     labels?: boolean;
@@ -21,6 +21,17 @@ withDefaults(
 );
 
 defineEmits<{ click: [item: I9kSocialLink, event: MouseEvent] }>();
+
+const visibleLabel = (item: I9kSocialLink) => item.label ?? item.name;
+
+// A name that leaves out the text a link shows cannot be matched by voice control, which is told
+// to click what the visitor sees.
+const accessibleName = (item: I9kSocialLink) => {
+  const name = props.followLabel(item.name);
+  const visible = visibleLabel(item);
+  if (!props.labels || name.toLowerCase().includes(visible.toLowerCase())) return name;
+  return `${visible}, ${name}`;
+};
 </script>
 
 <template>
@@ -32,7 +43,7 @@ defineEmits<{ click: [item: I9kSocialLink, event: MouseEvent] }>();
         :href="item.url"
         target="_blank"
         rel="noopener"
-        :aria-label="followLabel(item.name)"
+        :aria-label="accessibleName(item)"
         @click="$emit('click', item, $event)"
       >
         <slot name="icon" :item="item">
@@ -41,7 +52,7 @@ defineEmits<{ click: [item: I9kSocialLink, event: MouseEvent] }>();
             item.name.slice(0, 1)
           }}</span>
         </slot>
-        <span v-if="labels" class="social-link-label">{{ item.label ?? item.name }}</span>
+        <span v-if="labels" class="social-link-label">{{ visibleLabel(item) }}</span>
       </a>
     </li>
   </ul>

@@ -15,6 +15,7 @@ const props = withDefaults(
     links: I9kNavigationLink[];
     brandHref?: string;
     brandLabel?: string;
+    navLabel?: string;
     compactAt?: number;
     expandAt?: number;
     linkComponent?: string | object | null;
@@ -26,6 +27,7 @@ const props = withDefaults(
   {
     brandHref: '/',
     brandLabel: 'Home',
+    navLabel: 'Main',
     compactAt: 72,
     expandAt: 24,
     linkComponent: null,
@@ -110,7 +112,7 @@ onUnmounted(() => {
     @focusout="handleFocusout"
   >
     <I9kEdgeBlur v-if="phoneMenu || edgeBlur" class="navigation__blur" edge="top" />
-    <I9kContainer as="nav" class="navigation__inner" :aria-label="brandLabel">
+    <I9kContainer as="nav" class="navigation__inner" :aria-label="navLabel">
       <component
         :is="linkTag(linkComponent, brandHref)"
         class="navigation__brand"

@@ -68,6 +68,19 @@ describe('I9kNavigation', () => {
     expect(wrapper.get('.navigation__brand').attributes('aria-label')).toBe('Ismail9k home');
   });
 
+  it('names the navigation landmark apart from the brand link', () => {
+    const wrapper = mount(I9kNavigation, { props: { links, brandLabel: 'Ismail9k home' } });
+
+    expect(wrapper.get('nav').attributes('aria-label')).toBe('Main');
+    expect(wrapper.get('.navigation__brand').attributes('aria-label')).toBe('Ismail9k home');
+  });
+
+  it('takes a translated name for the landmark', () => {
+    const wrapper = mount(I9kNavigation, { props: { links, navLabel: 'الرئيسي' } });
+
+    expect(wrapper.get('nav').attributes('aria-label')).toBe('الرئيسي');
+  });
+
   it('lays the bar out in the shared page column', () => {
     const wrapper = mount(I9kNavigation, { props: { links } });
 

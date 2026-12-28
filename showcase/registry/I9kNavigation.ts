@@ -12,7 +12,8 @@ import { I9kNavigation } from '@9klabs/design';
 Props:
 - links: I9kNavigationLink[] (required) — the nav menu. Each item is { id: string; label: string; href: string }. This type is not exported from the package; inline the object shape or declare your own local type.
 - brandHref?: string (default '/') — the href on the brand link wrapping the \`brand\` slot.
-- brandLabel?: string (default 'Home') — used as the accessible label for both the brand link and the surrounding <nav>.
+- brandLabel?: string (default 'Home') — the accessible name of the brand link.
+- navLabel?: string (default 'Main') — the accessible name of the surrounding <nav>, which tells it apart from the footer's and any other. Translate it, and leave out the word "navigation": screen readers add it.
 - compactAt?: number (default 72) — scroll offset in pixels past which the header switches into its compact state.
 - expandAt?: number (default 24) — scroll offset in pixels below which the header switches back to its expanded state.
 - linkComponent?: string | object | null (default null) — render the brand and every menu link with this component instead of a plain <a>, receiving the destination as \`to\` rather than \`href\`. Pass an imported component (RouterLink from 'vue-router', or NuxtLink from '#components' in Nuxt), not its name as a string: a string is resolved through resolveDynamicComponent, which does not see locally or compile-time registered components. Links to other sites (\`https:\`, \`mailto:\`, \`tel:\`, \`//host\`) stay a plain <a>.

@@ -16,7 +16,7 @@ Props:
 - speakerLabel?: string — visually hidden prefix such as "You" so screen readers know who said it.
 - wide?: boolean — spans the full log width, for a result card.
 - editable?: boolean — renders the bubble as a <button> that emits \`edit\`, so the user can change that answer.
-- editLabel?: string — accessible name of the editable bubble, e.g. "Change your answer to: What's your name?".
+- editLabel?: string — what a screen reader adds after an editable answer, e.g. "Change your answer to: What's your name?". The bubble's name stays the answer itself.
 
 Emits: edit() — the editable bubble was activated.
 
@@ -31,7 +31,7 @@ Usage:
 </I9kChatBubble>`,
   gotchas: [
     'Pass `speakerLabel` on user bubbles; without it a screen reader hears two voices with no names.',
-    'An editable bubble is a button: give it an `editLabel` that names the question being changed.',
+    'An editable bubble is a button named by its answer: give it an `editLabel` that names the question, which is read out after the answer.',
     'Only user bubbles preserve line breaks.',
   ],
   demos: [

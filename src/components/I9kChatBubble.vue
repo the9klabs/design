@@ -1,5 +1,7 @@
 <script setup lang="ts">
-withDefaults(
+import { computed, useId } from 'vue';
+
+const props = withDefaults(
   defineProps<{
     /** Who is speaking: the bot on the start side, the user on the end side. */
     from?: 'bot' | 'user';
@@ -13,7 +15,7 @@ withDefaults(
     wide?: boolean;
     /** Render the bubble as a button so the user can revisit this answer. */
     editable?: boolean;
-    /** Accessible name of the editable bubble, e.g. "Change your answer to: …". */
+    /** Read out after an editable answer, e.g. "Change your answer to: …". */
     editLabel?: string;
   }>(),
   {
@@ -33,6 +35,9 @@ defineSlots<{
   default?: () => unknown;
   after?: () => unknown;
 }>();
+
+const isEditable = computed(() => props.editable && !props.typing);
+const editHintId = useId();
 </script>
 
 <template>
@@ -44,12 +49,13 @@ defineSlots<{
     ]"
   >
     <button
-      v-if="editable && !typing"
+      v-if="isEditable"
       type="button"
       class="i9k-chat-bubble__body"
-      :aria-label="editLabel"
+      :aria-describedby="editLabel ? editHintId : undefined"
       @click="emit('edit')"
     >
+      <span v-if="speakerLabel" class="i9k-chat-bubble__speaker">{{ `${speakerLabel}: ` }}</span>
       <slot />
     </button>
     <div v-else class="i9k-chat-bubble__body">
@@ -61,6 +67,8 @@ defineSlots<{
         <slot />
       </template>
     </div>
+    <!-- A description, not the button's name, which would silence the answer itself. -->
+    <span v-if="isEditable && editLabel" :id="editHintId" hidden>{{ editLabel }}</span>
     <slot name="after" />
   </div>
 </template>

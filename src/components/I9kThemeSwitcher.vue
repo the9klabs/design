@@ -26,7 +26,6 @@ const icon = computed<I9kIconName>(() => (props.modelValue ? 'sun' : 'moon'));
     :class="{ 'is-dark': modelValue }"
     type="button"
     :aria-label="toggleLabel"
-    :aria-pressed="modelValue"
     @click="emit('update:modelValue', !modelValue)"
   >
     <Transition name="i9k-theme-switcher-icon" mode="out-in">
