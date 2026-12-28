@@ -65,10 +65,11 @@ the typography by class instead:
 
 ## Directions that do not mirror
 
-Some things keep their direction in both languages: code stays left to right, inside an Arabic page
-as on this site. Where a component offers a direction-aware option, it is named logically rather
-than left and right. `I9kNino`'s `look` takes `start` and `end`, so he glances toward the same side
-of a form in both languages, and `I9kGlow`'s `position` takes `top-start` and `top-end`.
+Some things keep their direction in both languages: code stays left to right, and in its monospace
+font, inside an Arabic page as on this site. Where a component offers a direction-aware option, it
+is named logically rather than left and right. `I9kNino`'s `look` takes `start` and `end`, so he
+glances toward the same side of a form in both languages, and `I9kGlow`'s `position` takes
+`top-start` and `top-end`.
 
 ## Checking your work
 

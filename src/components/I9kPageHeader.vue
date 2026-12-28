@@ -66,6 +66,13 @@ withDefaults(
   letter-spacing: -0.045em;
   text-wrap: balance;
 }
+
+/* Arabic letters join and carry marks above and below, so the tight Latin setting makes both
+   collide. */
+.page-header-title:where(:lang(ar), .i9k-arabic *) {
+  line-height: 1.2;
+  letter-spacing: 0;
+}
 @media (max-width: 768px) {
   .page-header--with-avatar {
     flex-direction: column;

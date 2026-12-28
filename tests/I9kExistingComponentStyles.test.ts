@@ -152,6 +152,19 @@ function isReducedMotionRule(rule: Rule) {
 }
 
 describe('scoped existing component compiled styles', () => {
+  // fonts.css cannot do this: its layer comes before the components', so their rules win.
+  it('gives Arabic page titles room for their marks and keeps their letters joined', async () => {
+    const stylesheet = await buildComponentStylesheet('I9kPageHeader');
+    const arabic = findRule(stylesheet, 'letter-spacing', '0', '.page-header-title');
+    const latin = findRule(stylesheet, 'letter-spacing', '-.045em', '.page-header-title');
+
+    expect(arabic?.selector).toContain(':lang(ar)');
+    expect(arabic?.selector).toContain('.i9k-arabic *');
+    expect(declarations(arabic).get('line-height')).toBe('1.2');
+    // :where() adds nothing to the specificity, so the later rule is the one that applies.
+    expect(stylesheet.index(arabic!)).toBeGreaterThan(stylesheet.index(latin!));
+  });
+
   it('disables the ProfileCard scoped transition for reduced motion', async () => {
     const stylesheet = await buildComponentStylesheet('I9kProfileCard');
     let reducedMotionRule: Rule | undefined;

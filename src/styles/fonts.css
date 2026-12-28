@@ -111,7 +111,9 @@
     U+0020, U+00A0, U+0600-06FF, U+0750-077F, U+0870-08FF, U+200C-200F, U+FB50-FDFF, U+FE70-FEFF;
 }
 
-:lang(ar),
+/* Not code, which keeps its monospace font, nor anything inside it, such as the spans a syntax
+   highlighter adds. */
+:lang(ar):not(:where(code, kbd, pre, samp), :where(code, kbd, pre, samp) *),
 .i9k-arabic {
   font-family: var(--font-arabic-sans);
 }
@@ -127,6 +129,8 @@ body,
   font-feature-settings: 'ss01';
 }
 
+/* For a title that carries the class without I9kPageHeader. The component repeats this itself,
+   because its own rules are in a later layer. */
 :lang(ar) .page-header-title.page-header-title,
 .i9k-arabic .page-header-title.page-header-title {
   line-height: 1.2;
