@@ -18,7 +18,7 @@ Emits: update:modelValue with the new string.
 
 Slots: none — this renders a bare <textarea>.
 
-Behavior: inside an I9kField, I9kTextarea calls useI9kField() and takes its id, described-by ids, invalid state, required state, and size from that context automatically. Standalone (no wrapping I9kField), it generates its own id and expects the caller to provide an accessible name via aria-label or aria-labelledby — omitting both triggers a dev-mode console warning. required, aria-invalid, and aria-describedby also pass through as native attrs when there is no I9kField.
+Behavior: inside an I9kField, I9kTextarea calls useI9kField() and takes its id, described-by ids, invalid state, required state, and size from that context automatically. Standalone (no wrapping I9kField), it generates its own id and expects the caller to provide an accessible name via a <label>, aria-label or aria-labelledby — without one it logs a dev-mode console warning. required, aria-invalid, and aria-describedby also pass through as native attrs when there is no I9kField.
 
 IMPORTANT: the visual scale prop is \`uiSize\`, not \`size\`. IMPORTANT: inside I9kField, do not pass id, aria-invalid, or aria-describedby — I9kField supplies them, and a mismatched id triggers a dev-mode warning.
 

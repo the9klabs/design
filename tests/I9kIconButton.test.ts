@@ -65,13 +65,28 @@ describe('I9kIconButton', () => {
   it('passes a route destination to a consumer router component', () => {
     const RouterLinkStub = defineComponent({
       props: { to: { type: [String, Object], required: true } },
-      template: '<a data-router-link><slot /></a>',
+      template: '<a data-router-link :href="to"><slot /></a>',
     });
     const wrapper = mount(I9kIconButton, {
       props: { icon: 'home', label: 'Home', to: '/home', linkComponent: RouterLinkStub },
     });
 
     expect(wrapper.getComponent(RouterLinkStub).props('to')).toBe('/home');
+    expect(wrapper.get('[data-router-link]').attributes('href')).toBe('/home');
+  });
+
+  it('renders a plain anchor for an href even beside a link component', () => {
+    const wrapper = mount(I9kIconButton, {
+      props: {
+        icon: 'github',
+        label: 'GitHub',
+        href: 'https://github.com/ismail9k',
+        linkComponent: { props: ['to'], template: '<a data-router-link :href="to"><slot /></a>' },
+      },
+    });
+
+    expect(wrapper.get('a').attributes('href')).toBe('https://github.com/ismail9k');
+    expect(wrapper.find('[data-router-link]').exists()).toBe(false);
   });
 
   it('warns when the accessible label is empty', () => {

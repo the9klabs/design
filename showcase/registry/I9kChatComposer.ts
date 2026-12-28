@@ -14,7 +14,7 @@ Props:
 - label: string (required) — accessible name of the field; use the question text.
 - placeholder?: string.
 - sendLabel?: string (default 'Send') — accessible name of the send button; translate it.
-- multiline?: boolean — a textarea that grows up to 10rem; Shift+Enter inserts a line break.
+- multiline?: boolean — a textarea as tall as its text, a saved draft included, up to 10rem; Shift+Enter inserts a line break.
 - maxlength?: number.
 - invalid?: boolean — accent border and aria-invalid; render your error message next to it.
 - disabled?: boolean.

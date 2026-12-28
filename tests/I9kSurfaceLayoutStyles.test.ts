@@ -68,7 +68,39 @@ describe('surface and layout compiled styles', () => {
     });
 
     expect(mobileRule?.selector).toMatch(/\.i9k-grid--columns-2\[data-v-[^\]]+\]/);
-    expect(mobileRule && hasDeclaration(mobileRule, 'grid-template-columns', '1fr')).toBe(true);
+    // Not a bare 1fr: that track grows with its content, and a long URL or a wide code block then
+    // pushes the page sideways on a phone.
+    expect(mobileRule && hasDeclaration(mobileRule, 'grid-template-columns', 'minmax(0,1fr)')).toBe(
+      true,
+    );
+  });
+
+  it('never asks an auto grid for a track wider than its container', async () => {
+    const stylesheet = await buildComponentStylesheet('I9kGrid');
+    const tracks: string[] = [];
+
+    stylesheet.walkRules((rule) => {
+      if (!rule.selector.includes('.i9k-grid--columns-auto') || rule.parent?.type === 'atrule') {
+        return;
+      }
+      rule.walkDecls('grid-template-columns', (declaration) => {
+        tracks.push(declaration.value.replaceAll(' ', ''));
+      });
+    });
+
+    expect(tracks).toEqual(['repeat(auto-fill,minmax(min(280px,100%),1fr))']);
+  });
+
+  it('keeps an eager RevealImage inside its container, in proportion', async () => {
+    const stylesheet = await buildComponentStylesheet('I9kRevealImage');
+    let eagerRule: Rule | undefined;
+
+    stylesheet.walkRules((rule) => {
+      if (rule.selector.includes('.i9k-reveal-image--eager')) eagerRule = rule;
+    });
+
+    expect(eagerRule && hasDeclaration(eagerRule, 'max-width', '100%')).toBe(true);
+    expect(eagerRule && hasDeclaration(eagerRule, 'height', 'auto')).toBe(true);
   });
 
   it('keeps the tag decoration logical and its dark override scoped', async () => {

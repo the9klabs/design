@@ -11,6 +11,7 @@ import {
   watch,
 } from 'vue';
 
+import { useI9kScrollLock } from '../composables/i9kScrollLock';
 import { I9K_TOASTER_KEY, I9K_TOASTER_LAYER_KEY } from '../composables/i9kToaster';
 import I9kIconButton from './I9kIconButton.vue';
 import I9kToaster from './I9kToaster.vue';
@@ -160,12 +161,7 @@ function revealCurrent() {
     currentBox.top - regionBox.top - (region.clientHeight - currentBox.height) / 2;
 }
 
-let scrollLocked = false;
-function lockScroll(lock: boolean) {
-  if (lock === scrollLocked) return;
-  scrollLocked = lock;
-  document.body.style.overflow = lock ? 'hidden' : '';
-}
+const lockScroll = useI9kScrollLock();
 
 watch(isDrawer, async (drawer) => {
   lockScroll(drawer);
@@ -217,7 +213,6 @@ onMounted(() => {
 onUnmounted(() => {
   desktopMedia?.removeEventListener('change', syncViewport);
   document.removeEventListener('keydown', onKeydown);
-  lockScroll(false);
 });
 </script>
 

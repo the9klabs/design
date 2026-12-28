@@ -49,6 +49,15 @@ describe('I9kIcon share icons', () => {
   });
 });
 
+describe('I9kIcon account icon', () => {
+  it('ships the user icon', () => {
+    expect(I9K_ICON_NAMES).toContain('user');
+    const wrapper = mount(I9kIcon, { props: { name: 'user' } });
+    expect(wrapper.get('svg').attributes('viewBox')).toBe('0 0 24 24');
+    expect(wrapper.get('path').attributes('d')).toMatch(/^M/);
+  });
+});
+
 describe('I9kIcon prop updates', () => {
   it('redraws in place when name changes', async () => {
     const wrapper = mount(I9kIcon, { props: { name: 'link' } });

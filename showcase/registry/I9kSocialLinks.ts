@@ -12,7 +12,7 @@ import { I9kSocialLinks } from '@9klabs/design';
 Props:
 - items: I9kSocialLink[] (required) — { name: string; url: string; label?: string; icon?: I9kIconName }. This type is not exported from the package — inline the shape or declare your own local type.
 - labels?: boolean (default false) — shows \`item.label ?? item.name\` as visible text next to each icon.
-- followLabel?: (platform: string) => string (default \`(platform) => \\\`Follow on \\\${platform}\\\`\`) — builds each link's \`aria-label\` from \`item.name\`. Override it for non-social contexts, e.g. a plain "Email" or "Call" link.
+- followLabel?: (platform: string) => string (default \`(platform) => \\\`Follow on \\\${platform}\\\`\`) — builds each link's \`aria-label\` from \`item.name\`. Override it for non-social contexts, e.g. a plain "Email" or "Call" link. With \`labels\`, an \`item.label\` that this text does not contain is put before it ("9k School, Follow on YouTube"), so voice control can match what the link shows.
 
 Emits: click — [item: I9kSocialLink, event: MouseEvent].
 

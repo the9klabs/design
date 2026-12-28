@@ -10,11 +10,11 @@ export const I9kLanguageSwitcherEntry: ShowcaseEntry = {
 import { I9kLanguageSwitcher } from '@9klabs/design';
 
 Props:
-- label: string (required) — the human-readable name of the target language, e.g. 'العربية'. With \`code\` set this becomes the link's \`aria-label\`; without \`code\` it is the visible fallback text.
+- label: string (required) — the target language's name in that language, e.g. 'العربية' or 'English'. With \`code\` set it is visually hidden and read out after the code; without \`code\` it is the visible fallback text.
 - href: string (required) — the destination URL, typically the same page in the other language.
-- code?: string | null (default null) — the target locale code, e.g. 'ar'. When set, the control renders a translate glyph plus the code uppercased ('AR'), and \`label\` moves to \`aria-label\`. Pass this for the compact header form.
-- hreflang?: string | null (default null) — sets the anchor's \`hreflang\` attribute, e.g. 'ar'.
-- linkComponent?: string | object | null (default null) — a component to render instead of \`<a>\`, receiving \`to\` set to \`href\`, e.g. a router link component.
+- code?: string | null (default null) — the target locale code, e.g. 'ar'. When set, the control renders a translate glyph plus the code uppercased ('AR'), and the link's accessible name is both: "AR العربية". Pass this for the compact header form.
+- hreflang?: string | null (default null) — sets the anchor's \`hreflang\` attribute, e.g. 'ar', and marks \`label\` as that language, so a screen reader pronounces it properly. Always pass it.
+- linkComponent?: string | object | null (default null) — a component to render instead of \`<a>\`, receiving \`to\` set to \`href\`, e.g. a router link component. Links to other sites (\`https:\`, \`mailto:\`, \`tel:\`, \`//host\`) stay a plain <a>.
 
 Emits: none. Slots: default — replaces the visible content entirely; falls back to the glyph-plus-code (or \`{{ label }}\` when \`code\` is unset).
 
@@ -28,7 +28,7 @@ Usage:
     'It never touches `document.documentElement.lang` or `dir`, and does not navigate via JavaScript — it is a plain link; the language actually changes only when the browser follows `href` (or your `linkComponent` routing does).',
     '`code` is uppercased for display, which is a no-op for non-latin scripts — pass `code="ar"` to get "AR", or `code="ع"` if you want the target language in its own script.',
     'Without `code` the control keeps its older full-text form, showing `label` inline. That fallback exists so consumers on an older build keep working; new callers should pass `code`.',
-    '`label` is still required in both forms — with `code` it is the accessible name, without it the visible text. Default slot content replaces the visible content but never the `aria-label`.',
+    '`label` is still required in both forms — with `code` it is read out after the code, without it the visible text. With `code`, default slot content replaces the visible content but `label` stays in the accessible name.',
   ],
   demos: [
     {

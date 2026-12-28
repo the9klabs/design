@@ -173,10 +173,15 @@ const fieldsetAttrs = computed(() =>
   cursor: pointer;
 }
 
+/* Laid over its whole option, unseen, so moving focus to it scrolls all of the option into view
+   in a dialog or any other scroller. */
 .i9k-radio-group__input {
   position: absolute;
-  width: 1px;
-  height: 1px;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: inherit;
   opacity: 0;
 }
 
@@ -289,13 +294,6 @@ const fieldsetAttrs = computed(() =>
   outline-offset: 3px;
 }
 
-.i9k-radio-group--card input {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
-}
-
 .i9k-radio-group--card .i9k-radio-group__mark {
   display: none;
 }
@@ -313,7 +311,7 @@ const fieldsetAttrs = computed(() =>
     transition: none;
   }
 
-  .i9k-radio-group--card .i9k-radio-group__option:hover {
+  .i9k-radio-group--card .i9k-radio-group__option:not(:has(input:disabled)):hover {
     transform: none;
   }
 }

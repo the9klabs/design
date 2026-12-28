@@ -3,6 +3,7 @@ import { mount } from '@vue/test-utils';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import I9kNavMenu from '../src/components/I9kNavMenu.vue';
+import { pageScrolls } from './fixtures/pageScroll';
 
 const links = [
   { id: 'blog', label: 'Blog', href: '/blog' },
@@ -11,7 +12,7 @@ const links = [
 
 const RouterLinkStub = defineComponent({
   props: { to: { type: [String, Object], required: true } },
-  template: '<a data-router-link><slot /></a>',
+  template: '<a data-router-link :href="to"><slot /></a>',
 });
 
 // jsdom has never implemented window.matchMedia, and the panel reads it on mount
@@ -61,7 +62,6 @@ afterEach(() => {
   while (mounted.length) mounted.pop()?.unmount();
   desktopMatches = false;
   desktopListeners = [];
-  document.body.style.overflow = '';
 });
 
 const openMenu = async (wrapper: ReturnType<typeof mount>) => {
@@ -105,11 +105,11 @@ describe('I9kNavMenu', () => {
     const wrapper = mountMenu({ links });
 
     await openMenu(wrapper);
-    expect(document.body.style.overflow).toBe('hidden');
+    expect(pageScrolls()).toBe(false);
 
     await wrapper.get('.nav-menu__toggle').trigger('click');
     await nextTick();
-    expect(document.body.style.overflow).toBe('');
+    expect(pageScrolls()).toBe(true);
   });
 
   it('releases the scroll lock if it is unmounted while open', async () => {
@@ -117,7 +117,26 @@ describe('I9kNavMenu', () => {
     await openMenu(wrapper);
     wrapper.unmount();
 
-    expect(document.body.style.overflow).toBe('');
+    expect(pageScrolls()).toBe(true);
+  });
+
+  it('leaves the lock of an open menu alone when another one unmounts', async () => {
+    await openMenu(mountMenu({ links }));
+    mountMenu({ links }).unmount();
+
+    expect(pageScrolls()).toBe(false);
+  });
+
+  it('locks scrolling and moves focus inside when it mounts already open', async () => {
+    const wrapper = mountMenu({ links, open: true });
+    await nextTick();
+
+    expect(pageScrolls()).toBe(false);
+    expect(document.activeElement).toBe(document.querySelector('.nav-menu__close'));
+
+    await wrapper.setProps({ open: false });
+    expect(pageScrolls()).toBe(true);
+    expect(document.activeElement).toBe(wrapper.get('.nav-menu__toggle').element);
   });
 
   it('renders plain anchors by default and hands destinations to a link component', async () => {
@@ -132,6 +151,8 @@ describe('I9kNavMenu', () => {
       '/blog',
       '/talks',
     ]);
+    // The href is the link component's own: the focus trap finds links by it.
+    expect(linkEls().map((link) => link.getAttribute('href'))).toEqual(['/blog', '/talks']);
   });
 
   it('reports the clicked link and closes itself', async () => {
@@ -201,7 +222,7 @@ describe('I9kNavMenu', () => {
     expect(panel.classes()).toContain('is-preview');
     expect(panel.attributes('role')).toBeUndefined();
     expect(panel.attributes('aria-modal')).toBeUndefined();
-    expect(document.body.style.overflow).toBe('');
+    expect(pageScrolls()).toBe(true);
   });
 
   it('passes the compact state to the brand slot', () => {

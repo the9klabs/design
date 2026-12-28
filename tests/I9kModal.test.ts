@@ -1,11 +1,12 @@
 import { mount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { Suspense, defineComponent, h, nextTick, ref } from 'vue';
+import { KeepAlive, Suspense, defineComponent, h, nextTick, ref } from 'vue';
 
 import I9kModal from '../src/components/I9kModal.vue';
 import I9kToaster from '../src/components/I9kToaster.vue';
 import { createI9kToaster } from '../src/composables/i9kToaster';
+import { pageScrolls } from './fixtures/pageScroll';
 
 const mounted: { unmount: () => void }[] = [];
 
@@ -96,6 +97,26 @@ describe('I9kModal', () => {
     expect(wrapper.get('dialog').attributes('open')).toBeUndefined();
     expect(document.activeElement).toBe(opener);
     expect(wrapper.emitted('update:open')).toBeUndefined();
+  });
+
+  it('keeps the page from scrolling only while it is open', async () => {
+    const wrapper = mountModal();
+    expect(pageScrolls()).toBe(true);
+
+    await wrapper.setProps({ open: true });
+    await wrapper.vm.$nextTick();
+    expect(pageScrolls()).toBe(false);
+
+    await wrapper.setProps({ open: false });
+    await wrapper.vm.$nextTick();
+    expect(pageScrolls()).toBe(true);
+  });
+
+  it('lets the page scroll again when it unmounts while open', async () => {
+    const wrapper = mountModal({ open: true });
+    await wrapper.vm.$nextTick();
+    wrapper.unmount();
+    expect(pageScrolls()).toBe(true);
   });
 
   it('renders the footer slot', async () => {
@@ -211,6 +232,48 @@ describe('I9kModal with a native dialog', () => {
     await wrapper.setProps({ open: false });
     await wrapper.vm.$nextTick();
     expect(document.activeElement).toBe(opener);
+  });
+
+  it('lets the page scroll again when the parent accepts a close by the browser', async () => {
+    const wrapper = mountModal({ open: true });
+    await wrapper.vm.$nextTick();
+    browserClose(wrapper.get('dialog').element as HTMLDialogElement);
+    await wrapper.setProps({ open: false });
+    await wrapper.vm.$nextTick();
+    expect(pageScrolls()).toBe(true);
+  });
+
+  // A dialog taken out of the document keeps its `open` attribute but is no longer modal.
+  it('lets go of the page while <KeepAlive> has it away, and is shown again as it returns', async () => {
+    const close = vi.fn();
+    const Editor = defineComponent(
+      () => () =>
+        h(I9kModal, { open: true, title: 'Edit', dismissible: false, 'onUpdate:open': close }),
+    );
+    const Other = defineComponent(() => () => h('p', 'Other page'));
+    const page = ref(Editor);
+    mounted.push(
+      mount(() => h(KeepAlive, null, { default: () => h(page.value) }), {
+        attachTo: document.body,
+      }),
+    );
+    await tick();
+    expect(prototype.showModal).toHaveBeenCalledTimes(1);
+
+    page.value = Other;
+    await tick();
+    await tick();
+    const escape = new KeyboardEvent('keydown', { key: 'Escape', cancelable: true });
+    document.dispatchEvent(escape);
+    expect(escape.defaultPrevented).toBe(false);
+    expect(pageScrolls()).toBe(true);
+
+    page.value = Editor;
+    await tick();
+    expect(prototype.showModal).toHaveBeenCalledTimes(2);
+    expect(document.querySelector('dialog')?.hasAttribute('open')).toBe(true);
+    expect(pageScrolls()).toBe(false);
+    expect(close).not.toHaveBeenCalled();
   });
 
   it('does not show a dialog that left the page before the queued show ran', async () => {

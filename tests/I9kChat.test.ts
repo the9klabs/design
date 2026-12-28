@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import I9kChat from '../src/components/I9kChat.vue';
 import I9kChatBubble from '../src/components/I9kChatBubble.vue';
@@ -104,17 +104,37 @@ describe('I9kChatBubble', () => {
     expect(wrapper.classes()).toContain('i9k-chat-bubble--wide');
   });
 
-  it('renders an editable bubble as a labelled button that emits edit', async () => {
+  it('renders an editable bubble as a button named by its answer, which emits edit', async () => {
     const wrapper = mount(I9kChatBubble, {
-      props: { from: 'user', editable: true, editLabel: 'Change your answer' },
+      props: {
+        from: 'user',
+        speakerLabel: 'You',
+        editable: true,
+        editLabel: 'Change your answer',
+      },
       slots: { default: 'Ismail' },
     });
 
-    const button = wrapper.find('button.i9k-chat-bubble__body');
+    const button = wrapper.get('button.i9k-chat-bubble__body');
     expect(button.attributes('type')).toBe('button');
-    expect(button.attributes('aria-label')).toBe('Change your answer');
+    // The answer is the name, so nothing may replace it; the hint is read out after it.
+    expect(button.text()).toBe('You: Ismail');
+    expect(button.attributes('aria-label')).toBeUndefined();
+    const hint = wrapper.get(`[id="${button.attributes('aria-describedby')}"]`);
+    expect(hint.text()).toBe('Change your answer');
+    expect(hint.attributes('hidden')).toBeDefined();
     await button.trigger('click');
     expect(wrapper.emitted('edit')).toHaveLength(1);
+  });
+
+  it('describes an editable bubble only when it has an edit label', () => {
+    const wrapper = mount(I9kChatBubble, {
+      props: { from: 'user', editable: true },
+      slots: { default: 'Ismail' },
+    });
+
+    expect(wrapper.get('button').attributes('aria-describedby')).toBeUndefined();
+    expect(wrapper.find('[hidden]').exists()).toBe(false);
   });
 });
 
@@ -185,6 +205,56 @@ describe('I9kChatComposer', () => {
     await field.trigger('keydown', { key: 'Enter' });
     expect(wrapper.emitted('submit')).toEqual([['Line one']]);
     wrapper.unmount();
+  });
+
+  describe('height of a multiline field', () => {
+    let scrollHeight = 0;
+    beforeEach(() => {
+      vi.spyOn(Element.prototype, 'scrollHeight', 'get').mockImplementation(() => scrollHeight);
+    });
+    afterEach(() => {
+      vi.restoreAllMocks();
+      vi.unstubAllGlobals();
+    });
+    const heightOf = (wrapper: ReturnType<typeof mountComposer>) =>
+      wrapper.get('textarea').element.style.height;
+
+    it('opens with a saved draft at its full height, and follows the text', async () => {
+      scrollHeight = 112;
+      const wrapper = mountComposer({ multiline: true, modelValue: 'A draft of several lines' });
+      expect(heightOf(wrapper)).toBe('112px');
+
+      scrollHeight = 40;
+      await wrapper.setProps({ modelValue: '' });
+      expect(heightOf(wrapper)).toBe('40px');
+      wrapper.unmount();
+    });
+
+    it('grows when it becomes multiline', async () => {
+      scrollHeight = 88;
+      const wrapper = mountComposer({ modelValue: 'A draft of several lines' });
+
+      await wrapper.setProps({ multiline: true });
+      expect(heightOf(wrapper)).toBe('88px');
+      wrapper.unmount();
+    });
+
+    it('keeps its one line while hidden, where there is nothing to measure', () => {
+      scrollHeight = 0;
+      const wrapper = mountComposer({ multiline: true, modelValue: 'A draft of several lines' });
+
+      expect(heightOf(wrapper)).toBe('auto');
+      wrapper.unmount();
+    });
+
+    it('leaves the height to a browser that sizes the field itself', () => {
+      vi.stubGlobal('CSS', { supports: (property: string) => property === 'field-sizing' });
+      scrollHeight = 112;
+      const wrapper = mountComposer({ multiline: true, modelValue: 'A draft of several lines' });
+
+      expect(heightOf(wrapper)).toBe('');
+      wrapper.unmount();
+    });
   });
 
   it('marks itself invalid, forwards maxlength and blocks input when disabled', async () => {

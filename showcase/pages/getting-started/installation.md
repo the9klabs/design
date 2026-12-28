@@ -11,11 +11,23 @@ description: Install @9klabs/design, import its one stylesheet, load the brand f
 
 ## Install the package
 
-`@9klabs/design` is a Vue 3 library. It needs Vue 3.5 or later as a peer dependency.
+`@9klabs/design` is a Vue 3 library. It needs Vue 3.5 or later as a peer dependency. It installs
+from its git repository and builds itself as part of the install:
 
 ```bash
-npm install @9klabs/design
+npm install github:the9klabs/design
 ```
+
+Some package managers block packages from git until your project allows them:
+
+| Package manager  | What to add first                                                                                                                              |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| npm 10 and 11    | Nothing                                                                                                                                        |
+| npm 12 and later | `allow-git=root` in your project's `.npmrc`                                                                                                    |
+| pnpm 11          | The `allowBuilds` entry its error message prints, in your `pnpm-workspace.yaml`. It names a commit, so replace it when you update the package. |
+
+npm 11 and 12 also warn that the package's `prepare` script isn't covered by `allowScripts`. You
+can ignore that: the package is already built by then.
 
 ## Import the stylesheet once
 

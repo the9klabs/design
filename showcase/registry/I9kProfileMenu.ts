@@ -21,9 +21,9 @@ Props:
 - label: string (required) — the button's accessible name, for example "Account menu". The avatar inside the button is decorative, so this is the button's whole name.
 - name?: string | null (default null) — the account's display name, shown at the top of the panel. When it is null only the detail line shows.
 - detail?: string | null (default null) — a second line under the name, such as the account's email address.
-- avatarSrc?: string | null (default null) — any image URL for the account's picture, including a data: URI; shown on the button and in the panel.
+- avatarSrc?: string | null (default null) — any image URL for the account's picture, including a data: URI; shown on the button and in the panel. Without one, both show the first letter of \`name\`, or a person icon when there is no name either.
 - links?: I9kNavigationLink[] (default []) — the { id: string; label: string; href: string } shape I9kNavigation takes, listed in order in the panel. The type is not exported from the package; inline the object shape or declare your own local type.
-- linkComponent?: string | object | null (default null) — render the links with this component instead of a plain <a>, receiving the destination as \`to\` rather than \`href\`. Pass an imported component (RouterLink, NuxtLink), not its name as a string.
+- linkComponent?: string | object | null (default null) — render the links with this component instead of a plain <a>, receiving the destination as \`to\` rather than \`href\`. Pass an imported component (RouterLink from 'vue-router', or NuxtLink from '#components' in Nuxt), not its name as a string. Links to other sites (\`https:\`, \`mailto:\`, \`tel:\`, \`//host\`) stay a plain <a>.
 - open?: boolean (default false) — optional external control, bound with v-model:open. The panel drives itself, so this can be left unbound.
 - size?: 'sm' | 'md' | 'lg' (default 'md') — the size of the avatar on the button, on the shared control scale.
 
@@ -75,6 +75,14 @@ Usage:
   </I9kProfileMenu>
 </div>`,
       state: { src: circle, links },
+    },
+    {
+      label: 'Without a picture',
+      code: `<div style="display: flex; justify-content: flex-end; gap: var(--spacing-4); min-height: 14rem">
+  <I9kProfileMenu label="Account menu" detail="me@example.com" :links="links" />
+  <I9kProfileMenu label="Account menu" name="Ismail" detail="me@example.com" :links="links" />
+</div>`,
+      state: { links },
     },
     {
       label: 'Without a name',

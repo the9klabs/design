@@ -2,7 +2,9 @@
 import { computed, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue';
 
 import type { I9kComponentSize } from '../types/components';
+import { linkAttrs, linkTag } from '../utils/links';
 import I9kAvatar from './I9kAvatar.vue';
+import I9kIcon from './I9kIcon.vue';
 import type { I9kNavigationLink } from './I9kNavigation.vue';
 
 const props = withDefaults(
@@ -31,7 +33,9 @@ const emit = defineEmits<{
   navigate: [link: I9kNavigationLink, event: MouseEvent];
 }>();
 
-const tag = computed(() => props.linkComponent ?? 'a');
+// Stands in for a missing picture: the first letter or digit, past any emoji, punctuation or
+// invisible direction mark a name can start with.
+const initial = computed(() => props.name?.match(/[\p{L}\p{N}]/u)?.[0].toUpperCase());
 
 // A disclosure, not an ARIA menu: the panel holds ordinary links and buttons,
 // in DOM order right after the button, so Tab walks into it. The panel drives
@@ -130,12 +134,18 @@ const handleLinkClick = (link: I9kNavigationLink, event: MouseEvent) => {
       :aria-controls="panelId"
       @click="setOpen(!isOpen)"
     >
-      <I9kAvatar :src="avatarSrc" :size="size" aria-hidden="true" />
+      <I9kAvatar :src="avatarSrc" :size="size" aria-hidden="true">
+        <template v-if="initial">{{ initial }}</template>
+        <I9kIcon v-else name="user" size="1.75em" />
+      </I9kAvatar>
     </button>
 
     <div :id="panelId" class="i9k-profile-menu__panel" :hidden="!isOpen">
       <div v-if="name || detail" class="i9k-profile-menu__identity">
-        <I9kAvatar :src="avatarSrc" size="lg" aria-hidden="true" />
+        <I9kAvatar :src="avatarSrc" size="lg" aria-hidden="true">
+          <template v-if="initial">{{ initial }}</template>
+          <I9kIcon v-else name="user" size="1.75em" />
+        </I9kAvatar>
         <div class="i9k-profile-menu__names">
           <p v-if="name" class="i9k-profile-menu__name" dir="auto">{{ name }}</p>
           <p v-if="detail" class="i9k-profile-menu__detail" dir="auto">{{ detail }}</p>
@@ -145,9 +155,9 @@ const handleLinkClick = (link: I9kNavigationLink, event: MouseEvent) => {
       <ul v-if="links.length" class="i9k-profile-menu__links">
         <li v-for="link in links" :key="link.id">
           <component
-            :is="tag"
+            :is="linkTag(linkComponent, link.href)"
             class="i9k-profile-menu__link"
-            v-bind="linkComponent ? { to: link.href } : { href: link.href }"
+            v-bind="linkAttrs(linkComponent, link.href)"
             @click="handleLinkClick(link, $event)"
           >
             {{ link.label }}

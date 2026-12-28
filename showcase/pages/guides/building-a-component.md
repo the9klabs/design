@@ -60,8 +60,9 @@ counts the exports and fails for any component without a registry entry.
 
 - Type the size prop with `I9kComponentSize` (`sm`, `md`, `lg`, default `md`). Do not write the
   union again.
-- A component that renders links takes `linkComponent?: string | object | null` and renders it with
-  the destination as `to`.
+- A component that renders links takes `linkComponent?: string | object | null` and renders each
+  one with `linkTag` and `linkAttrs` from `src/utils/links.ts`. They pass the destination as `to`
+  and never add an `href`, which would replace the one your router works out.
 - Every string a reader sees or hears, such as a button's accessible name, is a prop with an
   English default, so consumers can translate it.
 - Icons come from `src/icons/paths.json` through `I9kIcon`. Add a missing icon to that file rather
@@ -114,7 +115,7 @@ Rules:
 - Use logical properties only (margin-inline-start, inset-inline-end, padding-block, text-align: start), so the component mirrors under dir="rtl".
 - Every user-visible or announced string is a prop with an English default.
 - Icons render through I9kIcon from src/icons/paths.json; add a missing icon there instead of inlining SVG.
-- Links: accept linkComponent?: string | object | null and render it with the destination as `to`.
+- Links: accept linkComponent?: string | object | null and render each link with linkTag and linkAttrs from src/utils/links.ts. Never pass an href beside `to`, even as undefined: it replaces the one the router works out.
 - Use the native element where one exists, give controls and landmarks accessible names, keep focus visible, and follow the matching WAI-ARIA pattern for keyboard support.
 - Touch window, document and matchMedia only in onMounted or later. No module-level mutable state.
 - Animations get a prefers-reduced-motion: reduce block repeating every animated selector.

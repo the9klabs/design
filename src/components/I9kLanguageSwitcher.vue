@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 
+import { linkAttrs, linkTag } from '../utils/links';
 import I9kIcon from './I9kIcon.vue';
 
 const props = withDefaults(
@@ -13,20 +14,17 @@ const props = withDefaults(
   }>(),
   { code: null, hreflang: null, linkComponent: null },
 );
-const tag = computed(() => props.linkComponent ?? 'a');
 // Latin codes read as "EN"/"AR"; toUpperCase leaves Arabic script untouched, so
 // a caller may pass "ع" instead and get it back verbatim.
 const displayCode = computed(() => props.code?.toUpperCase() ?? null);
 </script>
 <template>
   <component
-    :is="tag"
+    :is="linkTag(linkComponent, href)"
     class="language-switcher i9k-language-switcher"
     :class="{ 'i9k-language-switcher--icon': displayCode }"
-    :to="linkComponent ? href : undefined"
-    :href="!linkComponent ? href : undefined"
+    v-bind="linkAttrs(linkComponent, href)"
     :hreflang="hreflang ?? undefined"
-    :aria-label="displayCode ? label : undefined"
   >
     <slot>
       <!-- Without a code there is nothing compact to show, so the control keeps
@@ -36,14 +34,20 @@ const displayCode = computed(() => props.code?.toUpperCase() ?? null);
         <I9kIcon name="translate" size="1.1rem" />
         <span class="i9k-language-switcher__code">{{ displayCode }}</span>
       </template>
-      <template v-else>{{ label }}</template>
+      <span v-else :lang="hreflang ?? undefined">{{ label }}</span>
     </slot>
+    <!-- Text rather than an aria-label, so the link's name also has the code it shows, and only
+         the language's own name is read out in that language. -->
+    <span v-if="displayCode" class="i9k-language-switcher__name" :lang="hreflang ?? undefined">{{
+      label
+    }}</span>
   </component>
 </template>
 <style scoped>
 .i9k-language-switcher {
   --i9k-language-switcher-height: var(--control-height-sm);
 
+  position: relative;
   display: inline-flex;
   height: var(--i9k-language-switcher-height);
   align-items: center;
@@ -70,6 +74,15 @@ const displayCode = computed(() => props.code?.toUpperCase() ?? null);
   font-size: 0.75rem;
   letter-spacing: 0.02em;
   line-height: 1;
+}
+
+.i9k-language-switcher__name {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .i9k-language-switcher:hover {

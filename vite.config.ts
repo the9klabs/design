@@ -5,6 +5,7 @@ import vue from '@vitejs/plugin-vue';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { injectChunkCss } from './build/inject-chunk-css.ts';
+import { keepDevCheck } from './build/keep-dev-check.ts';
 import { componentsLayer } from './build/postcss-components-layer.ts';
 
 const rootDir = dirname(fileURLToPath(import.meta.url));
@@ -30,7 +31,7 @@ function moduleBesideItsSource(chunk: { name: string; facadeModuleId: string | n
 }
 
 export default defineConfig({
-  plugins: [vue(), injectChunkCss()],
+  plugins: [vue(), injectChunkCss(), keepDevCheck()],
   css: {
     // Every component's styles sit in the `components` cascade layer (build/postcss-components-layer.ts).
     postcss: { plugins: [componentsLayer()] },

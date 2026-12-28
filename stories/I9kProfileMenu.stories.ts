@@ -38,6 +38,18 @@ export const Default: Story = {
   }),
 };
 
+export const WithoutPicture: Story = {
+  args: { avatarSrc: null },
+  render: (args) => ({
+    components: { I9kProfileMenu },
+    setup: () => ({ args }),
+    template: `<div style="display: flex; justify-content: flex-end; gap: 1rem; min-height: 18rem">
+  <I9kProfileMenu v-bind="args" :name="null" />
+  <I9kProfileMenu v-bind="args" />
+</div>`,
+  }),
+};
+
 export const ArabicRtl: Story = {
   args: {
     label: 'قائمة الحساب',

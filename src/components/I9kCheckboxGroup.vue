@@ -183,6 +183,7 @@ function updateOption(value: string, checked: boolean) {
 }
 
 .i9k-checkbox-group__option {
+  position: relative;
   display: grid;
   grid-template-columns: var(--i9k-checkbox-mark-size) minmax(0, 1fr);
   gap: var(--spacing-6);
@@ -191,10 +192,15 @@ function updateOption(value: string, checked: boolean) {
   cursor: pointer;
 }
 
+/* Laid over its whole option, unseen, so moving focus to it scrolls all of the option into view
+   in a dialog or any other scroller. */
 .i9k-checkbox-group__input {
   position: absolute;
-  width: 1px;
-  height: 1px;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: inherit;
   opacity: 0;
 }
 

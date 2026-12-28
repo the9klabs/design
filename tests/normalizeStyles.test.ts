@@ -159,6 +159,22 @@ describe('normalized styles', () => {
     expect(parentLayer(screenReaderOnly)).toBe('utilities');
   });
 
+  // Important, so that it holds over an overflow the site sets on the element itself.
+  it('ships the scroll lock that modals, menus and drawers share', () => {
+    const lock = findRule(stylesheet, '[data-i9k-scroll-lock]', 'overflow', 'hidden');
+    const gutter = findRule(
+      stylesheet,
+      '[data-i9k-scroll-lock-gutter]',
+      'scrollbar-gutter',
+      'stable',
+    );
+
+    for (const rule of [lock, gutter]) {
+      expect(parentLayer(rule)).toBe('utilities');
+      expect(rule?.nodes.every((node) => node.type === 'decl' && node.important)).toBe(true);
+    }
+  });
+
   it('ships a configurable fading-grid background utility', () => {
     const container = findRule(stylesheet, '.i9k-fading-grid', 'isolation', 'isolate');
     const overlay = findRuleContainingSelector(
@@ -193,6 +209,27 @@ describe('normalized styles', () => {
 
     expect(parentLayer(arabicDisplay)).toBe('fonts');
   });
+
+  it('gives Arabic text the Arabic font, but not code or the spans inside it', () => {
+    const arabicBody = findRuleContainingSelector(
+      stylesheet,
+      ':lang(ar)',
+      'font-family',
+      'var(--font-arabic-sans)',
+    );
+    const page = new DOMParser().parseFromString(
+      `<div lang="ar"><p>نص <a href="#">رابط</a> <code>npm</code> <kbd>K</kbd></p>
+       <pre><code><span>const</span></code></pre></div><p>Latin</p><b class="i9k-arabic">نص</b>`,
+      'text/html',
+    );
+    const matched = [...page.body.querySelectorAll('*')]
+      .filter((element) => element.matches(arabicBody!.selector))
+      .map((element) => element.tagName);
+
+    expect(parentLayer(arabicBody)).toBe('fonts');
+    expect(matched).toEqual(['DIV', 'P', 'A', 'B']);
+  });
+
   // fonts.css: each Arabic stack names, after Thmanyah, the size-matched stand-ins drawn while
   // the brand font downloads. A name without its face would be skipped silently.
   it('backs every Arabic font stand-in with a scaled local face', () => {

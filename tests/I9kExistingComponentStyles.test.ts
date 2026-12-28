@@ -152,6 +152,52 @@ function isReducedMotionRule(rule: Rule) {
 }
 
 describe('scoped existing component compiled styles', () => {
+  // fonts.css cannot do this: its layer comes before the components', so their rules win.
+  it('gives Arabic page titles room for their marks and keeps their letters joined', async () => {
+    const stylesheet = await buildComponentStylesheet('I9kPageHeader');
+    const arabic = findRule(stylesheet, 'letter-spacing', '0', '.page-header-title');
+    const latin = findRule(stylesheet, 'letter-spacing', '-.045em', '.page-header-title');
+
+    expect(arabic?.selector).toContain(':lang(ar)');
+    expect(arabic?.selector).toContain('.i9k-arabic *');
+    expect(declarations(arabic).get('line-height')).toBe('1.2');
+    // :where() adds nothing to the specificity, so the later rule is the one that applies.
+    expect(stylesheet.index(arabic!)).toBeGreaterThan(stylesheet.index(latin!));
+  });
+
+  it('makes the current SideNav link heavier than the others, which base.css sets in bold', async () => {
+    const stylesheet = await buildComponentStylesheet('I9kSideNav');
+    const weights = new Map<string, number>();
+
+    stylesheet.walkRules((rule) => {
+      const weight = declarations(rule).get('font-weight');
+      if (weight) weights.set(rule.selector.replace(/\[data-v-[^\]]+\]/g, ''), Number(weight));
+    });
+
+    expect(weights.get('.i9k-side-nav__link[aria-current=page]')).toBeGreaterThan(
+      weights.get('.i9k-side-nav__link')!,
+    );
+  });
+
+  // Forced colors drops the text color and draws transparent borders, so every link looks alike.
+  it('marks only the current SideNav link in forced colors', async () => {
+    const stylesheet = await buildComponentStylesheet('I9kSideNav');
+    const borders = new Map<string, string | undefined>();
+
+    stylesheet.walkRules((rule) => {
+      if (!isMediaRule(rule, 'forced-colors')) return;
+      borders.set(
+        rule.selector.replace(/\[data-v-[^\]]+\]/g, ''),
+        declarations(rule).get('border-inline-start-color')?.toLowerCase(),
+      );
+    });
+
+    expect(Object.fromEntries(borders)).toEqual({
+      '.i9k-side-nav__link': 'canvas',
+      '.i9k-side-nav__link[aria-current=page]': 'canvastext',
+    });
+  });
+
   it('disables the ProfileCard scoped transition for reduced motion', async () => {
     const stylesheet = await buildComponentStylesheet('I9kProfileCard');
     let reducedMotionRule: Rule | undefined;
@@ -272,6 +318,14 @@ describe('scoped existing component compiled styles', () => {
       /^\.i9k-timeline-card__thumbnail img\[data-v-[^\]]+-s\]$/,
     );
     expect(thumbnailRule && hasDeclaration(thumbnailRule, 'display', 'block')).toBe(true);
+  });
+
+  it('sets the TimelineCard date in the quiet text color of each theme', async () => {
+    const stylesheet = await buildComponentStylesheet('I9kTimelineCard');
+    const date = findRule(stylesheet, 'text-align', 'end', '.i9k-timeline-card__time');
+
+    // Not --dark-gray-color, which is one gray for both themes and too faint in each.
+    expect(declarations(date).get('color')).toBe('var(--text-color-light)');
   });
 
   it('limits the TimelineCard stretched title link to linked cards', async () => {

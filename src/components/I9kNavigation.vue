@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, useId, watch } from 'vue';
 
+import { useI9kScrollLock } from '../composables/i9kScrollLock';
+import { linkAttrs, linkTag } from '../utils/links';
 import I9kContainer from './I9kContainer.vue';
 import I9kEdgeBlur from './I9kEdgeBlur.vue';
 
@@ -14,6 +16,7 @@ const props = withDefaults(
     links: I9kNavigationLink[];
     brandHref?: string;
     brandLabel?: string;
+    navLabel?: string;
     compactAt?: number;
     expandAt?: number;
     linkComponent?: string | object | null;
@@ -25,6 +28,7 @@ const props = withDefaults(
   {
     brandHref: '/',
     brandLabel: 'Home',
+    navLabel: 'Main',
     compactAt: 72,
     expandAt: 24,
     linkComponent: null,
@@ -38,9 +42,6 @@ defineEmits<{ navigate: [link: I9kNavigationLink, event: MouseEvent] }>();
 const isScrolled = ref(false);
 const isCompact = ref(false);
 const brandHref = computed(() => props.brandHref);
-// Matches I9kLanguageSwitcher: without a link component the header stays plain
-// anchors, so a router-less consumer needs no extra prop.
-const tag = computed(() => props.linkComponent ?? 'a');
 const handleScroll = () => {
   const offset = window.scrollY;
   isScrolled.value = offset > 0;
@@ -78,9 +79,10 @@ const handleFocusout = (event: FocusEvent) => {
 const handleEndClick = (event: MouseEvent) => {
   if ((event.target as Element).closest('a')) close();
 };
+const lockScroll = useI9kScrollLock();
 let desktop: MediaQueryList | undefined;
 const stopListening = () => {
-  document.body.style.overflow = '';
+  lockScroll(false);
   document.removeEventListener('keydown', handleKeydown);
   document.removeEventListener('pointerdown', handleOutsidePress);
   window.removeEventListener('popstate', close);
@@ -88,7 +90,7 @@ const stopListening = () => {
 };
 watch(isOpen, (open) => {
   if (!open) return stopListening();
-  document.body.style.overflow = 'hidden';
+  lockScroll(true);
   document.addEventListener('keydown', handleKeydown);
   document.addEventListener('pointerdown', handleOutsidePress);
   window.addEventListener('popstate', close);
@@ -112,12 +114,11 @@ onUnmounted(() => {
     @focusout="handleFocusout"
   >
     <I9kEdgeBlur v-if="phoneMenu || edgeBlur" class="navigation__blur" edge="top" />
-    <I9kContainer as="nav" class="navigation__inner" :aria-label="brandLabel">
+    <I9kContainer as="nav" class="navigation__inner" :aria-label="navLabel">
       <component
-        :is="tag"
+        :is="linkTag(linkComponent, brandHref)"
         class="navigation__brand"
-        :to="linkComponent ? brandHref : undefined"
-        :href="linkComponent ? undefined : brandHref"
+        v-bind="linkAttrs(linkComponent, brandHref)"
         :aria-label="brandLabel"
         ><slot name="brand" :compact="isCompact"
       /></component>
@@ -137,10 +138,9 @@ onUnmounted(() => {
         <ul class="navigation__menu">
           <li v-for="link in links" :key="link.id">
             <component
-              :is="tag"
+              :is="linkTag(linkComponent, link.href)"
               class="navigation__link"
-              :to="linkComponent ? link.href : undefined"
-              :href="linkComponent ? undefined : link.href"
+              v-bind="linkAttrs(linkComponent, link.href)"
               @click="$emit('navigate', link, $event)"
               >{{ link.label }}</component
             >

@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, useId, watch } from 'vue';
 
+import { useI9kScrollLock } from '../composables/i9kScrollLock';
+import { linkAttrs, linkTag } from '../utils/links';
 import type { I9kNavigationLink } from './I9kNavigation.vue';
 
 const props = withDefaults(
@@ -30,8 +32,6 @@ const emit = defineEmits<{
   'update:open': [open: boolean];
   navigate: [link: I9kNavigationLink, event: MouseEvent];
 }>();
-
-const tag = computed(() => props.linkComponent ?? 'a');
 
 // The panel drives itself, so a consumer that never binds open still gets a
 // working menu; binding v-model:open mirrors the state back for the cases only
@@ -99,15 +99,21 @@ const handleKeydown = (event: KeyboardEvent) => {
   }
 };
 
-watch(isOpen, async (open) => {
+// The open panel takes over from the page: the page stops scrolling, and focus moves inside.
+const lockScroll = useI9kScrollLock();
+const takeOver = async () => {
+  lockScroll(true);
+  await nextTick();
+  panel.value?.querySelector<HTMLElement>('.nav-menu__close')?.focus();
+};
+
+watch(isOpen, (open) => {
   if (props.preview) return;
 
-  document.body.style.overflow = open ? 'hidden' : '';
-
   if (open) {
-    await nextTick();
-    panel.value?.querySelector<HTMLElement>('.nav-menu__close')?.focus();
+    void takeOver();
   } else {
+    lockScroll(false);
     toggle.value?.focus();
   }
 });
@@ -116,11 +122,11 @@ onMounted(() => {
   if (props.preview) return;
   desktopMediaQuery = window.matchMedia(props.desktopQuery);
   desktopMediaQuery.addEventListener('change', handleDesktopChange);
+  // Open from the start, which the watcher above never sees.
+  if (isOpen.value) void takeOver();
 });
 
 onUnmounted(() => {
-  if (props.preview) return;
-  document.body.style.overflow = '';
   desktopMediaQuery?.removeEventListener('change', handleDesktopChange);
 });
 </script>
@@ -181,10 +187,9 @@ onUnmounted(() => {
               :style="{ '--stagger': `${index * 40}ms` }"
             >
               <component
-                :is="tag"
+                :is="linkTag(linkComponent, link.href)"
                 class="nav-menu__link"
-                :to="linkComponent ? link.href : undefined"
-                :href="linkComponent ? undefined : link.href"
+                v-bind="linkAttrs(linkComponent, link.href)"
                 @click="handleLinkClick(link, $event)"
               >
                 {{ link.label }}<span class="nav-menu__caret" aria-hidden="true">_</span>

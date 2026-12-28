@@ -14,8 +14,11 @@ People and AI agents who build the 9k products with Vue 3.
 ## Install
 
 ```bash
-npm install @9klabs/design
+npm install github:the9klabs/design
 ```
+
+npm 12 and pnpm need one setting first; see
+[Installation](https://design.the9klabs.com/getting-started/installation).
 
 Import the shared CSS once in your application entry point:
 

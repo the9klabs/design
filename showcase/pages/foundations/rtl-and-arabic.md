@@ -37,8 +37,8 @@ They do different jobs, so set both:
 </div>
 ```
 
-Every demo on this site can be flipped to right-to-left with the **文A** button in the top bar, so
-you can check any component in both directions.
+The other right-to-left demos on this site work the same way: each one sets `lang` and `dir` on its
+own wrapper. To check a component in both directions, wrap it like this too.
 
 ## Mixed content
 
@@ -65,10 +65,11 @@ the typography by class instead:
 
 ## Directions that do not mirror
 
-Some things keep their direction in both languages: code stays left to right, inside an Arabic page
-as on this site. Where a component offers a direction-aware option, it is named logically rather
-than left and right. `I9kNino`'s `look` takes `start` and `end`, so he glances toward the same side
-of a form in both languages, and `I9kGlow`'s `position` takes `top-start` and `top-end`.
+Some things keep their direction in both languages: code stays left to right, and in its monospace
+font, inside an Arabic page as on this site. Where a component offers a direction-aware option, it
+is named logically rather than left and right. `I9kNino`'s `look` takes `start` and `end`, so he
+glances toward the same side of a form in both languages, and `I9kGlow`'s `position` takes
+`top-start` and `top-end`.
 
 ## Checking your work
 

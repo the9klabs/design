@@ -21,10 +21,36 @@ describe('I9kLanguageSwitcher', () => {
     expect(wrapper.get('.i9k-language-switcher__code').text()).toBe('ع');
   });
 
-  it('names the link after the language it switches to, not the code', () => {
-    const wrapper = mount(I9kLanguageSwitcher, { props: { ...baseProps, code: 'ar' } });
+  it('names the link after the code it shows and the language it switches to', () => {
+    const wrapper = mount(I9kLanguageSwitcher, {
+      props: { ...baseProps, code: 'ar', hreflang: 'ar' },
+    });
+    const name = wrapper.get('.i9k-language-switcher__name');
 
-    expect(wrapper.get('a').attributes('aria-label')).toBe('العربية');
+    // No aria-label: it would replace the code, which is what voice control is told to click.
+    expect(wrapper.get('a').attributes('aria-label')).toBeUndefined();
+    expect(wrapper.get('a').text()).toBe('ARالعربية');
+    expect(name.text()).toBe('العربية');
+    expect(name.attributes('lang')).toBe('ar');
+    expect(wrapper.get('.i9k-language-switcher__code').attributes('lang')).toBeUndefined();
+  });
+
+  it('marks the language of the visible label, and keeps the page language without a hreflang', () => {
+    const marked = mount(I9kLanguageSwitcher, { props: { ...baseProps, hreflang: 'ar' } });
+    const unmarked = mount(I9kLanguageSwitcher, { props: { ...baseProps, code: 'ar' } });
+
+    expect(marked.get('span').attributes('lang')).toBe('ar');
+    expect(unmarked.find('[lang]').exists()).toBe(false);
+  });
+
+  it('keeps the language in the name when a slot replaces the visible content', () => {
+    const wrapper = mount(I9kLanguageSwitcher, {
+      props: { ...baseProps, code: 'ar' },
+      slots: { default: '<b>🇪🇬</b>' },
+    });
+
+    expect(wrapper.find('.i9k-language-switcher__code').exists()).toBe(false);
+    expect(wrapper.get('a').text()).toContain('العربية');
   });
 
   it('falls back to the label as visible text when no code is given', () => {
@@ -47,14 +73,14 @@ describe('I9kLanguageSwitcher', () => {
   it('hands the destination to a caller-supplied link component', () => {
     const RouterLinkStub = defineComponent({
       props: { to: { type: [String, Object], required: true } },
-      template: '<a data-router-link><slot /></a>',
+      template: '<a data-router-link :href="to"><slot /></a>',
     });
     const wrapper = mount(I9kLanguageSwitcher, {
       props: { ...baseProps, code: 'ar', linkComponent: RouterLinkStub },
     });
 
     expect(wrapper.getComponent(RouterLinkStub).props('to')).toBe('/ar');
-    expect(wrapper.get('[data-router-link]').attributes('href')).toBeUndefined();
+    expect(wrapper.get('[data-router-link]').attributes('href')).toBe('/ar');
   });
 
   it('renders the legacy and prefixed class names side by side', () => {

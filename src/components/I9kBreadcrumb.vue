@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 
 import type { I9kBreadcrumbItem } from '../types/components';
+import { linkAttrs, linkTag } from '../utils/links';
 
 const props = withDefaults(
   defineProps<{
@@ -12,7 +13,6 @@ const props = withDefaults(
   { label: 'Breadcrumb', linkComponent: null },
 );
 
-const tag = computed(() => props.linkComponent ?? 'a');
 const lastIndex = computed(() => props.items.length - 1);
 </script>
 
@@ -21,11 +21,10 @@ const lastIndex = computed(() => props.items.length - 1);
     <ol class="i9k-breadcrumb__list">
       <li v-for="(item, index) in items" :key="item.id" class="i9k-breadcrumb__item">
         <component
-          :is="tag"
+          :is="linkTag(linkComponent, item.href)"
           v-if="index < lastIndex && item.href"
           class="i9k-breadcrumb__link"
-          :to="linkComponent ? item.href : undefined"
-          :href="linkComponent ? undefined : item.href"
+          v-bind="linkAttrs(linkComponent, item.href)"
           :title="item.label"
         >
           {{ item.label }}

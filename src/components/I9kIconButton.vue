@@ -4,6 +4,7 @@ import { computed, useAttrs } from 'vue';
 import type { I9kComponentSize, I9kIconButtonVariant } from '../types/components';
 import type { I9kIconName } from '../types/icons';
 import { omitI9kAttrs } from '../composables/i9kField';
+import { buttonRoot } from '../utils/links';
 import I9kIcon from './I9kIcon.vue';
 
 defineOptions({ inheritAttrs: false });
@@ -33,24 +34,19 @@ const attrs = useAttrs();
 const rootAttrs = computed(() =>
   omitI9kAttrs(attrs, ['aria-label', 'class', 'href', 'to', 'type']),
 );
-const isLink = computed(() => props.to !== null || props.href !== null);
-const destination = computed(() => props.to ?? props.href ?? undefined);
-const tag = computed(() => props.linkComponent ?? (isLink.value ? 'a' : 'button'));
+const root = computed(() => buttonRoot(props));
 const iconSize = computed(() => ({ sm: '1rem', md: '1.2rem', lg: '1.4rem' })[props.size]);
 const isDevelopment = Boolean((import.meta as ImportMeta & { env?: { DEV?: boolean } }).env?.DEV);
 
-if (isDevelopment && !props.label.trim()) {
+if (isDevelopment && !props.label?.trim()) {
   console.warn('I9kIconButton requires a non-empty label for its accessible name.');
 }
 </script>
 
 <template>
   <component
-    :is="tag"
-    v-bind="rootAttrs"
-    :to="linkComponent && to !== null ? to : undefined"
-    :href="!linkComponent && isLink ? destination : undefined"
-    :type="!isLink ? type : undefined"
+    :is="root.tag"
+    v-bind="{ ...rootAttrs, ...root.attrs }"
     :aria-label="label"
     :class="[
       attrs.class,

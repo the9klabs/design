@@ -29,10 +29,10 @@ describe('I9kThemeSwitcher', () => {
     expect(dark.get('button').attributes('aria-label')).toBe('Switch to light mode');
   });
 
-  it('exposes the current theme as a pressed state', () => {
+  it('has no pressed state, which would say the switch in its label is already on', () => {
     const wrapper = mount(I9kThemeSwitcher, { props: { modelValue: true } });
 
-    expect(wrapper.get('button').attributes('aria-pressed')).toBe('true');
+    expect(wrapper.get('button').attributes('aria-pressed')).toBeUndefined();
   });
 
   it('emits the negated value when clicked', async () => {

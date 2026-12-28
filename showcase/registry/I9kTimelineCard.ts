@@ -10,7 +10,7 @@ export const I9kTimelineCardEntry: ShowcaseEntry = {
 import { I9kTimelineCard } from '@9klabs/design';
 
 Props:
-- date: string | Date (required) — an ISO date string ('2026-01-25') or a Date object; formatted with Intl.DateTimeFormat as a long date (e.g. "January 25, 2026") in UTC, so a date-only string never shifts to the previous/next day from timezone drift.
+- date: string | Date (required) — an ISO date string, alone ('2026-01-25') or with a time ('2026-01-25T10:00:00Z'), or a Date object; formatted with Intl.DateTimeFormat as a long date (e.g. "January 25, 2026"). A string shows the day written in it and a Date shows its day in UTC, so the day never shifts with the viewer's timezone. An empty or unreadable date renders the card without one.
 - linked?: boolean (default false) — when true, styles the whole card as hoverable/clickable and stretches the title's <a> to fill the card (via a CSS ::after overlay); requires the title slot to contain a real <a>.
 - locale?: string (default 'en') — passed to Intl.DateTimeFormat, e.g. 'ar' for Arabic date formatting.
 - size?: 'sm' | 'md' | 'lg' (default 'md')
@@ -28,7 +28,8 @@ Usage:
 <I9kTimelineCard date="2026-01-25" linked><template #title><a href="#">Are AI coding tools ready to replace programmers?</a></template><p>A practical discussion of what today's tools can do and what still needs engineering judgement.</p></I9kTimelineCard>`,
   gotchas: [
     '`linked` only adds hover styling and a full-card click target over an `<a>` inside the `title` slot — you must put that `<a>` there yourself.',
-    'Dates are formatted in UTC, so a plain date string like "2026-01-25" always shows as that calendar day regardless of the viewer\'s timezone.',
+    'A string always shows the day written in it: "2026-01-25" and "2026-01-25T23:30:00+03:00" both show January 25, whatever the viewer\'s timezone. A Date object shows its day in UTC.',
+    'An empty date leaves its column empty and the rest of the card in place. So does one it cannot read, such as "25/01/2026", which also logs a warning in development.',
     'The `thumbnail` slot is hidden entirely below a 600px viewport — do not rely on it for content that has no alternative in `default`.',
   ],
   demos: [

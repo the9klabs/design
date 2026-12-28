@@ -43,7 +43,14 @@ them, so `style.css` still means every style the package has. A bundled consumer
 `scripts/check-dist.mjs` runs last in `pnpm run build` and fails the build (and so `prepare`) when
 `dist/` loses that shape: a component without its module or stylesheet, a stylesheet a component
 renders that its module does not reach, a component rule in `base.css` or outside its layer, a
-part missing from or repeated in `index.css`, or an `exports` path that does not exist.
+part missing from or repeated in `index.css`, a development warning dropped or left without its
+check, or an `exports` path that does not exist.
+
+`build/keep-dev-check.ts` leaves the check for `import.meta.env.DEV` in `dist/`. Vite's library
+build would answer it with `false` and drop every development warning from the package; left in
+place, each site's bundler answers it, so the warnings show in its dev server and are dropped from
+its production build. Without `import.meta.env`, as in a page without a bundler, nothing is logged.
+Do not use `process.env`, which would break such a page.
 
 ### Cascade layers
 
@@ -110,8 +117,14 @@ plans behind this work live in `docs/superpowers/`.
 
 - `I9kButton` renders `<button>`, `<a>`, or a caller-supplied component: pass `to`/`href` for a
   link, and `link-component="RouterLink"` in Vue Router apps.
+- A component that takes a `linkComponent` renders its links with `linkTag` and `linkAttrs`
+  (`src/utils/links.ts`), which give the link component `to` and an `<a>` `href`, never both, and
+  keep an address on another site a plain `<a>`.
 - `I9kInput` names its visual scale prop `uiSize`, not `size`, so the native HTML `size` attribute
   stays available.
+- A development warning (`console.warn` behind `isDevelopment`) runs on the sites that use the
+  package, so it must not throw when a required prop is missing, nor fire on correct markup. Read
+  what the page really has once mounted, as `hasI9kName` does to find a native `<label>`.
 - `I9kIcon` renders from the local `src/icons/paths.json` set; entries are either a path string or
   `{ viewBox, path }`. It is `aria-hidden` unless given a `title` or `desc`. Add icons to that JSON
   rather than inlining SVG in components.
@@ -181,6 +194,13 @@ plans behind this work live in `docs/superpowers/`.
   repeated by the page, so a consumer need not wait for the close before raising a result. The store
   is per app, never a module singleton, so server renders never share notifications. `I9kToast`
   alone stays for standing status in the page flow.
+- `useI9kScrollLock` (`src/composables/i9kScrollLock.ts`) is the one way a component stops the page
+  scrolling; `I9kModal`, `I9kNavMenu`, `I9kNavigation` and `I9kSidebarLayout` share it, and the page
+  scrolls again once the last of them lets go. It marks `<body>`, or `<html>` when that is what
+  scrolls the page, with `data-i9k-scroll-lock`, which `utilities.css` styles with `!important`.
+  Never write `style.overflow` instead: a site that locks the page itself would then save our value
+  and put it back after we are done, leaving the page stuck. Unmounting and `<KeepAlive>` are
+  handled. In tests, ask `pageScrolls()` (`tests/fixtures/pageScroll.ts`).
 
 ## Documentation site (the showcase)
 
@@ -240,7 +260,8 @@ pnpm version from `package.json` or the lockfile, so the project sets `PNPM_VERS
   `package-lock.json`, because Cloudflare picks its package manager from the lockfile it finds.
   The one exception is `prepare`, which stays `npm run build`: consumers install this package from
   git, and npm-based ones (`ismail9k.com`, `the9klabs.com`) run `prepare` where pnpm is not
-  installed.
+  installed. `.npmrc` is there for those installs too: npm 10 crashes on vitest's peer dependencies
+  without its `legacy-peer-deps`, and pnpm ignores it.
 - `pnpm run storybook`: start the component workshop at port 6006.
 - `pnpm test`: run the Vitest suite once.
 - `pnpm run test:watch`: rerun affected tests while developing.

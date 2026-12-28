@@ -22,7 +22,7 @@ Props:
 - copyright?: string | null (default null) — small line under the tagline in the brand block.
 - brandHref?: string (default '/') and brandLabel?: string (default 'Home') — target and accessible name of the link wrapping the brand slot.
 - navLabel?: string (default 'Footer') — aria-label of the columns' <nav>.
-- linkComponent?: string | object | null (default null) — e.g. RouterLink or NuxtLink. Receives \`to\` for the brand and for site-relative links only.
+- linkComponent?: string | object | null (default null) — an imported RouterLink from 'vue-router', or NuxtLink from '#components' in Nuxt. Receives \`to\` for the brand and for site-relative links only.
 
 Emits:
 - socialClick — [item: I9kSocialLink, event: MouseEvent]

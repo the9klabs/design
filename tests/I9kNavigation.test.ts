@@ -3,6 +3,7 @@ import { mount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import I9kNavigation from '../src/components/I9kNavigation.vue';
+import { pageScrolls } from './fixtures/pageScroll';
 
 const links = [
   { id: 'blog', label: 'Blog', href: '/blog' },
@@ -11,7 +12,7 @@ const links = [
 
 const RouterLinkStub = defineComponent({
   props: { to: { type: [String, Object], required: true } },
-  template: '<a data-router-link><slot /></a>',
+  template: '<a data-router-link :href="to"><slot /></a>',
 });
 
 describe('I9kNavigation', () => {
@@ -32,9 +33,25 @@ describe('I9kNavigation', () => {
     const rendered = wrapper.findAllComponents(RouterLinkStub);
 
     expect(rendered.map((link) => link.props('to'))).toEqual(['/home', '/blog', '/talks']);
-    expect(wrapper.findAll('[data-router-link]').every((link) => !link.attributes('href'))).toBe(
-      true,
-    );
+    // The href is the link component's own: the bar must not pass one that replaces it.
+    expect(wrapper.findAll('[data-router-link]').map((link) => link.attributes('href'))).toEqual([
+      '/home',
+      '/blog',
+      '/talks',
+    ]);
+  });
+
+  it('keeps an external link a plain anchor, because a router cannot resolve it', () => {
+    const wrapper = mount(I9kNavigation, {
+      props: {
+        links: [...links, { id: 'school', label: 'School', href: 'https://9k.school' }],
+        linkComponent: RouterLinkStub,
+      },
+    });
+    const school = wrapper.findAll('.navigation__link')[2];
+
+    expect(school.attributes('href')).toBe('https://9k.school');
+    expect(school.attributes('data-router-link')).toBeUndefined();
   });
 
   it('still emits navigate when the menu renders a link component', async () => {
@@ -50,6 +67,19 @@ describe('I9kNavigation', () => {
     });
 
     expect(wrapper.get('.navigation__brand').attributes('aria-label')).toBe('Ismail9k home');
+  });
+
+  it('names the navigation landmark apart from the brand link', () => {
+    const wrapper = mount(I9kNavigation, { props: { links, brandLabel: 'Ismail9k home' } });
+
+    expect(wrapper.get('nav').attributes('aria-label')).toBe('Main');
+    expect(wrapper.get('.navigation__brand').attributes('aria-label')).toBe('Ismail9k home');
+  });
+
+  it('takes a translated name for the landmark', () => {
+    const wrapper = mount(I9kNavigation, { props: { links, navLabel: 'الرئيسي' } });
+
+    expect(wrapper.get('nav').attributes('aria-label')).toBe('الرئيسي');
   });
 
   it('lays the bar out in the shared page column', () => {
@@ -146,14 +176,14 @@ describe('I9kNavigation phone menu', () => {
 
   it('locks page scrolling only while open, and releases it when unmounted open', async () => {
     const wrapper = await mountOpen();
-    expect(document.body.style.overflow).toBe('hidden');
+    expect(pageScrolls()).toBe(false);
 
     await wrapper.get('.navigation__toggle').trigger('click');
-    expect(document.body.style.overflow).toBe('');
+    expect(pageScrolls()).toBe(true);
 
     await wrapper.get('.navigation__toggle').trigger('click');
     wrapper.unmount();
-    expect(document.body.style.overflow).toBe('');
+    expect(pageScrolls()).toBe(true);
   });
 
   it('closes on Escape and gives focus back to the button', async () => {

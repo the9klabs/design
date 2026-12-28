@@ -13,7 +13,8 @@ description: Route links through Vue Router or Nuxt, install the toaster per app
 
 Components that render navigation take a `linkComponent` prop. Without it, a link is a plain `<a>`
 and following it reloads the page. With it, the component renders yours instead and passes the
-destination as `to`.
+destination as `to`. Links to other sites (`https:`, `mailto:`, `tel:`, `//host`) stay plain
+anchors, because a router cannot resolve them.
 
 These components take `linkComponent`:
 
@@ -46,8 +47,22 @@ to write a one-off link:
 <I9kButton to="/pricing" link-component="RouterLink">See pricing</I9kButton>
 ```
 
-In Nuxt, pass `NuxtLink` the same way. It is auto-imported in templates, so
-`:link-component="NuxtLink"` needs no import in a page or component.
+In Nuxt, import `NuxtLink` first. Nuxt auto-imports the `<NuxtLink>` tag, but not the name inside a
+binding:
+
+```vue
+<script setup lang="ts">
+import { NuxtLink } from '#components';
+import { I9kButton } from '@9klabs/design';
+</script>
+
+<template>
+  <I9kButton to="/pricing" :link-component="NuxtLink">See pricing</I9kButton>
+</template>
+```
+
+Without the import, every link is a plain `<a>` that reloads the page, with no error to tell you.
+The name as a string, `link-component="NuxtLink"`, renders an element that goes nowhere.
 
 ::: tip Decide the current page in the caller
 `I9kSideNav` and `I9kBreadcrumb` never read the router. Set `current` on a side-nav link, or put

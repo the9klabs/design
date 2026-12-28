@@ -18,7 +18,7 @@ Emits: none.
 
 Slots: default — the grid items. Each direct child occupies one cell; wrap items yourself (e.g. in I9kPanel) if they need their own padding or surface.
 
-Column behavior: \`columns={1|2|3}\` renders that many equal-width tracks (\`repeat(n, minmax(0, 1fr))\`). \`columns="auto"\` renders \`repeat(auto-fill, minmax(280px, 1fr))\` — as many equal tracks as fit at a 280px minimum, wrapping to new rows as the container narrows, with no JS breakpoint logic involved. Below a 768px viewport, every multi-column value (2, 3, and 'auto') collapses to a single column; \`columns={1}\` is already one column and is unaffected.
+Column behavior: \`columns={1|2|3}\` renders that many equal-width tracks (\`repeat(n, minmax(0, 1fr))\`). \`columns="auto"\` renders \`repeat(auto-fill, minmax(min(280px, 100%), 1fr))\` — as many equal tracks as fit at a 280px minimum, wrapping to new rows as the container narrows, with no JS breakpoint logic involved. In a container under 280px, the one track is as wide as the container. Below a 768px viewport, every multi-column value (2, 3, and 'auto') collapses to a single column; \`columns={1}\` is already one column and is unaffected.
 
 IMPORTANT: \`size\` only changes the gap (sm/md/lg spacing tokens) — pick the column count with \`columns\`, not \`size\`.
 

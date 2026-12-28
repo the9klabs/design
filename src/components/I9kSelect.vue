@@ -4,7 +4,9 @@ import {
   computed,
   Fragment,
   isVNode,
+  onMounted,
   onScopeDispose,
+  ref,
   useAttrs,
   useId,
   useSlots,
@@ -13,6 +15,7 @@ import type { VNode, VNodeNormalizedChildren } from 'vue';
 
 import {
   hasI9kBooleanAttr,
+  hasI9kName,
   i9kAriaInvalidAttr,
   i9kStringAttr,
   mergeI9kIds,
@@ -34,6 +37,7 @@ const attrs = useAttrs();
 const slots = useSlots();
 const field = useI9kField();
 const localId = useId();
+const select = ref<HTMLSelectElement | null>(null);
 const unregister = field?.registerControl();
 
 if (unregister) {
@@ -101,17 +105,19 @@ if (isDevelopment) {
     console.warn('I9kSelect id conflicts with the enclosing I9kField controlId.');
   }
 
-  if (!field && !i9kStringAttr(attrs['aria-label']) && !i9kStringAttr(attrs['aria-labelledby'])) {
-    console.warn(
-      'I9kSelect requires an accessible name via I9kField, aria-label, or aria-labelledby.',
-    );
-  }
-
   if (hasRejectedMode) {
     console.warn(
       'I9kSelect supports native single-select behavior only; size and multiple are ignored.',
     );
   }
+
+  onMounted(() => {
+    if (!field && !hasI9kName(select.value)) {
+      console.warn(
+        'I9kSelect requires an accessible name via I9kField, a <label>, aria-label, or aria-labelledby.',
+      );
+    }
+  });
 }
 </script>
 
@@ -119,6 +125,7 @@ if (isDevelopment) {
   <select
     v-bind="nativeAttrs"
     :id="resolvedId"
+    ref="select"
     v-model="selectedValue"
     :class="['i9k-select', `i9k-select--${resolvedSize}`]"
     :required="required"

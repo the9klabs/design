@@ -3,6 +3,7 @@ import { computed, onMounted, onScopeDispose, ref, useAttrs, useId } from 'vue';
 
 import {
   hasI9kBooleanAttr,
+  hasI9kName,
   i9kAriaInvalidAttr,
   i9kStringAttr,
   mergeI9kIds,
@@ -38,6 +39,7 @@ const emit = defineEmits<{
 const attrs = useAttrs();
 const field = useI9kField();
 const localId = useId();
+const numberInput = ref<HTMLInputElement | null>(null);
 // Only the number registers with an enclosing I9kField: the field's label,
 // description and error are about the number. The country select names itself
 // through countryLabel.
@@ -86,15 +88,18 @@ const countries = computed(() => (hasMounted.value ? i9kListCountries(props.loca
 const isDevelopment = Boolean((import.meta as ImportMeta & { env?: { DEV?: boolean } }).env?.DEV);
 
 if (isDevelopment) {
-  if (!field && !i9kStringAttr(attrs['aria-label']) && !i9kStringAttr(attrs['aria-labelledby'])) {
-    console.warn(
-      'I9kPhoneInput requires an accessible name for the number via I9kField, aria-label, or aria-labelledby.',
-    );
-  }
-
   if (!dialCode.value) {
     console.warn(`I9kPhoneInput has no calling code for country "${props.country}".`);
   }
+
+  // A <label> wrapped around the whole control names the country select, the first field in it.
+  onMounted(() => {
+    if (!field && !hasI9kName(numberInput.value)) {
+      console.warn(
+        'I9kPhoneInput requires an accessible name for the number via I9kField, a <label for>, aria-label, or aria-labelledby.',
+      );
+    }
+  });
 }
 </script>
 
@@ -133,6 +138,7 @@ if (isDevelopment) {
     <input
       v-bind="numberAttrs"
       :id="resolvedId"
+      ref="numberInput"
       class="i9k-phone-input__number"
       type="tel"
       :value="modelValue"
@@ -222,6 +228,12 @@ if (isDevelopment) {
   width: 100%;
   min-width: 0;
   padding: 0 var(--i9k-phone-input-padding);
+}
+
+/* Left alone, each browser picks its own gray, and Firefox fades that further. */
+.i9k-phone-input__number::placeholder {
+  color: var(--text-color-light);
+  opacity: 1;
 }
 
 /* The select is invisible, so its focus ring is drawn on the face. */

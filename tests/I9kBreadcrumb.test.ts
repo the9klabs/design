@@ -75,12 +75,13 @@ describe('I9kBreadcrumb', () => {
   it('hands a router link component its destination as `to`', () => {
     const RouterLinkStub = defineComponent({
       props: { to: { type: String, required: true } },
-      template: '<a data-router-link :data-to="to"><slot /></a>',
+      template: '<a data-router-link :href="to"><slot /></a>',
     });
     const wrapper = mount(I9kBreadcrumb, { props: { items, linkComponent: RouterLinkStub } });
 
-    expect(wrapper.findAll('[data-router-link]').map((link) => link.attributes('data-to'))).toEqual(
-      ['/', '/courses/ai'],
-    );
+    expect(wrapper.findAll('[data-router-link]').map((link) => link.attributes('href'))).toEqual([
+      '/',
+      '/courses/ai',
+    ]);
   });
 });
