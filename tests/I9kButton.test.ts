@@ -27,6 +27,41 @@ describe('I9kButton', () => {
     expect(link.classes()).toContain('btn--primary');
   });
 
+  describe('with a link component', () => {
+    const RouterLinkStub = {
+      props: ['to'],
+      template: '<a data-router-link :href="to"><slot /></a>',
+    };
+
+    it('leaves the href to the link component, so the link can be reached with Tab', () => {
+      const wrapper = mount(I9kButton, {
+        props: { to: '/pricing', linkComponent: RouterLinkStub },
+        slots: { default: 'See pricing' },
+      });
+      const link = wrapper.get('[data-router-link]');
+
+      expect(link.attributes('href')).toBe('/pricing');
+      expect(link.attributes('type')).toBeUndefined();
+      expect(link.text()).toBe('See pricing');
+    });
+
+    it('hands over a route object as it is', () => {
+      const to = { name: 'pricing' };
+      const wrapper = mount(I9kButton, { props: { to, linkComponent: RouterLinkStub } });
+
+      expect(wrapper.getComponent(RouterLinkStub).props('to')).toEqual(to);
+    });
+
+    it('renders a plain anchor for an href', () => {
+      const wrapper = mount(I9kButton, {
+        props: { href: 'https://9k.school', linkComponent: RouterLinkStub },
+      });
+
+      expect(wrapper.get('a').attributes('href')).toBe('https://9k.school');
+      expect(wrapper.find('[data-router-link]').exists()).toBe(false);
+    });
+  });
+
   it('uses the medium size by default', () => {
     const wrapper = mount(I9kButton, { slots: { default: 'Save' } });
 

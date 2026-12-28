@@ -11,7 +11,7 @@ import { I9kButton } from '@9klabs/design';
 
 Props:
 - to?: string | Record<string, unknown> | null (default null) — a route-like destination. Setting this makes the root render as \`<a>\` (or \`linkComponent\` if given).
-- href?: string | null (default null) — a plain URL. Setting this also makes the root render as \`<a>\`.
+- href?: string | null (default null) — a plain URL. Setting this makes the root render as \`<a>\`, even with a \`linkComponent\`.
 - variant?: 'default' | 'primary' | 'link' | 'filter' | 'pagination' | 'page' (default 'default')
 - size?: 'sm' | 'md' | 'lg' (default 'md')
 - active?: boolean (default false) — toggles the selected look; used by 'filter' and 'page' variants.

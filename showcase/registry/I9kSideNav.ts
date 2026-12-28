@@ -12,7 +12,7 @@ import { I9kSideNav, type I9kSideNavLink } from '@9klabs/design';
 Props:
 - label: string (required) — the navigation landmark's accessible name, such as "Admin sections".
 - links: I9kSideNavLink[] (required) — { id: string; label: string; href: string; current?: boolean }. Set current on the section the reader is in; that link renders aria-current="page".
-- linkComponent?: string | object | null (default null) — render the links with this component instead of a plain <a>, receiving the destination as \`to\`. Pass an imported component (RouterLink, NuxtLink), not its name as a string.
+- linkComponent?: string | object | null (default null) — render the links with this component instead of a plain <a>, receiving the destination as \`to\`. Pass an imported component (RouterLink, NuxtLink), not its name as a string. Links to other sites (\`https:\`, \`mailto:\`, \`tel:\`, \`//host\`) stay a plain <a>.
 
 Slots:
 - footer — below the list, inside the landmark: a secondary link such as "Browse the courses".

@@ -2,6 +2,7 @@
 import { computed, useAttrs } from 'vue';
 
 import type { I9kComponentSize } from '../types/components';
+import { buttonRoot } from '../utils/links';
 
 type Variant = 'default' | 'primary' | 'link' | 'filter' | 'pagination' | 'page';
 const props = withDefaults(
@@ -25,18 +26,13 @@ const props = withDefaults(
   },
 );
 const attrs = useAttrs();
-const isLink = computed(() => props.to !== null || props.href !== null);
-const destination = computed(() => props.to ?? props.href ?? undefined);
-const tag = computed(() => props.linkComponent ?? (isLink.value ? 'a' : 'button'));
+const root = computed(() => buttonRoot(props));
 </script>
 
 <template>
   <component
-    :is="tag"
-    v-bind="attrs"
-    :to="linkComponent && to !== null ? to : undefined"
-    :href="!linkComponent && isLink ? destination : undefined"
-    :type="!isLink ? type : undefined"
+    :is="root.tag"
+    v-bind="{ ...attrs, ...root.attrs }"
     :class="[
       'btn',
       `btn--${variant}`,

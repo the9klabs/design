@@ -11,7 +11,7 @@ const links = [
 
 const RouterLinkStub = defineComponent({
   props: { to: { type: [String, Object], required: true } },
-  template: '<a data-router-link><slot /></a>',
+  template: '<a data-router-link :href="to"><slot /></a>',
 });
 
 // jsdom has never implemented window.matchMedia, and the panel reads it on mount
@@ -132,6 +132,8 @@ describe('I9kNavMenu', () => {
       '/blog',
       '/talks',
     ]);
+    // The href is the link component's own: the focus trap finds links by it.
+    expect(linkEls().map((link) => link.getAttribute('href'))).toEqual(['/blog', '/talks']);
   });
 
   it('reports the clicked link and closes itself', async () => {

@@ -13,7 +13,7 @@ Props:
 - icon: I9kIconName (required) — a name from src/icons/paths.json, e.g. 'mail', 'home', 'menu'.
 - label: string (required) — the accessible name, rendered as \`aria-label\`. There is no visible text, so this must be non-empty and descriptive; the component logs a dev warning if it is blank.
 - to?: string | Record<string, unknown> | null (default null) — a route-like destination. Setting this makes the root render as \`<a>\` (or \`linkComponent\` if given).
-- href?: string | null (default null) — a plain URL. Setting this also makes the root render as \`<a>\`.
+- href?: string | null (default null) — a plain URL. Setting this makes the root render as \`<a>\`, even with a \`linkComponent\`.
 - variant?: 'secondary' | 'primary' | 'ghost' (default 'secondary')
 - size?: 'sm' | 'md' | 'lg' (default 'md') — also scales the inner icon.
 - type?: 'button' | 'submit' | 'reset' (default 'button') — only applies when the root renders as a native <button>; dropped when \`to\` or \`href\` is set.

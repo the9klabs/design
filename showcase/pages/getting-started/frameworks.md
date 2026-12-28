@@ -13,7 +13,8 @@ description: Route links through Vue Router or Nuxt, install the toaster per app
 
 Components that render navigation take a `linkComponent` prop. Without it, a link is a plain `<a>`
 and following it reloads the page. With it, the component renders yours instead and passes the
-destination as `to`.
+destination as `to`. Links to other sites (`https:`, `mailto:`, `tel:`, `//host`) stay plain
+anchors, because a router cannot resolve them.
 
 These components take `linkComponent`:
 

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 
+import { linkAttrs, linkTag } from '../utils/links';
 import I9kIcon from './I9kIcon.vue';
 
 const props = withDefaults(
@@ -13,18 +14,16 @@ const props = withDefaults(
   }>(),
   { code: null, hreflang: null, linkComponent: null },
 );
-const tag = computed(() => props.linkComponent ?? 'a');
 // Latin codes read as "EN"/"AR"; toUpperCase leaves Arabic script untouched, so
 // a caller may pass "ع" instead and get it back verbatim.
 const displayCode = computed(() => props.code?.toUpperCase() ?? null);
 </script>
 <template>
   <component
-    :is="tag"
+    :is="linkTag(linkComponent, href)"
     class="language-switcher i9k-language-switcher"
     :class="{ 'i9k-language-switcher--icon': displayCode }"
-    :to="linkComponent ? href : undefined"
-    :href="!linkComponent ? href : undefined"
+    v-bind="linkAttrs(linkComponent, href)"
     :hreflang="hreflang ?? undefined"
     :aria-label="displayCode ? label : undefined"
   >

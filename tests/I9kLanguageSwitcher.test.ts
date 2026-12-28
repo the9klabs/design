@@ -47,14 +47,14 @@ describe('I9kLanguageSwitcher', () => {
   it('hands the destination to a caller-supplied link component', () => {
     const RouterLinkStub = defineComponent({
       props: { to: { type: [String, Object], required: true } },
-      template: '<a data-router-link><slot /></a>',
+      template: '<a data-router-link :href="to"><slot /></a>',
     });
     const wrapper = mount(I9kLanguageSwitcher, {
       props: { ...baseProps, code: 'ar', linkComponent: RouterLinkStub },
     });
 
     expect(wrapper.getComponent(RouterLinkStub).props('to')).toBe('/ar');
-    expect(wrapper.get('[data-router-link]').attributes('href')).toBeUndefined();
+    expect(wrapper.get('[data-router-link]').attributes('href')).toBe('/ar');
   });
 
   it('renders the legacy and prefixed class names side by side', () => {

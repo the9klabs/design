@@ -14,7 +14,7 @@ Props:
 - href: string (required) — the destination URL, typically the same page in the other language.
 - code?: string | null (default null) — the target locale code, e.g. 'ar'. When set, the control renders a translate glyph plus the code uppercased ('AR'), and \`label\` moves to \`aria-label\`. Pass this for the compact header form.
 - hreflang?: string | null (default null) — sets the anchor's \`hreflang\` attribute, e.g. 'ar'.
-- linkComponent?: string | object | null (default null) — a component to render instead of \`<a>\`, receiving \`to\` set to \`href\`, e.g. a router link component.
+- linkComponent?: string | object | null (default null) — a component to render instead of \`<a>\`, receiving \`to\` set to \`href\`, e.g. a router link component. Links to other sites (\`https:\`, \`mailto:\`, \`tel:\`, \`//host\`) stay a plain <a>.
 
 Emits: none. Slots: default — replaces the visible content entirely; falls back to the glyph-plus-code (or \`{{ label }}\` when \`code\` is unset).
 

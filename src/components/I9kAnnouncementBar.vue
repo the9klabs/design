@@ -4,12 +4,11 @@
  * placed above I9kNavigation (outside it). It is stateless: the close button
  * emits `close`, and the consumer hides the bar and remembers the choice.
  */
-import { computed } from 'vue';
-
+import { linkAttrs, linkTag } from '../utils/links';
 import I9kContainer from './I9kContainer.vue';
 import I9kIconButton from './I9kIconButton.vue';
 
-const props = withDefaults(
+withDefaults(
   defineProps<{
     /** The link's destination. The link renders only when `linkLabel` is set too. */
     href?: string | null;
@@ -35,12 +34,6 @@ const props = withDefaults(
 );
 
 defineEmits<{ close: [] }>();
-
-const hasLink = computed(() => Boolean(props.href && props.linkLabel));
-const tag = computed(() => props.linkComponent ?? 'a');
-// Only the attribute the tag reads: an `href: undefined` falling through onto a
-// link component's root would override the href it renders from `to`.
-const linkAttrs = computed(() => (props.linkComponent ? { to: props.href } : { href: props.href }));
 </script>
 
 <template>
@@ -48,9 +41,13 @@ const linkAttrs = computed(() => (props.linkComponent ? { to: props.href } : { h
     <I9kContainer class="i9k-announcement-bar__inner">
       <p class="i9k-announcement-bar__message">
         <span class="i9k-announcement-bar__text"><slot /></span>
-        <component :is="tag" v-if="hasLink" v-bind="linkAttrs" class="i9k-announcement-bar__link">{{
-          linkLabel
-        }}</component>
+        <component
+          :is="linkTag(linkComponent, href)"
+          v-if="href && linkLabel"
+          class="i9k-announcement-bar__link"
+          v-bind="linkAttrs(linkComponent, href)"
+          >{{ linkLabel }}</component
+        >
       </p>
       <I9kIconButton
         v-if="dismissible"

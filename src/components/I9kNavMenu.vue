@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, useId, watch } from 'vue';
 
+import { linkAttrs, linkTag } from '../utils/links';
 import type { I9kNavigationLink } from './I9kNavigation.vue';
 
 const props = withDefaults(
@@ -30,8 +31,6 @@ const emit = defineEmits<{
   'update:open': [open: boolean];
   navigate: [link: I9kNavigationLink, event: MouseEvent];
 }>();
-
-const tag = computed(() => props.linkComponent ?? 'a');
 
 // The panel drives itself, so a consumer that never binds open still gets a
 // working menu; binding v-model:open mirrors the state back for the cases only
@@ -181,10 +180,9 @@ onUnmounted(() => {
               :style="{ '--stagger': `${index * 40}ms` }"
             >
               <component
-                :is="tag"
+                :is="linkTag(linkComponent, link.href)"
                 class="nav-menu__link"
-                :to="linkComponent ? link.href : undefined"
-                :href="linkComponent ? undefined : link.href"
+                v-bind="linkAttrs(linkComponent, link.href)"
                 @click="handleLinkClick(link, $event)"
               >
                 {{ link.label }}<span class="nav-menu__caret" aria-hidden="true">_</span>

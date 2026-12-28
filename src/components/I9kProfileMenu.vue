@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue';
+import { onBeforeUnmount, onMounted, ref, useId, watch } from 'vue';
 
 import type { I9kComponentSize } from '../types/components';
+import { linkAttrs, linkTag } from '../utils/links';
 import I9kAvatar from './I9kAvatar.vue';
 import type { I9kNavigationLink } from './I9kNavigation.vue';
 
@@ -30,8 +31,6 @@ const emit = defineEmits<{
   'update:open': [open: boolean];
   navigate: [link: I9kNavigationLink, event: MouseEvent];
 }>();
-
-const tag = computed(() => props.linkComponent ?? 'a');
 
 // A disclosure, not an ARIA menu: the panel holds ordinary links and buttons,
 // in DOM order right after the button, so Tab walks into it. The panel drives
@@ -145,9 +144,9 @@ const handleLinkClick = (link: I9kNavigationLink, event: MouseEvent) => {
       <ul v-if="links.length" class="i9k-profile-menu__links">
         <li v-for="link in links" :key="link.id">
           <component
-            :is="tag"
+            :is="linkTag(linkComponent, link.href)"
             class="i9k-profile-menu__link"
-            v-bind="linkComponent ? { to: link.href } : { href: link.href }"
+            v-bind="linkAttrs(linkComponent, link.href)"
             @click="handleLinkClick(link, $event)"
           >
             {{ link.label }}

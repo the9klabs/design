@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, useId, watch } from 'vue';
 
+import { linkAttrs, linkTag } from '../utils/links';
 import I9kContainer from './I9kContainer.vue';
 import I9kEdgeBlur from './I9kEdgeBlur.vue';
 
@@ -38,9 +39,6 @@ defineEmits<{ navigate: [link: I9kNavigationLink, event: MouseEvent] }>();
 const isScrolled = ref(false);
 const isCompact = ref(false);
 const brandHref = computed(() => props.brandHref);
-// Matches I9kLanguageSwitcher: without a link component the header stays plain
-// anchors, so a router-less consumer needs no extra prop.
-const tag = computed(() => props.linkComponent ?? 'a');
 const handleScroll = () => {
   const offset = window.scrollY;
   isScrolled.value = offset > 0;
@@ -114,10 +112,9 @@ onUnmounted(() => {
     <I9kEdgeBlur v-if="phoneMenu || edgeBlur" class="navigation__blur" edge="top" />
     <I9kContainer as="nav" class="navigation__inner" :aria-label="brandLabel">
       <component
-        :is="tag"
+        :is="linkTag(linkComponent, brandHref)"
         class="navigation__brand"
-        :to="linkComponent ? brandHref : undefined"
-        :href="linkComponent ? undefined : brandHref"
+        v-bind="linkAttrs(linkComponent, brandHref)"
         :aria-label="brandLabel"
         ><slot name="brand" :compact="isCompact"
       /></component>
@@ -137,10 +134,9 @@ onUnmounted(() => {
         <ul class="navigation__menu">
           <li v-for="link in links" :key="link.id">
             <component
-              :is="tag"
+              :is="linkTag(linkComponent, link.href)"
               class="navigation__link"
-              :to="linkComponent ? link.href : undefined"
-              :href="linkComponent ? undefined : link.href"
+              v-bind="linkAttrs(linkComponent, link.href)"
               @click="$emit('navigate', link, $event)"
               >{{ link.label }}</component
             >

@@ -37,7 +37,7 @@ const columns: I9kFooterColumn[] = [
 
 const RouterLinkStub = defineComponent({
   props: { to: { type: [String, Object], required: true } },
-  template: '<a data-router-link><slot /></a>',
+  template: '<a data-router-link :href="to"><slot /></a>',
 });
 
 describe('I9kFooter', () => {
@@ -140,9 +140,18 @@ describe('I9kFooter', () => {
     });
 
     it('routes only site-relative links through the link component', () => {
-      const wrapper = mount(I9kFooter, { props: { columns, linkComponent: RouterLinkStub } });
+      const wrapper = mount(I9kFooter, {
+        props: { columns, brandHref: '/en', linkComponent: RouterLinkStub },
+        slots: { brand: '<b>Ismail9k_</b>' },
+      });
 
       expect(wrapper.findAllComponents(RouterLinkStub).map((link) => link.props('to'))).toEqual([
+        '/en',
+        '/blog',
+        '/talks',
+      ]);
+      expect(wrapper.findAll('[data-router-link]').map((link) => link.attributes('href'))).toEqual([
+        '/en',
         '/blog',
         '/talks',
       ]);

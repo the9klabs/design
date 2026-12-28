@@ -2,6 +2,7 @@
 import { computed, useSlots } from 'vue';
 
 import type { I9kFooterColumn, I9kFooterLink } from '../types/components';
+import { linkAttrs, linkTag } from '../utils/links';
 import I9kContainer from './I9kContainer.vue';
 import I9kSocialLinks, { type I9kSocialLink } from './I9kSocialLinks.vue';
 
@@ -42,7 +43,6 @@ const slots = useSlots();
 // they always have. A function, not a computed: slots are not reactive, so a
 // computed would miss a brand slot added after mount.
 const structured = () => props.columns.length > 0 || Boolean(slots.brand);
-const tag = computed(() => props.linkComponent ?? 'a');
 
 // The grid gets one track per column up to this many; further columns wrap onto
 // another row. Four still leaves each track readable inside the page column.
@@ -53,13 +53,10 @@ const tag = computed(() => props.linkComponent ?? 'a');
 const MAX_COLUMNS_PER_ROW = 4;
 const columnCount = computed(() => Math.min(props.columns.length, MAX_COLUMNS_PER_ROW));
 
-// A router link component cannot resolve `https:`, `mailto:` or protocol-relative
-// `//host` targets, so only site-relative hrefs are handed to it.
-const routed = (link: I9kFooterLink) =>
-  Boolean(props.linkComponent) &&
-  !link.external &&
-  link.href.startsWith('/') &&
-  !link.href.startsWith('//');
+// Only site-relative hrefs are handed to the link component: a link marked
+// external, a hash or a relative path stays a plain anchor.
+const linkComponentFor = (link: I9kFooterLink) =>
+  !link.external && link.href.startsWith('/') ? props.linkComponent : null;
 </script>
 <template>
   <footer class="footer i9k-footer" :class="{ 'i9k-footer--structured': structured() }">
@@ -68,11 +65,10 @@ const routed = (link: I9kFooterLink) =>
         <div class="i9k-footer__top">
           <div class="i9k-footer__brand">
             <component
-              :is="tag"
+              :is="linkTag(linkComponent, brandHref)"
               v-if="$slots.brand"
               class="i9k-footer__brand-link"
-              :to="linkComponent ? brandHref : undefined"
-              :href="linkComponent ? undefined : brandHref"
+              v-bind="linkAttrs(linkComponent, brandHref)"
               :aria-label="brandLabel"
               ><slot name="brand"
             /></component>
@@ -92,11 +88,10 @@ const routed = (link: I9kFooterLink) =>
               <ul class="i9k-footer__list">
                 <li v-for="link in column.links" :key="link.id">
                   <component
-                    :is="routed(link) ? tag : 'a'"
+                    :is="linkTag(linkComponentFor(link), link.href)"
                     class="i9k-footer__link"
                     :class="{ 'i9k-footer__link--featured': link.featured }"
-                    :to="routed(link) ? link.href : undefined"
-                    :href="routed(link) ? undefined : link.href"
+                    v-bind="linkAttrs(linkComponentFor(link), link.href)"
                     :target="link.external ? '_blank' : undefined"
                     :rel="link.external ? 'noopener' : undefined"
                     @click="$emit('navigate', link, $event)"

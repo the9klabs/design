@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import { computed } from 'vue';
-
 import type { I9kSideNavLink } from '../types/components';
+import { linkAttrs, linkTag } from '../utils/links';
 
 /**
  * A vertical list of section links for an app's sidebar (I9kSidebarLayout's
@@ -9,7 +8,7 @@ import type { I9kSideNavLink } from '../types/components';
  * knows its routes; the current link carries aria-current="page", which is
  * also what I9kSidebarLayout reads to scroll it into view.
  */
-const props = withDefaults(
+withDefaults(
   defineProps<{
     label: string;
     links: I9kSideNavLink[];
@@ -17,8 +16,6 @@ const props = withDefaults(
   }>(),
   { linkComponent: null },
 );
-
-const tag = computed(() => props.linkComponent ?? 'a');
 </script>
 
 <template>
@@ -26,9 +23,9 @@ const tag = computed(() => props.linkComponent ?? 'a');
     <ul class="i9k-side-nav__list">
       <li v-for="link in links" :key="link.id">
         <component
-          :is="tag"
+          :is="linkTag(linkComponent, link.href)"
           class="i9k-side-nav__link"
-          v-bind="linkComponent ? { to: link.href } : { href: link.href }"
+          v-bind="linkAttrs(linkComponent, link.href)"
           :aria-current="link.current ? 'page' : undefined"
         >
           {{ link.label }}

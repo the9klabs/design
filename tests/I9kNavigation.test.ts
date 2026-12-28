@@ -11,7 +11,7 @@ const links = [
 
 const RouterLinkStub = defineComponent({
   props: { to: { type: [String, Object], required: true } },
-  template: '<a data-router-link><slot /></a>',
+  template: '<a data-router-link :href="to"><slot /></a>',
 });
 
 describe('I9kNavigation', () => {
@@ -32,9 +32,25 @@ describe('I9kNavigation', () => {
     const rendered = wrapper.findAllComponents(RouterLinkStub);
 
     expect(rendered.map((link) => link.props('to'))).toEqual(['/home', '/blog', '/talks']);
-    expect(wrapper.findAll('[data-router-link]').every((link) => !link.attributes('href'))).toBe(
-      true,
-    );
+    // The href is the link component's own: the bar must not pass one that replaces it.
+    expect(wrapper.findAll('[data-router-link]').map((link) => link.attributes('href'))).toEqual([
+      '/home',
+      '/blog',
+      '/talks',
+    ]);
+  });
+
+  it('keeps an external link a plain anchor, because a router cannot resolve it', () => {
+    const wrapper = mount(I9kNavigation, {
+      props: {
+        links: [...links, { id: 'school', label: 'School', href: 'https://9k.school' }],
+        linkComponent: RouterLinkStub,
+      },
+    });
+    const school = wrapper.findAll('.navigation__link')[2];
+
+    expect(school.attributes('href')).toBe('https://9k.school');
+    expect(school.attributes('data-router-link')).toBeUndefined();
   });
 
   it('still emits navigate when the menu renders a link component', async () => {
