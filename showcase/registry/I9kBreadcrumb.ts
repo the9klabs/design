@@ -12,7 +12,7 @@ import { I9kBreadcrumb, type I9kBreadcrumbItem } from '@9klabs/design';
 Props:
 - items: I9kBreadcrumbItem[] (required) — { id: string; label: string; href?: string }, outermost first. Every item but the last renders as a link when it has an href. The last item is always the current page: a <span aria-current="page">, never a link.
 - label?: string (default 'Breadcrumb') — the navigation landmark's accessible name. Pass it in the page's language.
-- linkComponent?: string | object | null (default null) — render the links with this component (RouterLink, NuxtLink), which receives the destination as \`to\`. Pass the imported component, not its name. Links to other sites (\`https:\`, \`mailto:\`, \`tel:\`, \`//host\`) stay a plain <a>.
+- linkComponent?: string | object | null (default null) — render the links with this component (RouterLink from 'vue-router', or NuxtLink from '#components' in Nuxt), which receives the destination as \`to\`. Pass the imported component, not its name. Links to other sites (\`https:\`, \`mailto:\`, \`tel:\`, \`//host\`) stay a plain <a>.
 
 Behavior: separators are aria-hidden. Long labels truncate with an ellipsis and keep the full text in a title.
 

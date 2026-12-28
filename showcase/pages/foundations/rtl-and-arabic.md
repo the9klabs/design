@@ -37,8 +37,8 @@ They do different jobs, so set both:
 </div>
 ```
 
-Every demo on this site can be flipped to right-to-left with the **文A** button in the top bar, so
-you can check any component in both directions.
+The other right-to-left demos on this site work the same way: each one sets `lang` and `dir` on its
+own wrapper. To check a component in both directions, wrap it like this too.
 
 ## Mixed content
 

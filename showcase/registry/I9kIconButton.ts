@@ -25,6 +25,8 @@ Slots: none — content is always the icon; there is no default slot for text.
 
 IMPORTANT: I9kIconButton has its OWN variant type, 'secondary' | 'primary' | 'ghost' — this is NOT the same union as I9kButton's variant ('default' | 'primary' | 'link' | 'filter' | 'pagination' | 'page'). Do not pass I9kButton variants like 'default' or 'filter' here; only 'secondary', 'primary', or 'ghost' are valid.
 
+Disabled links: \`disabled\` works only on the native \`<button>\` form. A link has no disabled state in HTML, so with \`to\` or \`href\` it still looks enabled and still navigates. For an action that is not available, render the button form: leave out \`to\` and \`href\`, and pass \`disabled\`.
+
 IMPORTANT: \`label\` is required and must be non-empty — it is the button's only accessible name since it renders no visible text.
 
 Usage:
@@ -34,6 +36,7 @@ Usage:
     "I9kIconButton's variant union ('secondary' | 'primary' | 'ghost') is distinct from I9kButton's — never reuse I9kButton variants like 'default' or 'filter' here.",
     '`label` is required and must be non-empty: it is the sole accessible name since the button renders an icon only, no text.',
     'The root element depends on props, not a mode flag: pass `to` or `href` for a link, omit both for a native button, same convention as I9kButton.',
+    '`disabled` works only on the native button. With `to` or `href` it does nothing: the link looks enabled and still navigates. Leave the destination out to show an unavailable action as a disabled button.',
   ],
   demos: [
     {

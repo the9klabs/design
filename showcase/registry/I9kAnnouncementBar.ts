@@ -12,7 +12,7 @@ import { I9kAnnouncementBar } from '@9klabs/design';
 Props:
 - href?: string | null (default null) — the link's destination.
 - linkLabel?: string | null (default null) — the link's text. The link renders only when both href and linkLabel are non-empty.
-- linkComponent?: string | object | null (default null) — render the link with this component instead of a plain <a>, receiving the destination as \`to\` rather than \`href\`. Pass an imported component (RouterLink, NuxtLink), not its name as a string. Links to other sites (\`https:\`, \`mailto:\`, \`tel:\`, \`//host\`) stay a plain <a>.
+- linkComponent?: string | object | null (default null) — render the link with this component instead of a plain <a>, receiving the destination as \`to\` rather than \`href\`. Pass an imported component (RouterLink from 'vue-router', or NuxtLink from '#components' in Nuxt), not its name as a string. Links to other sites (\`https:\`, \`mailto:\`, \`tel:\`, \`//host\`) stay a plain <a>.
 - closeLabel?: string (default '') — the close button's accessible name, such as "Close announcement". Required whenever the bar is dismissible.
 - label?: string (default 'Announcement') — the accessible name of the bar's <aside> landmark. Translate it on a localized page.
 - dismissible?: boolean (default true) — false renders no close button.
