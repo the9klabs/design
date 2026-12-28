@@ -226,6 +226,11 @@ if (isDevelopment) {
   border-color: var(--error-color);
 }
 
+.i9k-input:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
 .i9k-field__hint {
   color: var(--text-color-light);
   font-size: var(--text-size-1);

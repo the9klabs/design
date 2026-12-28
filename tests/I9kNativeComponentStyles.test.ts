@@ -155,6 +155,32 @@ describe('native component compiled styles', () => {
     expect(findRule(stylesheet, 'display', 'none', '--card .i9k-radio-group__mark')).toBeDefined();
   });
 
+  it.each([
+    ['I9kInput', '.i9k-input'],
+    ['I9kTextarea', '.i9k-textarea'],
+    ['I9kSelect', '.i9k-select'],
+  ])('fades a disabled %s, so it does not look editable', async (name, selector) => {
+    const stylesheet = await buildComponentStylesheet(name);
+    let disabledRule: Rule | undefined;
+
+    stylesheet.walkRules((rule) => {
+      if (rule.selector.startsWith(selector) && rule.selector.endsWith(':disabled')) {
+        disabledRule = rule;
+      }
+    });
+
+    expect(disabledRule && hasHalfOpacity(disabledRule)).toBe(true);
+    expect(disabledRule && hasDeclaration(disabledRule, 'cursor', 'not-allowed')).toBe(true);
+  });
+
+  it('lets a multiline ChatComposer take the height of its text where browsers can', async () => {
+    const stylesheet = await buildComponentStylesheet('I9kChatComposer');
+
+    expect(
+      findRule(stylesheet, 'field-sizing', 'content', '.i9k-chat-composer__field'),
+    ).toBeDefined();
+  });
+
   it('retains RadioGroup scope attributes for selected cards and reduced-motion hover', async () => {
     const stylesheet = await buildComponentStylesheet('I9kRadioGroup');
     let selectedRule: Rule | undefined;

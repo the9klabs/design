@@ -43,6 +43,7 @@ export const I9K_ICON_NAMES = [
   'link',
   'markdown',
   'check',
+  'user',
 ] as const;
 
 export type I9kIconName = (typeof I9K_ICON_NAMES)[number];

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 
 import I9kIcon from './I9kIcon.vue';
 
@@ -32,15 +32,19 @@ const emit = defineEmits<{ submit: [value: string] }>();
 const field = ref<HTMLInputElement | HTMLTextAreaElement>();
 const canSend = computed(() => !props.disabled && model.value.trim().length > 0);
 
-// The textarea grows with the answer instead of scrolling inside a fixed box.
+// The textarea grows with the answer instead of scrolling inside a fixed box. Browsers with
+// field-sizing do that themselves (see the styles), also when the field is first shown or its
+// width changes; for the others it is measured, on mount and as the text changes.
 const autoGrow = () => {
   const element = field.value;
-  if (!props.multiline || !element) return;
+  if (!props.multiline || !element || window.CSS?.supports?.('field-sizing', 'content')) return;
   element.style.height = 'auto';
-  element.style.height = `${element.scrollHeight}px`;
+  // A hidden field, as in a dialog that has yet to open, measures 0: leave it its one line.
+  if (element.scrollHeight > 0) element.style.height = `${element.scrollHeight}px`;
 };
 
-watch(model, () => nextTick(autoGrow));
+onMounted(autoGrow);
+watch([model, () => props.multiline], autoGrow, { flush: 'post' });
 
 // The field is a dynamic <component>, where v-model would bind as a component
 // model rather than a native input, so the value is wired by hand.
@@ -131,6 +135,7 @@ defineExpose({ focus });
   color: var(--text-color);
   font: inherit;
   line-height: 1.5;
+  field-sizing: content;
   resize: none;
   overflow-y: auto;
 }

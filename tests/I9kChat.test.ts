@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import I9kChat from '../src/components/I9kChat.vue';
 import I9kChatBubble from '../src/components/I9kChatBubble.vue';
@@ -205,6 +205,56 @@ describe('I9kChatComposer', () => {
     await field.trigger('keydown', { key: 'Enter' });
     expect(wrapper.emitted('submit')).toEqual([['Line one']]);
     wrapper.unmount();
+  });
+
+  describe('height of a multiline field', () => {
+    let scrollHeight = 0;
+    beforeEach(() => {
+      vi.spyOn(Element.prototype, 'scrollHeight', 'get').mockImplementation(() => scrollHeight);
+    });
+    afterEach(() => {
+      vi.restoreAllMocks();
+      vi.unstubAllGlobals();
+    });
+    const heightOf = (wrapper: ReturnType<typeof mountComposer>) =>
+      wrapper.get('textarea').element.style.height;
+
+    it('opens with a saved draft at its full height, and follows the text', async () => {
+      scrollHeight = 112;
+      const wrapper = mountComposer({ multiline: true, modelValue: 'A draft of several lines' });
+      expect(heightOf(wrapper)).toBe('112px');
+
+      scrollHeight = 40;
+      await wrapper.setProps({ modelValue: '' });
+      expect(heightOf(wrapper)).toBe('40px');
+      wrapper.unmount();
+    });
+
+    it('grows when it becomes multiline', async () => {
+      scrollHeight = 88;
+      const wrapper = mountComposer({ modelValue: 'A draft of several lines' });
+
+      await wrapper.setProps({ multiline: true });
+      expect(heightOf(wrapper)).toBe('88px');
+      wrapper.unmount();
+    });
+
+    it('keeps its one line while hidden, where there is nothing to measure', () => {
+      scrollHeight = 0;
+      const wrapper = mountComposer({ multiline: true, modelValue: 'A draft of several lines' });
+
+      expect(heightOf(wrapper)).toBe('auto');
+      wrapper.unmount();
+    });
+
+    it('leaves the height to a browser that sizes the field itself', () => {
+      vi.stubGlobal('CSS', { supports: (property: string) => property === 'field-sizing' });
+      scrollHeight = 112;
+      const wrapper = mountComposer({ multiline: true, modelValue: 'A draft of several lines' });
+
+      expect(heightOf(wrapper)).toBe('');
+      wrapper.unmount();
+    });
   });
 
   it('marks itself invalid, forwards maxlength and blocks input when disabled', async () => {

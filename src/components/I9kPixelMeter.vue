@@ -109,9 +109,9 @@ const text = computed(() => props.valueText?.trim() || undefined);
 </template>
 
 <style scoped>
-/* A pixel accent: square blocks with notched corners, a flat fill with a
-   light top edge and a dark bottom edge. Every size comes from --pixel-size
-   and the empty block from --pixel-track-color (tokens.css). */
+/* A pixel accent: square blocks with notched corners and a flat fill. Every
+   size comes from --pixel-size and the empty block from --pixel-track-color
+   (tokens.css). */
 .i9k-pixel-meter {
   --i9k-pixel-meter-height: calc(var(--pixel-size) * 5);
   --i9k-pixel-meter-gap: calc(var(--pixel-size) * 1.5);
@@ -173,10 +173,6 @@ const text = computed(() => props.valueText?.trim() || undefined);
 
 .i9k-pixel-meter__block--filled {
   fill: var(--i9k-pixel-meter-color);
-  box-shadow:
-    inset 0 var(--pixel-size) 0 color-mix(in srgb, var(--i9k-pixel-meter-color), white 30%),
-    inset 0 calc(var(--pixel-size) * -1) 0
-      color-mix(in srgb, var(--i9k-pixel-meter-color), black 30%);
 }
 
 .i9k-pixel-meter__block--current {

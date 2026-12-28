@@ -53,6 +53,41 @@ describe('I9kProfileMenu', () => {
     expect(wrapper.find('[role="menu"]').exists()).toBe(false);
   });
 
+  it('shows the picture, and nothing in its place, when there is one', () => {
+    const wrapper = mountMenu();
+
+    expect(wrapper.findAll('.i9k-avatar').map((avatar) => avatar.text())).toEqual(['', '']);
+    expect(wrapper.findAll('.i9k-avatar img')).toHaveLength(2);
+    expect(wrapper.find('.i9k-avatar .i9k-icon').exists()).toBe(false);
+  });
+
+  it.each([
+    ['ismail', 'I'],
+    ['إسماعيل', 'إ'],
+    ['  9k School', '9'],
+    ['\u200Fسارة', 'س'],
+    ['🌟 Sara', 'S'],
+    ['𝒜da', '𝒜'],
+  ])('shows the first letter of the name %s when there is no picture', (name, initial) => {
+    const wrapper = mountMenu({ name, avatarSrc: null });
+
+    // On the button and in the panel, and hidden from screen readers in both.
+    expect(wrapper.findAll('.i9k-avatar').map((avatar) => avatar.text())).toEqual([
+      initial,
+      initial,
+    ]);
+    for (const avatar of wrapper.findAll('.i9k-avatar')) {
+      expect(avatar.attributes('aria-hidden')).toBe('true');
+    }
+  });
+
+  it.each([null, '', '🙂'])('shows a person when the name %s has no letter', (name) => {
+    const wrapper = mountMenu({ name, avatarSrc: null });
+
+    expect(wrapper.findAll('.i9k-avatar')).toHaveLength(2);
+    expect(wrapper.findAll('.i9k-avatar .i9k-icon')).toHaveLength(2);
+  });
+
   it('server-renders a closed panel hidden by attribute, with no inline style', async () => {
     const html = await renderToString(
       createSSRApp({
