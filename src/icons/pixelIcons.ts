@@ -103,4 +103,18 @@ export const I9K_PIXEL_ICONS: Record<I9kPixelIconName, readonly string[]> = {
     '.dddddddddd.',
     '............',
   ],
+  check: [
+    '...llllll...',
+    '.llooooooll.',
+    '.oooooooooo.',
+    'oooooooooooo',
+    'oooooooowwoo',
+    'ooooooowwooo',
+    'oowwoowwoooo',
+    'ooowwwwooooo',
+    'oooowwoooooo',
+    '.oooooooooo.',
+    '.ddoooooodd.',
+    '...dddddd...',
+  ],
 };

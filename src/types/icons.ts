@@ -56,6 +56,7 @@ export const I9K_PIXEL_ICON_NAMES = [
   'link',
   'note',
   'lock',
+  'check',
 ] as const;
 
 export type I9kPixelIconName = (typeof I9K_PIXEL_ICON_NAMES)[number];
