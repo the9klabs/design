@@ -43,7 +43,14 @@ them, so `style.css` still means every style the package has. A bundled consumer
 `scripts/check-dist.mjs` runs last in `pnpm run build` and fails the build (and so `prepare`) when
 `dist/` loses that shape: a component without its module or stylesheet, a stylesheet a component
 renders that its module does not reach, a component rule in `base.css` or outside its layer, a
-part missing from or repeated in `index.css`, or an `exports` path that does not exist.
+part missing from or repeated in `index.css`, a development warning dropped or left without its
+check, or an `exports` path that does not exist.
+
+`build/keep-dev-check.ts` leaves the check for `import.meta.env.DEV` in `dist/`. Vite's library
+build would answer it with `false` and drop every development warning from the package; left in
+place, each site's bundler answers it, so the warnings show in its dev server and are dropped from
+its production build. Without `import.meta.env`, as in a page without a bundler, nothing is logged.
+Do not use `process.env`, which would break such a page.
 
 ### Cascade layers
 
@@ -112,6 +119,9 @@ plans behind this work live in `docs/superpowers/`.
   link, and `link-component="RouterLink"` in Vue Router apps.
 - `I9kInput` names its visual scale prop `uiSize`, not `size`, so the native HTML `size` attribute
   stays available.
+- A development warning (`console.warn` behind `isDevelopment`) runs on the sites that use the
+  package, so it must not throw when a required prop is missing, nor fire on correct markup. Read
+  what the page really has once mounted, as `hasI9kName` does to find a native `<label>`.
 - `I9kIcon` renders from the local `src/icons/paths.json` set; entries are either a path string or
   `{ viewBox, path }`. It is `aria-hidden` unless given a `title` or `desc`. Add icons to that JSON
   rather than inlining SVG in components.

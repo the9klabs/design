@@ -1,9 +1,10 @@
 <!-- src/components/I9kInput.vue -->
 <script setup lang="ts">
-import { computed, onScopeDispose, useAttrs, useId } from 'vue';
+import { computed, onMounted, onScopeDispose, ref, useAttrs, useId } from 'vue';
 
 import {
   hasI9kBooleanAttr,
+  hasI9kName,
   i9kAriaInvalidAttr,
   i9kStringAttr,
   mergeI9kIds,
@@ -49,6 +50,7 @@ defineSlots<{
 const attrs = useAttrs();
 const field = useI9kField();
 const localId = useId();
+const standaloneInput = ref<HTMLInputElement | null>(null);
 const unregister = field?.registerControl();
 
 if (unregister) {
@@ -94,14 +96,13 @@ if (isDevelopment) {
     console.warn('I9kInput id conflicts with the enclosing I9kField controlId.');
   }
 
-  if (
-    !field &&
-    !props.label &&
-    !i9kStringAttr(attrs['aria-label']) &&
-    !i9kStringAttr(attrs['aria-labelledby'])
-  ) {
-    console.warn('I9kInput requires an accessible name via label, aria-label, or aria-labelledby.');
-  }
+  onMounted(() => {
+    if (!field && !hasI9kName(standaloneInput.value)) {
+      console.warn(
+        'I9kInput requires an accessible name via label, aria-label, or aria-labelledby.',
+      );
+    }
+  });
 }
 </script>
 
@@ -126,6 +127,7 @@ if (isDevelopment) {
       <input
         v-bind="nativeAttrs"
         :id="resolvedId"
+        ref="standaloneInput"
         :class="['field__input', 'i9k-input', `i9k-input--${resolvedSize}`]"
         :type="props.type"
         :value="props.modelValue"

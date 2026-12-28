@@ -35,7 +35,7 @@ const props = withDefaults(
 
 const isDevelopment = Boolean((import.meta as ImportMeta & { env?: { DEV?: boolean } }).env?.DEV);
 
-if (isDevelopment && !props.label.trim()) {
+if (isDevelopment && !props.label?.trim()) {
   console.warn('I9kPixelMeter requires a non-empty label for its accessible name.');
 }
 

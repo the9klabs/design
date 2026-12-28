@@ -10,20 +10,20 @@ This page is a map. The working rules for each part are in [AGENTS.md](../AGENTS
 
 ## Main parts
 
-| Part               | What it does                                                                                              | Where it lives                         |
-| ------------------ | --------------------------------------------------------------------------------------------------------- | -------------------------------------- |
-| Components         | One Vue file per component, with its own scoped styles                                                    | `src/components/`                      |
-| Public API         | Every component and type an app can import                                                                | `src/index.ts`                         |
-| Global styles      | Tokens, themes, element defaults and utilities, in ordered cascade layers                                 | `src/styles/`                          |
-| Shared types       | The size and tone scales, and the types used by several components                                        | `src/types/`                           |
-| Shared behavior    | Field context, the toaster store, sound, and the physics of Nino's sky                                    | `src/composables/`                     |
-| Pure logic         | The maze rules, the winter scenery, the sound synth, the assistant links and helpers for the reveal image | `src/utils/`                           |
-| Data               | Icon paths, country calling codes, Nino's faces and maze data                                             | `src/icons/`, `src/data/`              |
-| Documentation site | A VitePress site with a page per component, guides, and a Markdown copy of every page                     | `showcase/`                            |
-| Component registry | The hand-written part of each component's page: summary, demos, gotchas and agent prompt                  | `showcase/registry/`                   |
-| Workshop           | Storybook stories, for development only                                                                   | `stories/`, `.storybook/`              |
-| Library build      | The build's own Vite and PostCSS plugins, and the scripts that finish and check `dist/`                   | `vite.config.ts`, `build/`, `scripts/` |
-| Tests              | Component tests, checks on the built CSS, and checks that the docs match the exports                      | `tests/`                               |
+| Part               | What it does                                                                                          | Where it lives                         |
+| ------------------ | ----------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| Components         | One Vue file per component, with its own scoped styles                                                | `src/components/`                      |
+| Public API         | Every component and type an app can import                                                            | `src/index.ts`                         |
+| Global styles      | Tokens, themes, element defaults and utilities, in ordered cascade layers                             | `src/styles/`                          |
+| Shared types       | The size and tone scales, and the types used by several components                                    | `src/types/`                           |
+| Shared behavior    | Field context, the toaster store, sound, and the physics of Nino's sky                                | `src/composables/`                     |
+| Pure logic         | The maze rules, the winter scenery, the sound synth, router and assistant links, and the reveal image | `src/utils/`                           |
+| Data               | Icon paths, country calling codes, Nino's faces and maze data                                         | `src/icons/`, `src/data/`              |
+| Documentation site | A VitePress site with a page per component, guides, and a Markdown copy of every page                 | `showcase/`                            |
+| Component registry | The hand-written part of each component's page: summary, demos, gotchas and agent prompt              | `showcase/registry/`                   |
+| Workshop           | Storybook stories, for development only                                                               | `stories/`, `.storybook/`              |
+| Library build      | The build's own Vite and PostCSS plugins, and the scripts that finish and check `dist/`               | `vite.config.ts`, `build/`, `scripts/` |
+| Tests              | Component tests, checks on the built CSS, and checks that the docs match the exports                  | `tests/`                               |
 
 More detail:
 
@@ -36,7 +36,7 @@ More detail:
 
 **From source to an app.** `pnpm run build` does four things:
 
-1. Vite builds `src/index.ts` and `src/styles/index.css` in library mode, with `vue` left external (`vite.config.ts`). It writes one module and one stylesheet per component, plus the shared `dist/base.css`.
+1. Vite builds `src/index.ts` and `src/styles/index.css` in library mode, with `vue` left external (`vite.config.ts`). It writes one module and one stylesheet per component, plus the shared `dist/base.css`. The development warnings stay in, for each app's own bundler to keep or drop (`build/keep-dev-check.ts`).
 2. `scripts/build-style-bundle.mjs` joins the shared stylesheet and every component's into `dist/index.css`, the `@9klabs/design/style.css` import.
 3. `vue-tsc` writes the type declarations.
 4. `scripts/check-dist.mjs` fails the build when `dist/` is missing a part.

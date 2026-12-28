@@ -18,7 +18,7 @@ Emits: update:modelValue with the new string.
 Slots:
 - default — plain <option> and <optgroup> elements. I9kSelect clones them and sets \`selected\` on the one matching modelValue; do not set \`selected\` yourself.
 
-Behavior: inside an I9kField, I9kSelect calls useI9kField() and takes its id, described-by ids, invalid state, required state, and size from that context automatically. Standalone, it generates its own id and expects an accessible name via aria-label or aria-labelledby — omitting both triggers a dev-mode console warning. This is a native single-select only: the \`multiple\` and \`size\` HTML attributes are stripped and log a dev-mode warning if passed.
+Behavior: inside an I9kField, I9kSelect calls useI9kField() and takes its id, described-by ids, invalid state, required state, and size from that context automatically. Standalone, it generates its own id and expects an accessible name via a <label>, aria-label or aria-labelledby — without one it logs a dev-mode console warning. This is a native single-select only: the \`multiple\` and \`size\` HTML attributes are stripped and log a dev-mode warning if passed.
 
 IMPORTANT: the visual scale prop is \`uiSize\`, not \`size\` — passing the native \`size\` attribute is rejected with a dev warning. IMPORTANT: inside I9kField, do not pass id, aria-invalid, or aria-describedby — I9kField supplies them.
 

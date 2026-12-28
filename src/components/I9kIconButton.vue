@@ -38,7 +38,7 @@ const root = computed(() => buttonRoot(props));
 const iconSize = computed(() => ({ sm: '1rem', md: '1.2rem', lg: '1.4rem' })[props.size]);
 const isDevelopment = Boolean((import.meta as ImportMeta & { env?: { DEV?: boolean } }).env?.DEV);
 
-if (isDevelopment && !props.label.trim()) {
+if (isDevelopment && !props.label?.trim()) {
   console.warn('I9kIconButton requires a non-empty label for its accessible name.');
 }
 </script>

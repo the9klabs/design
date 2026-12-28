@@ -1,10 +1,11 @@
 // Checks the shape of the built package in dist/: one module and one stylesheet per component,
 // the shared stylesheet without component rules, the full stylesheet holding everything once,
-// and every component rule inside the `components` cascade layer. Run after `vite build`, the
-// style bundle and the declarations; exits non-zero naming the first problems it finds.
+// every component rule inside the `components` cascade layer, and the development warnings behind
+// their check. Run after `vite build`, the style bundle and the declarations; exits non-zero
+// naming the first problems it finds.
 
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { dirname, join, relative, resolve } from 'node:path';
+import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import postcss from 'postcss';
 import { relativeImports } from './module-imports.mjs';
@@ -223,6 +224,27 @@ for (const [key, value] of Object.entries(pkg.exports ?? {})) {
         fail(`exports["${key}"] names ${path}, which does not exist`);
     }
   }
+}
+
+// 8. Development warnings: still in the package, behind the check a site's bundler answers
+// (build/keep-dev-check.ts). `process` does not exist in a page without a bundler.
+const DEV_CHECK = 'import.meta.env && import.meta.env.DEV';
+for (const { name, source } of components) {
+  const modulePath = componentPath(name);
+  if (!source.includes('console.warn(') || !modulePath || !existsSync(modulePath)) continue;
+  const code = filesUnder(dirname(modulePath), '.js')
+    .filter((file) => basename(file).startsWith(`${name}.`))
+    .map(read)
+    .join('\n');
+  if (!code.includes('console.warn(')) {
+    fail(`${name}.vue warns about mistakes in development, but dist/ has lost the warning`);
+  } else if (!code.includes(DEV_CHECK)) {
+    fail(`${name} warns without asking ${DEV_CHECK}, so it would warn in production`);
+  }
+}
+for (const file of filesUnder(dist, '.js')) {
+  const stray = read(file).match(/__I9K_DEV__|process\.env/)?.[0];
+  if (stray) fail(`${rel(file)} reads ${stray}, which a page may not have`);
 }
 
 if (problems.length > 0) {

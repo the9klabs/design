@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed, onScopeDispose, useAttrs, useId } from 'vue';
+import { computed, onMounted, onScopeDispose, ref, useAttrs, useId } from 'vue';
 
 import {
   hasI9kBooleanAttr,
+  hasI9kName,
   i9kAriaInvalidAttr,
   i9kStringAttr,
   mergeI9kIds,
@@ -29,6 +30,7 @@ defineEmits<{ 'update:modelValue': [value: string] }>();
 const attrs = useAttrs();
 const field = useI9kField();
 const localId = useId();
+const textarea = ref<HTMLTextAreaElement | null>(null);
 const unregister = field?.registerControl();
 
 if (unregister) {
@@ -58,11 +60,13 @@ if (isDevelopment) {
     console.warn('I9kTextarea id conflicts with the enclosing I9kField controlId.');
   }
 
-  if (!field && !i9kStringAttr(attrs['aria-label']) && !i9kStringAttr(attrs['aria-labelledby'])) {
-    console.warn(
-      'I9kTextarea requires an accessible name via I9kField, aria-label, or aria-labelledby.',
-    );
-  }
+  onMounted(() => {
+    if (!field && !hasI9kName(textarea.value)) {
+      console.warn(
+        'I9kTextarea requires an accessible name via I9kField, a <label>, aria-label, or aria-labelledby.',
+      );
+    }
+  });
 }
 </script>
 
@@ -70,6 +74,7 @@ if (isDevelopment) {
   <textarea
     v-bind="nativeAttrs"
     :id="resolvedId"
+    ref="textarea"
     :class="['i9k-textarea', `i9k-textarea--${resolvedSize}`]"
     :data-resize="props.resize"
     :value="props.modelValue"

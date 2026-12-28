@@ -31,6 +31,28 @@ export function i9kStringAttr(value: unknown) {
   return typeof value === 'string' || typeof value === 'number' ? String(value) : undefined;
 }
 
+/**
+ * Whether a mounted control has a name for screen readers: aria-label, aria-labelledby, or a
+ * <label> with text of its own, which leaves out a hidden "*" and the text of a wrapped control.
+ */
+export function hasI9kName(
+  control: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement | null,
+) {
+  // Unmounted before this could look: nothing to warn about.
+  if (!control) return true;
+  if (control.getAttribute('aria-label')?.trim() || control.getAttribute('aria-labelledby')) {
+    return true;
+  }
+
+  return [...(control.labels ?? [])].some((label) => {
+    const text = label.cloneNode(true) as HTMLElement;
+    for (const part of text.querySelectorAll('[aria-hidden="true"], select, textarea')) {
+      part.remove();
+    }
+    return Boolean(text.textContent?.trim());
+  });
+}
+
 type I9kAriaInvalid = boolean | 'true' | 'false' | 'grammar' | 'spelling' | undefined;
 
 export function i9kAriaInvalidAttr(value: unknown) {

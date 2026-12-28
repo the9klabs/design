@@ -88,7 +88,7 @@ provideI9kField({
 
 if (isDevelopment) {
   onMounted(() => {
-    const hasLabel = slots.label ? hasLabelContent(slots.label()) : Boolean(props.label.trim());
+    const hasLabel = slots.label ? hasLabelContent(slots.label()) : Boolean(props.label?.trim());
 
     if (!hasLabel) {
       console.warn('I9kField requires label content.');
