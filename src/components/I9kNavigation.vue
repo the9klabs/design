@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, useId, watch } from 'vue';
 
+import { useI9kScrollLock } from '../composables/i9kScrollLock';
 import { linkAttrs, linkTag } from '../utils/links';
 import I9kContainer from './I9kContainer.vue';
 import I9kEdgeBlur from './I9kEdgeBlur.vue';
@@ -78,9 +79,10 @@ const handleFocusout = (event: FocusEvent) => {
 const handleEndClick = (event: MouseEvent) => {
   if ((event.target as Element).closest('a')) close();
 };
+const lockScroll = useI9kScrollLock();
 let desktop: MediaQueryList | undefined;
 const stopListening = () => {
-  document.body.style.overflow = '';
+  lockScroll(false);
   document.removeEventListener('keydown', handleKeydown);
   document.removeEventListener('pointerdown', handleOutsidePress);
   window.removeEventListener('popstate', close);
@@ -88,7 +90,7 @@ const stopListening = () => {
 };
 watch(isOpen, (open) => {
   if (!open) return stopListening();
-  document.body.style.overflow = 'hidden';
+  lockScroll(true);
   document.addEventListener('keydown', handleKeydown);
   document.addEventListener('pointerdown', handleOutsidePress);
   window.addEventListener('popstate', close);

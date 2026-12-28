@@ -21,6 +21,17 @@
   pointer-events: none;
 }
 
+/* Keeps the page still while a modal, menu or drawer is open (src/composables/i9kScrollLock.ts).
+   Important, so that it holds over the site's own overflow without replacing it. */
+
+[data-i9k-scroll-lock] {
+  overflow: hidden !important;
+}
+
+[data-i9k-scroll-lock-gutter] {
+  scrollbar-gutter: stable !important;
+}
+
 /* Shared accessibility utilities. */
 
 .sr-only {

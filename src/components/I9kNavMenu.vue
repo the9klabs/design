@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, useId, watch } from 'vue';
 
+import { useI9kScrollLock } from '../composables/i9kScrollLock';
 import { linkAttrs, linkTag } from '../utils/links';
 import type { I9kNavigationLink } from './I9kNavigation.vue';
 
@@ -98,15 +99,21 @@ const handleKeydown = (event: KeyboardEvent) => {
   }
 };
 
-watch(isOpen, async (open) => {
+// The open panel takes over from the page: the page stops scrolling, and focus moves inside.
+const lockScroll = useI9kScrollLock();
+const takeOver = async () => {
+  lockScroll(true);
+  await nextTick();
+  panel.value?.querySelector<HTMLElement>('.nav-menu__close')?.focus();
+};
+
+watch(isOpen, (open) => {
   if (props.preview) return;
 
-  document.body.style.overflow = open ? 'hidden' : '';
-
   if (open) {
-    await nextTick();
-    panel.value?.querySelector<HTMLElement>('.nav-menu__close')?.focus();
+    void takeOver();
   } else {
+    lockScroll(false);
     toggle.value?.focus();
   }
 });
@@ -115,11 +122,11 @@ onMounted(() => {
   if (props.preview) return;
   desktopMediaQuery = window.matchMedia(props.desktopQuery);
   desktopMediaQuery.addEventListener('change', handleDesktopChange);
+  // Open from the start, which the watcher above never sees.
+  if (isOpen.value) void takeOver();
 });
 
 onUnmounted(() => {
-  if (props.preview) return;
-  document.body.style.overflow = '';
   desktopMediaQuery?.removeEventListener('change', handleDesktopChange);
 });
 </script>

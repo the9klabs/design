@@ -16,7 +16,7 @@ This page is a map. The working rules for each part are in [AGENTS.md](../AGENTS
 | Public API         | Every component and type an app can import                                                            | `src/index.ts`                         |
 | Global styles      | Tokens, themes, element defaults and utilities, in ordered cascade layers                             | `src/styles/`                          |
 | Shared types       | The size and tone scales, and the types used by several components                                    | `src/types/`                           |
-| Shared behavior    | Field context, the toaster store, sound, and the physics of Nino's sky                                | `src/composables/`                     |
+| Shared behavior    | Field context, the toaster store, the scroll lock, sound, and the physics of Nino's sky               | `src/composables/`                     |
 | Pure logic         | The maze rules, the winter scenery, the sound synth, router and assistant links, and the reveal image | `src/utils/`                           |
 | Data               | Icon paths, country calling codes, Nino's faces and maze data                                         | `src/icons/`, `src/data/`              |
 | Documentation site | A VitePress site with a page per component, guides, and a Markdown copy of every page                 | `showcase/`                            |

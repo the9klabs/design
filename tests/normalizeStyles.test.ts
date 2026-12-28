@@ -159,6 +159,22 @@ describe('normalized styles', () => {
     expect(parentLayer(screenReaderOnly)).toBe('utilities');
   });
 
+  // Important, so that it holds over an overflow the site sets on the element itself.
+  it('ships the scroll lock that modals, menus and drawers share', () => {
+    const lock = findRule(stylesheet, '[data-i9k-scroll-lock]', 'overflow', 'hidden');
+    const gutter = findRule(
+      stylesheet,
+      '[data-i9k-scroll-lock-gutter]',
+      'scrollbar-gutter',
+      'stable',
+    );
+
+    for (const rule of [lock, gutter]) {
+      expect(parentLayer(rule)).toBe('utilities');
+      expect(rule?.nodes.every((node) => node.type === 'decl' && node.important)).toBe(true);
+    }
+  });
+
   it('ships a configurable fading-grid background utility', () => {
     const container = findRule(stylesheet, '.i9k-fading-grid', 'isolation', 'isolate');
     const overlay = findRuleContainingSelector(

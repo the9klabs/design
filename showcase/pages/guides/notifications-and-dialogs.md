@@ -122,12 +122,13 @@ const saving = ref(false);
 </template>
 ```
 
-::: tip Three behaviors to rely on
+::: tip Four behaviors to rely on
 
 - Clicking the backdrop never closes a modal, so a stray click cannot lose an unsaved form.
 - The body and footer render only while open, so a form inside starts fresh every time. Put
   `autofocus` on its first field.
 - Set `dismissible` to `false` while a save is in flight, so it cannot be closed halfway.
+- The page behind does not scroll while a modal is open, so you need no scroll lock of your own.
   :::
 
 ## Toasts and modals together

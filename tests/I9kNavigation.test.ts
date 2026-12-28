@@ -3,6 +3,7 @@ import { mount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import I9kNavigation from '../src/components/I9kNavigation.vue';
+import { pageScrolls } from './fixtures/pageScroll';
 
 const links = [
   { id: 'blog', label: 'Blog', href: '/blog' },
@@ -175,14 +176,14 @@ describe('I9kNavigation phone menu', () => {
 
   it('locks page scrolling only while open, and releases it when unmounted open', async () => {
     const wrapper = await mountOpen();
-    expect(document.body.style.overflow).toBe('hidden');
+    expect(pageScrolls()).toBe(false);
 
     await wrapper.get('.navigation__toggle').trigger('click');
-    expect(document.body.style.overflow).toBe('');
+    expect(pageScrolls()).toBe(true);
 
     await wrapper.get('.navigation__toggle').trigger('click');
     wrapper.unmount();
-    expect(document.body.style.overflow).toBe('');
+    expect(pageScrolls()).toBe(true);
   });
 
   it('closes on Escape and gives focus back to the button', async () => {

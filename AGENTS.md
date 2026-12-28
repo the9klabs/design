@@ -117,6 +117,9 @@ plans behind this work live in `docs/superpowers/`.
 
 - `I9kButton` renders `<button>`, `<a>`, or a caller-supplied component: pass `to`/`href` for a
   link, and `link-component="RouterLink"` in Vue Router apps.
+- A component that takes a `linkComponent` renders its links with `linkTag` and `linkAttrs`
+  (`src/utils/links.ts`), which give the link component `to` and an `<a>` `href`, never both, and
+  keep an address on another site a plain `<a>`.
 - `I9kInput` names its visual scale prop `uiSize`, not `size`, so the native HTML `size` attribute
   stays available.
 - A development warning (`console.warn` behind `isDevelopment`) runs on the sites that use the
@@ -191,6 +194,13 @@ plans behind this work live in `docs/superpowers/`.
   repeated by the page, so a consumer need not wait for the close before raising a result. The store
   is per app, never a module singleton, so server renders never share notifications. `I9kToast`
   alone stays for standing status in the page flow.
+- `useI9kScrollLock` (`src/composables/i9kScrollLock.ts`) is the one way a component stops the page
+  scrolling; `I9kModal`, `I9kNavMenu`, `I9kNavigation` and `I9kSidebarLayout` share it, and the page
+  scrolls again once the last of them lets go. It marks `<body>`, or `<html>` when that is what
+  scrolls the page, with `data-i9k-scroll-lock`, which `utilities.css` styles with `!important`.
+  Never write `style.overflow` instead: a site that locks the page itself would then save our value
+  and put it back after we are done, leaving the page stuck. Unmounting and `<KeepAlive>` are
+  handled. In tests, ask `pageScrolls()` (`tests/fixtures/pageScroll.ts`).
 
 ## Documentation site (the showcase)
 

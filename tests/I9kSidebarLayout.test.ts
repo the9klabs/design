@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import I9kSidebarLayout from '../src/components/I9kSidebarLayout.vue';
 import I9kToaster from '../src/components/I9kToaster.vue';
 import { createI9kToaster } from '../src/composables/i9kToaster';
+import { pageScrolls } from './fixtures/pageScroll';
 
 // jsdom has never implemented window.matchMedia; the layout reads it on mount
 // to tell the wide column from the narrow drawer.
@@ -39,7 +40,6 @@ afterEach(() => {
   while (mounted.length) mounted.pop()?.unmount();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
-  document.body.style.overflow = '';
 });
 
 const slots = {
@@ -158,7 +158,7 @@ describe('I9kSidebarLayout', () => {
       await toggle(wrapper).trigger('click');
 
       expect(wrapper.find('[role="dialog"]').exists()).toBe(false);
-      expect(document.body.style.overflow).toBe('');
+      expect(pageScrolls()).toBe(true);
     });
 
     it('scrolls the current item back into view whenever the column is shown', async () => {
@@ -243,7 +243,7 @@ describe('I9kSidebarLayout', () => {
 
       expect(wrapper.get('header').attributes('inert')).toBeDefined();
       expect(wrapper.get('main').element.closest('[inert]')).not.toBeNull();
-      expect(document.body.style.overflow).toBe('hidden');
+      expect(pageScrolls()).toBe(false);
       // jsdom does not enforce inert, so check the drawer itself is outside it.
       expect(sidebar(wrapper).element.closest('[inert]')).toBeNull();
     });
@@ -259,7 +259,7 @@ describe('I9kSidebarLayout', () => {
       expect(wrapper.find('[role="dialog"]').exists()).toBe(false);
       expect(toggle(wrapper).attributes('aria-expanded')).toBe('false');
       expect(wrapper.get('header').attributes('inert')).toBeUndefined();
-      expect(document.body.style.overflow).toBe('');
+      expect(pageScrolls()).toBe(true);
       expect(document.activeElement).toBe(toggle(wrapper).element);
     });
 
@@ -372,7 +372,7 @@ describe('I9kSidebarLayout', () => {
       await wrapper.setProps({ drawerOpen: false });
       await nextTick();
       expect(wrapper.find('[role="dialog"]').exists()).toBe(false);
-      expect(document.body.style.overflow).toBe('');
+      expect(pageScrolls()).toBe(true);
       expect(document.activeElement).toBe(toggle(wrapper).element);
     });
 
@@ -385,7 +385,7 @@ describe('I9kSidebarLayout', () => {
 
       expect(wrapper.find('[role="dialog"]').exists()).toBe(false);
       expect(sidebar(wrapper).attributes('hidden')).toBeUndefined();
-      expect(document.body.style.overflow).toBe('');
+      expect(pageScrolls()).toBe(true);
       expect(document.activeElement).toBe(toggle(wrapper).element);
     });
 
@@ -396,7 +396,7 @@ describe('I9kSidebarLayout', () => {
       mounted.splice(mounted.indexOf(wrapper), 1);
       wrapper.unmount();
 
-      expect(document.body.style.overflow).toBe('');
+      expect(pageScrolls()).toBe(true);
       expect(listeners).toEqual([]);
     });
 
