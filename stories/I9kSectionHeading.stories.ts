@@ -18,3 +18,18 @@ export const Default: Story = {};
 export const AccentPhrase: Story = {
   args: { title: 'Not talk. *Numbers.*' },
 };
+
+export const WithEyebrow: Story = { args: { eyebrow: 'Talks' } };
+
+export const WithEyebrowArabic: Story = {
+  args: {
+    eyebrow: 'المحاضرات',
+    title: 'الدورات',
+    description: 'جلسات عملية عن بناء البرمجيات بالـAI.',
+  },
+  render: (args) => ({
+    components: { I9kSectionHeading },
+    setup: () => ({ args }),
+    template: '<div lang="ar" dir="rtl"><I9kSectionHeading v-bind="args" /></div>',
+  }),
+};

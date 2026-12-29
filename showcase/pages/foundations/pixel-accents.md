@@ -23,13 +23,17 @@ Use a pixel accent only for:
 Never use it for panels, cards, buttons, inputs, other navigation, headings or body text. Those stay in
 the calm language, so an accent keeps meaning something.
 
+Outside a pixel accent, the one use of the monospace face for words is the `eyebrow` of
+`I9kSectionHeading`. It takes the face only, no pixel shapes, and the component switches to the
+Arabic font itself.
+
 ## The pieces
 
 | Piece                 | What it is                                                            |
 | --------------------- | --------------------------------------------------------------------- |
 | `--pixel-size`        | The one pixel unit (4px): the notch depth and the gap between blocks. |
 | `--pixel-track-color` | An empty block, per theme.                                            |
-| `--font-mono`         | The monospace stack for numbers and identifiers.                      |
+| `--font-mono`         | The monospace stack for numbers, identifiers and section eyebrows.    |
 | `.i9k-pixel-corners`  | Notched pixel corners on any element, from `--pixel-size`.            |
 | `.i9k-numeric`        | `--font-mono` with tabular figures, so digits line up in a column.    |
 
