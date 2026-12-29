@@ -154,13 +154,16 @@ plans behind this work live in `docs/superpowers/`.
   element is `position: fixed` so the sky's `overflow: hidden` cannot clip it, which means an
   ancestor with a transform or filter would trap him; keep the sky out of one. Landing above the
   sky's top edge swoops him back and plays the `dizzy` expression and action.
-- `I9kNinoSky`'s `theme` (`night`, `winter`) is composed into the sky, never laid over it: the
-  planets' spots per theme are in `SKY_PLANET_SPOTS` and repeated in the stylesheet for the
-  server's sky, winter's white stars fall (`snowfallAt`), and the land is
-  `I9kNinoSkyWinter.vue`, internal to it, drawn from `src/utils/ninoSkyWinter.ts`: snow and a
-  snowman on the sky's 4px grid, and pines in text characters (the owner's pick), stroked rather
-  than typed so no font changes them. Which theme shows,
-  and when, is the consumer's choice.
+- `I9kNinoSky`'s `theme` (`night`, `winter`, `spring`, `summer`, `autumn`, `ramadan`) is composed
+  into the sky, never laid over it. The planets' spots per theme are in `SKY_PLANET_SPOTS` and
+  repeated in the stylesheet for the server's sky. `skyStars(theme)` and `STAR_MOTION` turn stars
+  into snow, petals, fireflies and leaves; every path must start at the star itself, because that is
+  where the server paints it. The land is `I9kNinoSkyLand.vue`, internal to it, drawn from
+  `src/utils/ninoSkyLand.ts`: ground and landmarks as rows of characters on the sky's 4px grid, and
+  trees in text characters (the owner's pick), stroked rather than typed so no font changes them.
+  Each character of the artwork is a tone, coloured per theme in the land's stylesheet for dark and
+  light pages. A new theme is an entry in `LANDS`, its two palettes, and its star motion. Ramadan's
+  scene carries no text or calligraphy. Which theme shows, and when, is the consumer's choice.
 - `I9kSection variant="primary"` fills the section with the brand green and re-maps the theme
   tokens its header and body read (`--primary-color` becomes white, `--on-primary-color` green,
   and so on), so nested components stay visible without props of their own. It re-maps them on

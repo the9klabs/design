@@ -2,7 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue';
 
 import I9kNino from './I9kNino.vue';
-import I9kNinoSkyWinter from './I9kNinoSkyWinter.vue';
+import I9kNinoSkyLand from './I9kNinoSkyLand.vue';
 import {
   DIZZY_FACE_MS,
   DRAG_THRESHOLD,
@@ -11,24 +11,26 @@ import {
   SKY_PLANET_RADII,
   SKY_PLANET_SPOTS,
   SKY_TILE_HEIGHT,
-  SKY_TILE_STARS,
   SKY_TILE_WIDTH,
+  STAR_MOTION,
   boopExpression,
   clampPoint,
   createSparkles,
   driftAt,
+  fireflyAt,
   easeOutCubic,
   homeOffsetAt,
   isSettled,
   lookToward,
+  planetAlpha,
   planetDots,
   planetReach,
   recentSamples,
   releaseVelocity,
   skyDotsPath,
   skyStarSize,
+  skyStars,
   skyTilePaths,
-  snowfallAt,
   starAlpha,
   stepBody,
   tilePeriodFactor,
@@ -37,6 +39,7 @@ import {
   type Point,
   type PointerSample,
   type SkyDot,
+  type SkyPlanet,
   type Sparkle,
 } from '../composables/i9kNinoSky';
 import type {
@@ -57,8 +60,11 @@ const props = withDefaults(
     boopLabel: string;
     height?: I9kComponentSize;
     /**
-     * What the sky shows. `winter` turns the white stars into falling snow and
-     * puts snowy pines and a snowman under them. The consumer decides when.
+     * What the sky shows. `night` is the plain sky; every other theme puts a
+     * land under it. `winter` has falling snow, pines and a snowman; `spring`
+     * petals, blossom trees and tulips; `summer` fireflies over a beach with
+     * palms; `autumn` blown leaves, bare trees and a pumpkin; `ramadan` a gold
+     * crescent, lanterns and a skyline of old Cairo. The consumer decides when.
      */
     theme?: I9kNinoSkyTheme;
     /**
@@ -112,11 +118,16 @@ const classes = computed(() => [
 // The sky the server paints: the star tile as a repeating pattern and the two
 // planets, the same pixels the canvas draws on its first frame.
 const patternId = `i9k-nino-sky-stars-${useId()}`;
-const starGroups = (['faint', 'warm', 'cool'] as const).map((tone) => ({
-  tone,
-  size: skyStarSize(tone),
-  paths: skyTilePaths(SKY_TILE_STARS).filter((path) => path.tone === tone),
-}));
+const starGroups = computed(() => {
+  const paths = skyTilePaths(skyStars(props.theme));
+  return (['faint', 'near', 'warm', 'cool'] as const)
+    .map((tone) => ({
+      tone,
+      size: skyStarSize(tone),
+      paths: paths.filter((path) => path.tone === tone),
+    }))
+    .filter((group) => group.paths.length > 0);
+});
 const restPlanets = computed(() =>
   (['crescent', 'ringed'] as const).map((kind) => {
     const radius = SKY_PLANET_RADII[props.height][kind];
@@ -125,6 +136,7 @@ const restPlanets = computed(() =>
       kind,
       size: reach * 2,
       viewBox: `${-reach} ${-reach} ${reach * 2} ${reach * 2}`,
+      alpha: planetAlpha(kind, props.theme),
       d: skyDotsPath(planetDots(kind, radius)),
     };
   }),
@@ -146,7 +158,7 @@ let motionTime = 0;
 let lastTick: number | undefined;
 let skyWidth = 0;
 let skyHeight = 0;
-let planets: SkyDot[] = [];
+let planets: { kind: SkyPlanet; dots: SkyDot[] }[] = [];
 let sparkles: LiveSparkle[] = [];
 let reducedMotion = false;
 let onScreen = true;
@@ -205,9 +217,12 @@ function measure() {
   const radii = SKY_PLANET_RADII[props.height];
   const around = (dots: SkyDot[], cx: number, cy: number) =>
     dots.map((dot) => ({ x: dot.x + Math.round(cx), y: dot.y + Math.round(cy) }));
-  planets = (['crescent', 'ringed'] as const).flatMap((kind) => {
+  planets = (['crescent', 'ringed'] as const).map((kind) => {
     const spot = SKY_PLANET_SPOTS[props.theme][kind];
-    return around(planetDots(kind, radii[kind]), fromStart(spot.x), skyHeight * spot.y);
+    return {
+      kind,
+      dots: around(planetDots(kind, radii[kind]), fromStart(spot.x), skyHeight * spot.y),
+    };
   });
 }
 
@@ -222,29 +237,35 @@ function draw(now: number) {
 
   const tones = {
     faint: color('--i9k-nino-sky-star'),
+    near: color('--i9k-nino-sky-near'),
     warm: color('--i9k-nino-sky-warm'),
     cool: color('--i9k-nino-sky-cool'),
   };
 
-  context.globalAlpha = 0.34;
-  context.fillStyle = color('--i9k-nino-sky-planet');
-  for (const dot of planets) context.fillRect(dot.x, dot.y, SKY_GRID / 2, SKY_GRID / 2);
+  for (const { kind, dots } of planets) {
+    context.globalAlpha = planetAlpha(kind, props.theme);
+    context.fillStyle = color(`--i9k-nino-sky-${kind}`);
+    for (const dot of dots) context.fillRect(dot.x, dot.y, SKY_GRID / 2, SKY_GRID / 2);
+  }
 
   // The star tile repeats from the top-left corner. A still sky holds its
   // first frame, which is also what the server paints.
   const time = motionAllowed() ? now : 0;
+  const stars = skyStars(props.theme);
+  const motion = STAR_MOTION[props.theme];
   for (let row = 0; row * SKY_TILE_HEIGHT < skyHeight; row += 1) {
     for (let column = 0; column * SKY_TILE_WIDTH < skyWidth; column += 1) {
       const left = column * SKY_TILE_WIDTH;
       const top = row * SKY_TILE_HEIGHT;
       const scale = tilePeriodFactor(column, row);
-      for (const star of SKY_TILE_STARS) {
-        const snow = star.tone === 'faint' && props.theme === 'winter';
-        const spot = snow ? snowfallAt(star, time) : star;
+      for (const star of stars) {
+        const move = motion[star.tone];
+        const spot = move ? move(star, time) : star;
         const x = left + spot.x;
         const y = top + spot.y;
         if (x >= skyWidth || y >= skyHeight) continue;
-        const alpha = starAlpha(star, snow ? 0 : time, scale);
+        // What falls keeps its brightness; stars twinkle, and fireflies glow the same way.
+        const alpha = starAlpha(star, move && move !== fireflyAt ? 0 : time, scale);
         context.globalAlpha = star.tone === 'faint' ? alpha * 0.45 : alpha;
         context.fillStyle = tones[star.tone];
         const size = skyStarSize(star.tone);
@@ -750,14 +771,14 @@ onBeforeUnmount(() => {
             class="i9k-nino-sky__planet-dots"
             stroke-width="2"
             stroke-dasharray="2 2"
-            stroke-opacity="0.34"
+            :stroke-opacity="planet.alpha"
             :d="planet.d"
           />
         </svg>
       </div>
       <canvas ref="canvas" class="i9k-nino-sky__canvas" aria-hidden="true" />
     </div>
-    <I9kNinoSkyWinter v-if="theme === 'winter'" :height="height" />
+    <I9kNinoSkyLand v-if="theme !== 'night'" :theme="theme" :height="height" />
     <div
       ref="flight"
       class="i9k-nino-sky__flight"
@@ -798,7 +819,10 @@ onBeforeUnmount(() => {
   --i9k-nino-sky-star: var(--theme-text-color);
   --i9k-nino-sky-warm: var(--accent-color);
   --i9k-nino-sky-cool: var(--primary-text-color);
+  --i9k-nino-sky-near: var(--i9k-nino-sky-star);
   --i9k-nino-sky-planet: var(--theme-text-color);
+  --i9k-nino-sky-crescent: var(--i9k-nino-sky-planet);
+  --i9k-nino-sky-ringed: var(--i9k-nino-sky-planet);
   position: relative;
   overflow: hidden;
   block-size: var(--i9k-nino-sky-height);
@@ -815,6 +839,46 @@ onBeforeUnmount(() => {
 /* The white stars are snow. On a light page they stay blue enough to see. */
 :global(html.light .i9k-nino-sky--winter) {
   --i9k-nino-sky-star: hsl(214 45% 45%);
+}
+
+/* Petals, in two pinks. */
+.i9k-nino-sky--spring {
+  --i9k-nino-sky-star: hsl(340 80% 84%);
+  --i9k-nino-sky-near: hsl(342 78% 76%);
+}
+
+:global(html.light .i9k-nino-sky--spring) {
+  --i9k-nino-sky-star: hsl(338 60% 50%);
+  --i9k-nino-sky-near: hsl(342 74% 66%);
+}
+
+/* Fireflies among the stars. */
+.i9k-nino-sky--summer {
+  --i9k-nino-sky-near: hsl(66 92% 62%);
+}
+
+:global(html.light .i9k-nino-sky--summer) {
+  --i9k-nino-sky-near: hsl(58 90% 40%);
+}
+
+/* Leaves: orange ones, and the near ones in rust. */
+.i9k-nino-sky--autumn {
+  --i9k-nino-sky-star: hsl(32 90% 62%);
+  --i9k-nino-sky-near: hsl(14 70% 52%);
+}
+
+:global(html.light .i9k-nino-sky--autumn) {
+  --i9k-nino-sky-star: hsl(28 84% 42%);
+  --i9k-nino-sky-near: hsl(12 66% 48%);
+}
+
+/* The month's crescent, in gold. */
+.i9k-nino-sky--ramadan {
+  --i9k-nino-sky-crescent: hsl(44 94% 62%);
+}
+
+:global(html.light .i9k-nino-sky--ramadan) {
+  --i9k-nino-sky-crescent: hsl(38 92% 44%);
 }
 
 /* The stars and planets fade in from the top edge, so the sky has no line
@@ -862,6 +926,10 @@ onBeforeUnmount(() => {
   stroke: var(--i9k-nino-sky-star);
 }
 
+.i9k-nino-sky__star--near {
+  stroke: var(--i9k-nino-sky-near);
+}
+
 .i9k-nino-sky__star--warm {
   stroke: var(--i9k-nino-sky-warm);
 }
@@ -870,8 +938,12 @@ onBeforeUnmount(() => {
   stroke: var(--i9k-nino-sky-cool);
 }
 
-.i9k-nino-sky__planet-dots {
-  stroke: var(--i9k-nino-sky-planet);
+.i9k-nino-sky__planet--crescent .i9k-nino-sky__planet-dots {
+  stroke: var(--i9k-nino-sky-crescent);
+}
+
+.i9k-nino-sky__planet--ringed .i9k-nino-sky__planet-dots {
+  stroke: var(--i9k-nino-sky-ringed);
 }
 
 /* Physical sides on purpose, like the canvas: it measures from the left edge
@@ -904,7 +976,8 @@ onBeforeUnmount(() => {
   left: round(84%, 1px);
 }
 
-.i9k-nino-sky--winter .i9k-nino-sky__planet--ringed {
+/* Clear of the land. */
+.i9k-nino-sky:not(.i9k-nino-sky--night) .i9k-nino-sky__planet--ringed {
   top: 30%;
   top: round(30%, 1px);
 }

@@ -13,11 +13,14 @@ import {
   SKY_TILE_STARS,
   SKY_TILE_HEIGHT,
   SKY_TILE_WIDTH,
+  STAR_MOTION,
+  fireflyAt,
   planetDots,
+  skyStars,
   snowfallAt,
   starAlpha,
 } from '../src/composables/i9kNinoSky';
-import { pineRows } from '../src/utils/ninoSkyWinter';
+import { ninoSkyLand, pineRows, pixelPaths } from '../src/utils/ninoSkyLand';
 import { NINO_BEAT } from '../src/data/nino';
 import { I9kNinoSkyEntry } from '../showcase/registry/I9kNinoSky';
 
@@ -527,18 +530,54 @@ describe('I9kNinoSky themes', () => {
     expect(rows.some((row) => row.snowStart)).toBe(true);
   });
 
-  const winter = { boopLabel: 'Hi', theme: 'winter' as const };
+  const LAND_THEMES = ['winter', 'spring', 'summer', 'autumn', 'ramadan'] as const;
 
-  it('shows the plain night sky unless asked for winter', async () => {
-    const wrapper = mount(I9kNinoSky, { props: { boopLabel: 'Hi' } });
-    expect(wrapper.find('.i9k-nino-sky-winter').exists()).toBe(false);
+  it.each(LAND_THEMES)(
+    'puts the %s land under the sky, and none under the night',
+    async (theme) => {
+      const wrapper = mount(I9kNinoSky, { props: { boopLabel: 'Hi' } });
+      expect(wrapper.find('.i9k-nino-sky-land').exists()).toBe(false);
 
-    await wrapper.setProps({ theme: 'winter' });
-    expect(wrapper.get('.i9k-nino-sky-winter').attributes('aria-hidden')).toBe('true');
-    expect(wrapper.findAll('button')).toHaveLength(1);
+      await wrapper.setProps({ theme });
+      expect(wrapper.get(`.i9k-nino-sky-land--${theme}`).attributes('aria-hidden')).toBe('true');
+      expect(wrapper.findAll('button')).toHaveLength(1);
 
-    await wrapper.setProps({ theme: 'night' });
-    expect(wrapper.find('.i9k-nino-sky-winter').exists()).toBe(false);
+      await wrapper.setProps({ theme: 'night' });
+      expect(wrapper.find('.i9k-nino-sky-land').exists()).toBe(false);
+    },
+  );
+
+  it.each(LAND_THEMES)(
+    'colours every tone the %s artwork uses, on dark and light pages',
+    (theme) => {
+      const css = readFileSync('src/components/I9kNinoSkyLand.vue', 'utf8');
+      const land = ninoSkyLand(theme, 'md');
+      const tones = new Set(
+        [pixelPaths(land.ground), ...[...land.behind, ...land.front].map((piece) => piece.paths)]
+          .flat()
+          .map((path) => path.tone),
+      );
+      const [dark, light] = [
+        `\n.i9k-nino-sky-land--${theme} {`,
+        `.light .i9k-nino-sky-land--${theme}) {`,
+      ]
+        .map((selector) => css.slice(css.indexOf(selector)))
+        .map((rule) => rule.slice(0, rule.indexOf('}')));
+
+      for (const tone of tones) {
+        const name = css.match(new RegExp(`__tone--${tone} \\{\\s*stroke: var\\((--[\\w-]+)`))?.[1];
+        expect(name, `tone ${tone}`).toBeDefined();
+        // The brand colours come from the page theme.
+        if (!name!.startsWith('--i9k')) continue;
+        expect(dark).toContain(`${name}:`);
+        expect(light).toContain(`${name}:`);
+      }
+    },
+  );
+
+  it.each(LAND_THEMES)('draws the %s ground as a tile of even rows', (theme) => {
+    const { ground } = ninoSkyLand(theme, 'md');
+    expect(new Set(ground.map((row) => row.length)).size).toBe(1);
   });
 
   it('moves the ringed planet at once when a still sky changes theme', async () => {
@@ -553,14 +592,19 @@ describe('I9kNinoSky themes', () => {
     wrapper.unmount();
   });
 
-  it('places the server’s winter planets where the canvas draws them', () => {
+  it('places the server’s planets over a land where the canvas draws them', () => {
     const css = readFileSync('src/components/I9kNinoSky.vue', 'utf8');
     const { crescent, ringed } = SKY_PLANET_SPOTS.winter;
 
     expect(crescent).toEqual(SKY_PLANET_SPOTS.night.crescent);
     expect(css).toMatch(
-      new RegExp(`--winter \\.i9k-nino-sky__planet--ringed \\{\\s*top: ${ringed.y * 100}%`),
+      new RegExp(
+        `:not\\(\\.i9k-nino-sky--night\\) \\.i9k-nino-sky__planet--ringed \\{\\s*top: ${ringed.y * 100}%`,
+      ),
     );
+    for (const theme of LAND_THEMES) {
+      expect(SKY_PLANET_SPOTS[theme]).toEqual(SKY_PLANET_SPOTS.winter);
+    }
   });
 
   it('lets the white stars fall as snow and keeps a still sky still', () => {
@@ -572,27 +616,76 @@ describe('I9kNinoSky themes', () => {
     expect(later.y).toBeLessThan(SKY_TILE_HEIGHT);
   });
 
-  it('server-renders the winter land without style attributes and hydrates it', async () => {
-    const render = () => h(I9kNinoSky, winter);
-    const html = await renderToString(createSSRApp({ render }));
-    expect(html).toContain('i9k-nino-sky-winter__land');
-    expect(html).not.toMatch(/\sstyle=/);
-    const land = html.slice(html.indexOf('<div class="i9k-nino-sky-winter"'));
-    expect(land.length).toBeLessThan(24_000);
-
-    const container = document.createElement('div');
-    container.innerHTML = html;
-    document.body.append(container);
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
-    const app = createSSRApp({ render });
-    app.mount(container);
-    await nextTick();
-
-    expect([...warn.mock.calls, ...error.mock.calls].flat().join(' ')).not.toMatch(/hydration/i);
-    app.unmount();
-    container.remove();
+  it.each(LAND_THEMES)('starts every %s star where the server paints it', (theme) => {
+    for (const star of skyStars(theme)) {
+      const move = STAR_MOTION[theme][star.tone];
+      if (move) expect(move(star, 0)).toEqual({ x: star.x, y: star.y });
+    }
   });
+
+  it('keeps petals and leaves inside the tile, so they fall without a seam', () => {
+    for (const theme of ['spring', 'autumn'] as const) {
+      for (const star of skyStars(theme)) {
+        const spot = STAR_MOTION[theme][star.tone]?.(star, 1_234_567);
+        if (!spot) continue;
+        expect(spot.x).toBeGreaterThanOrEqual(0);
+        expect(spot.x).toBeLessThan(SKY_TILE_WIDTH);
+        expect(spot.y).toBeGreaterThanOrEqual(0);
+        expect(spot.y).toBeLessThan(SKY_TILE_HEIGHT);
+      }
+    }
+  });
+
+  it('lets a firefly wander but never leave its spot', () => {
+    const firefly = skyStars('summer').find((star) => star.tone === 'near')!;
+    const spots = Array.from({ length: 200 }, (_, step) => fireflyAt(firefly, step * 500));
+    expect(new Set(spots.map((spot) => `${spot.x} ${spot.y}`)).size).toBeGreaterThan(20);
+    for (const spot of spots) {
+      expect(Math.hypot(spot.x - firefly.x, spot.y - firefly.y)).toBeLessThan(40);
+    }
+  });
+
+  it('paints Ramadan’s crescent brighter than the other planet, on the server and the canvas', async () => {
+    const drawn = recordDrawing(1000, 500);
+    const wrapper = mount(I9kNinoSky, {
+      props: { boopLabel: 'Hi', theme: 'ramadan', animated: false },
+    });
+    const bright = drawn.filter((square) => square.alpha === 0.95);
+    expect(bright).toHaveLength(planetDots('crescent', SKY_PLANET_RADII.md.crescent).length);
+    expect(Math.max(...bright.map((square) => square.x))).toBeLessThan(500);
+
+    const alpha = (kind: string) =>
+      wrapper.get(`.i9k-nino-sky__planet--${kind} path`).attributes('stroke-opacity');
+    expect([alpha('crescent'), alpha('ringed')]).toEqual(['0.95', '0.34']);
+    wrapper.unmount();
+  });
+
+  it.each(LAND_THEMES)(
+    'server-renders the %s land without style attributes and hydrates it',
+    async (theme) => {
+      const render = () => h(I9kNinoSky, { boopLabel: 'Hi', theme });
+      const html = await renderToString(createSSRApp({ render }));
+      expect(html).toContain('i9k-nino-sky-land__scene');
+      // 9k.school's own tests look for this one.
+      expect(html).toContain(`i9k-nino-sky-${theme}__land`);
+      expect(html).not.toMatch(/\sstyle=/);
+      const land = html.slice(html.indexOf('<div class="i9k-nino-sky-land'));
+      expect(land.length).toBeLessThan(24_000);
+
+      const container = document.createElement('div');
+      container.innerHTML = html;
+      document.body.append(container);
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+      const app = createSSRApp({ render });
+      app.mount(container);
+      await nextTick();
+
+      expect([...warn.mock.calls, ...error.mock.calls].flat().join(' ')).not.toMatch(/hydration/i);
+      app.unmount();
+      container.remove();
+    },
+  );
 });
 
 describe('I9kNinoSky drag', () => {

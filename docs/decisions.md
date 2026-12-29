@@ -14,6 +14,12 @@ What was decided about this project, and why. Newest first. A replaced decision 
 - **Source:** The owner, for 9k.school's admin menu
 - **Replaced by:** Nothing
 
+## 2026-12-29: The sky's themes share one land component, and stay a night sky
+
+- **Why:** A component per theme copies about 200 lines each time, and one scene with other colours makes the themes look alike.
+- **Source:** [Nino sky themes design](superpowers/specs/2026-12-29-nino-sky-themes-design.md), approved in chat
+- **Replaced by:** Nothing
+
 ## 2026-12-26: The pines in the sky's winter theme are drawn in text characters
 
 - **Why:** Not recorded

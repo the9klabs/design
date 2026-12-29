@@ -26,7 +26,7 @@ What each word means in this project. An entry defines a word; rules and limits 
 | Expression | Nino's lasting face, set with a prop.                                                                                    | `I9K_NINO_EXPRESSIONS` in `src/types/components.ts`                      |
 | Action     | A movement Nino makes once, started with `play()`.                                                                       | `NINO_ACTION_DURATIONS` in `src/data/nino.ts`                            |
 | Sky        | The band of stars and planets Nino floats in.                                                                            | `src/components/I9kNinoSky.vue`                                          |
-| Sky theme  | What the sky shows: `night` or `winter`. It is separate from the light or dark theme.                                    | `I9kNinoSkyTheme` in `src/types/components.ts`                           |
+| Sky theme  | What the sky shows: `night`, a season or `ramadan`. It is separate from the light or dark theme.                         | `I9kNinoSkyTheme` in `src/types/components.ts`                           |
 | Maze seed  | The value a maze is built from. The same seed always gives the same maze.                                                | `src/utils/ninoMaze.ts`                                                  |
 
 ## Documentation

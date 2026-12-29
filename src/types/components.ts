@@ -63,8 +63,8 @@ export type I9kNinoLook = 'center' | 'up' | 'down' | 'start' | 'end';
  */
 export type I9kNinoSize = 'sm' | 'md' | 'lg' | 'auto';
 
-/** What I9kNinoSky shows: the plain night sky, or a season of it. */
-export type I9kNinoSkyTheme = 'night' | 'winter';
+/** What I9kNinoSky shows: the plain night sky, a season of it, or Ramadan. */
+export type I9kNinoSkyTheme = 'night' | 'winter' | 'spring' | 'summer' | 'autumn' | 'ramadan';
 
 /**
  * Nino's one-shot actions, played through the exposed `play()`. A runtime
