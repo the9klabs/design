@@ -5,6 +5,7 @@ import { I9kAskAiEntry } from './I9kAskAi';
 import { I9kAvatarEntry } from './I9kAvatar';
 import { I9kBandanaAvatarEntry } from './I9kBandanaAvatar';
 import { I9kBadgeEntry } from './I9kBadge';
+import { I9kBandEntry } from './I9kBand';
 import { I9kBlurredCirclesEntry } from './I9kBlurredCircles';
 import { I9kBrandWordmarkEntry } from './I9kBrandWordmark';
 import { I9kBreadcrumbEntry } from './I9kBreadcrumb';
@@ -70,6 +71,7 @@ import type { ShowcaseEntry } from './types';
 
 export const entries: ShowcaseEntry[] = [
   I9kContainerEntry,
+  I9kBandEntry,
   I9kGridEntry,
   I9kPageContainerEntry,
   I9kClusterEntry,
