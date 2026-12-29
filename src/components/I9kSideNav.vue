@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue';
+import type { ObjectDirective } from 'vue';
 
 import type { I9kSideNavGroup, I9kSideNavLink } from '../types/components';
 import { linkAttrs, linkTag } from '../utils/links';
@@ -12,7 +12,7 @@ import I9kPixelIcon from './I9kPixelIcon.vue';
  * also what I9kSidebarLayout reads to scroll it into view. A group is a native
  * <details>, so it opens before the page's script starts.
  */
-const props = withDefaults(
+withDefaults(
   defineProps<{
     label: string;
     links: (I9kSideNavLink | I9kSideNavGroup)[];
@@ -24,35 +24,26 @@ const props = withDefaults(
 const isGroup = (entry: I9kSideNavLink | I9kSideNavGroup): entry is I9kSideNavGroup =>
   'children' in entry;
 const hasCurrent = (group: I9kSideNavGroup) => group.children.some((child) => child.current);
-const currentGroup = () =>
-  props.links.find((entry) => isGroup(entry) && hasCurrent(entry))?.id ?? null;
 
-// The group being read opens; only the reader closes one.
-const open = ref(new Set<string>());
-watch(
-  currentGroup,
-  (id) => {
-    if (id) open.value.add(id);
+// Opens the group being read; only the reader closes one. Not an `:open`
+// binding: hydration would write it over a group the reader pressed before the
+// script started, so an element already in the page keeps its own state.
+const vOpenFor: ObjectDirective<HTMLDetailsElement, boolean> = {
+  getSSRProps: ({ value }) => (value ? { open: true } : {}),
+  beforeMount(group, { value }) {
+    if (!group.isConnected) group.open = value;
   },
-  { immediate: true },
-);
-
-function onToggle(id: string, event: Event) {
-  if ((event.currentTarget as HTMLDetailsElement).open) open.value.add(id);
-  else open.value.delete(id);
-}
+  updated(group, { value, oldValue }) {
+    if (value && !oldValue) group.open = true;
+  },
+};
 </script>
 
 <template>
   <nav class="i9k-side-nav" :aria-label="label">
     <ul class="i9k-side-nav__list">
       <li v-for="entry in links" :key="entry.id">
-        <details
-          v-if="isGroup(entry)"
-          class="i9k-side-nav__group"
-          :open="open.has(entry.id)"
-          @toggle="onToggle(entry.id, $event)"
-        >
+        <details v-if="isGroup(entry)" v-open-for="hasCurrent(entry)" class="i9k-side-nav__group">
           <summary
             class="i9k-side-nav__link"
             :class="{ 'i9k-side-nav__link--active': hasCurrent(entry) }"
