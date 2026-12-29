@@ -25,7 +25,8 @@ Usage:
 <I9kSectionHeading title="Speaking" description="Practical sessions grounded in building, shipping, and leading with AI." />`,
   gotchas: [
     'title and description are plain strings, not slots. The one exception is a `*phrase*` in `title`, which is set in the accent colour.',
-    'Only these heading components remove the asterisks: a marked string reused elsewhere, such as a page `<title>` or a meta tag, shows them.',
+    'Only I9kPageHeader and I9kSectionHeading remove the asterisks: a marked string reused elsewhere, such as a page `<title>` or a meta tag, shows them.',
+    'Every title is parsed, one from a database included, and there is no escape or opt-out: `2*3*4` and `*args and **kwargs` stay as typed, but `*nix and BSD*` loses its asterisks and turns orange. Check stored titles for `*` before passing them.',
     '`level` defaults to 2 and is not inferred from context; set it to match the surrounding document outline.',
   ],
   demos: [

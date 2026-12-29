@@ -36,6 +36,7 @@ Usage:
     'The side-by-side avatar layout only activates when the `avatar` slot is filled; otherwise the header always stacks in one column.',
     '`compactOnMobile` changes nothing above 768px. Below it, only I9kAvatar and I9kBandanaAvatar in the `avatar` slot are resized; size any other avatar content yourself.',
     'A `*phrase*` in `title` is set in the accent colour. Only I9kPageHeader and I9kSectionHeading remove the asterisks: a marked string reused elsewhere, such as a page `<title>` or a meta tag, shows them.',
+    'Every title is parsed, one from a database included, and there is no escape or opt-out: `2*3*4` and `*args and **kwargs` stay as typed, but `*nix and BSD*` loses its asterisks and turns orange. Check stored titles for `*` before passing them.',
   ],
   demos: [
     {
