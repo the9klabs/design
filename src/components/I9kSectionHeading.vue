@@ -5,13 +5,16 @@ withDefaults(
     description?: string | null;
     id?: string | null;
     level?: 2 | 3 | 4 | 5 | 6;
+    /** A short label above the title, such as the section's name on a long page. Shown in uppercase. */
+    eyebrow?: string | null;
   }>(),
-  { description: null, id: null, level: 2 },
+  { description: null, id: null, level: 2, eyebrow: null },
 );
 </script>
 
 <template>
   <div class="section-heading">
+    <p v-if="eyebrow" class="section-heading-eyebrow">{{ eyebrow }}</p>
     <component :is="`h${level}`" :id="id ?? undefined" class="section-heading-title">{{
       title
     }}</component>
@@ -33,6 +36,21 @@ withDefaults(
   margin: var(--spacing-4) 0 0;
   color: var(--text-color-light);
   line-height: 1.7;
+}
+.section-heading-eyebrow {
+  margin: 0 0 var(--spacing-4);
+  color: var(--text-color-light);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+/* The mono stack has no Arabic glyphs, and spacing pulls joined letters apart. */
+.section-heading-eyebrow:where(:lang(ar), .i9k-arabic *) {
+  font-family: var(--font-arabic-sans);
+  letter-spacing: 0;
 }
 @media (max-width: 991px) {
   .section-heading-title {
