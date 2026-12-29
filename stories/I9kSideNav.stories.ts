@@ -24,17 +24,27 @@ export const AdminSections: Story = {};
 export const GroupedSections: Story = {
   args: {
     links: [
-      { id: 'dashboard', label: 'Dashboard', href: '#dashboard' },
+      { id: 'dashboard', label: 'Dashboard', href: '#dashboard', icon: 'dashboard' },
+      {
+        id: 'courses',
+        label: 'Courses',
+        icon: 'book',
+        children: [
+          { id: 'all', label: 'All courses', href: '#courses', icon: 'list' },
+          { id: 'comments', label: 'Comments', href: '#comments', icon: 'comment' },
+        ],
+      },
+      { id: 'users', label: 'Users', href: '#users', icon: 'users' },
       {
         id: 'sales',
         label: 'Sales',
-        href: '#orders',
+        icon: 'cash',
         children: [
-          { id: 'orders', label: 'Orders', href: '#orders', current: true },
-          { id: 'report', label: 'Sales report', href: '#report' },
+          { id: 'orders', label: 'Orders', href: '#orders', icon: 'receipt', current: true },
+          { id: 'report', label: 'Sales report', href: '#report', icon: 'chart' },
+          { id: 'affiliates', label: 'Affiliates', href: '#affiliates', icon: 'link' },
         ],
       },
-      { id: 'system', label: 'System', href: '#payments' },
     ],
   },
 };
@@ -43,17 +53,27 @@ export const GroupedArabicRtl: Story = {
   args: {
     label: 'أقسام الإدارة',
     links: [
-      { id: 'dashboard', label: 'لوحة الإدارة', href: '#dashboard' },
+      { id: 'dashboard', label: 'لوحة الإدارة', href: '#dashboard', icon: 'dashboard' },
+      {
+        id: 'courses',
+        label: 'الدورات',
+        icon: 'book',
+        children: [
+          { id: 'all', label: 'كل الدورات', href: '#courses', icon: 'list' },
+          { id: 'comments', label: 'التعليقات', href: '#comments', icon: 'comment' },
+        ],
+      },
+      { id: 'users', label: 'المستخدمون', href: '#users', icon: 'users' },
       {
         id: 'sales',
         label: 'المبيعات',
-        href: '#orders',
+        icon: 'cash',
         children: [
-          { id: 'orders', label: 'الطلبات', href: '#orders', current: true },
-          { id: 'report', label: 'تقرير المبيعات', href: '#report' },
+          { id: 'orders', label: 'الطلبات', href: '#orders', icon: 'receipt', current: true },
+          { id: 'report', label: 'تقرير المبيعات', href: '#report', icon: 'chart' },
+          { id: 'affiliates', label: 'المسوّقون', href: '#affiliates', icon: 'link' },
         ],
       },
-      { id: 'system', label: 'النظام', href: '#payments' },
     ],
   },
   render: (args) => ({

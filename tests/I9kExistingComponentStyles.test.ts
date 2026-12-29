@@ -182,19 +182,18 @@ describe('scoped existing component compiled styles', () => {
   // Forced colors drops the text color and draws transparent borders, so every link looks alike.
   it('marks only the current SideNav link in forced colors', async () => {
     const stylesheet = await buildComponentStylesheet('I9kSideNav');
-    const borders = new Map<string, string | undefined>();
+    const outlines = new Map<string, string | undefined>();
 
     stylesheet.walkRules((rule) => {
       if (!isMediaRule(rule, 'forced-colors')) return;
-      borders.set(
+      outlines.set(
         rule.selector.replace(/\[data-v-[^\]]+\]/g, ''),
-        declarations(rule).get('border-inline-start-color')?.toLowerCase(),
+        declarations(rule).get('outline')?.toLowerCase(),
       );
     });
 
-    expect(Object.fromEntries(borders)).toEqual({
-      '.i9k-side-nav__link': 'canvas',
-      '.i9k-side-nav__link[aria-current=page]': 'canvastext',
+    expect(Object.fromEntries(outlines)).toEqual({
+      '.i9k-side-nav__link[aria-current=page]:not(:focus-visible)': '2px solid canvastext',
     });
   });
 

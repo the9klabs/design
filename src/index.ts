@@ -9,7 +9,7 @@ export type { I9kTextVariant } from './types/components';
 export type { I9kToastVariant } from './types/components';
 export type { I9kCollapsibleVariant } from './types/components';
 export type { I9kBreadcrumbItem } from './types/components';
-export type { I9kSideNavLink } from './types/components';
+export type { I9kSideNavGroup, I9kSideNavLink } from './types/components';
 export type { I9kMenuItem } from './types/components';
 export type { I9kTabItem } from './types/components';
 export type { I9kFooterColumn, I9kFooterLink } from './types/components';

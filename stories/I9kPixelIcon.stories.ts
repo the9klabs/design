@@ -26,7 +26,7 @@ export const AllTones: Story = {
     setup: () => ({ names: I9K_PIXEL_ICON_NAMES, tones }),
     template: `
       <div style="display: grid; gap: var(--spacing-6)">
-        <div v-for="tone in tones" :key="tone" style="display: flex; gap: var(--spacing-6)">
+        <div v-for="tone in tones" :key="tone" style="display: flex; flex-wrap: wrap; gap: var(--spacing-6)">
           <I9kPixelIcon v-for="name in names" :key="name" :name="name" :tone="tone" />
         </div>
       </div>
