@@ -161,8 +161,9 @@ surrounding layout does not already provide one.
 ## Color and surface roles
 
 Green identifies primary actions and selection. Orange is a brand accent for details such as
-link underlines and featured panel borders. Errors use their own red palette, with foreground
-and background values tuned for each theme.
+link underlines and featured panel borders. `--accent-text-color` is that orange tuned for text in
+each theme (4.5:1), used for the emphasised phrase in headings. Errors use their own red palette, with
+foreground and background values tuned for each theme.
 
 | Role             | Tokens                                                                       | Usage                                                                                      |
 | ---------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
