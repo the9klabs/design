@@ -537,7 +537,7 @@ describe('scoped existing component compiled styles', () => {
     expect(endRule).toBeDefined();
   });
 
-  it("keeps the heading's font on an accent phrase, which :lang(ar) would replace", async () => {
+  it("keeps the heading's font on an accent phrase, upright in every language", async () => {
     const stylesheet = await buildComponentStylesheet('I9kAccentText');
     const accentRule = findRule(
       stylesheet,
@@ -547,5 +547,6 @@ describe('scoped existing component compiled styles', () => {
     );
 
     expect(declarations(accentRule).get('font-family')).toBe('inherit');
+    expect(declarations(accentRule).get('font-style')).toBe('normal');
   });
 });
