@@ -80,6 +80,8 @@ its own `<style scoped>`:
 ```css
 .i9k-accent-text {
   color: var(--accent-text-color);
+  /* `:lang(ar)` in fonts.css matches this element itself, so it would not inherit by default. */
+  font-family: inherit;
   font-style: normal;
 }
 ```
@@ -99,7 +101,9 @@ text, and the heading's text content is the title without the asterisks.
 Colour only, in both scripts. No italics: the Thmanyah Arabic faces have no italic, a synthesised
 slant is wrong for Arabic, and one look in both languages is the issue's stated outcome.
 `font-style: normal` cancels the browser's default italic for `<em>`. Weight, size and font come
-from the heading.
+from the heading. The font has to be inherited explicitly: the `:lang(ar)` rule in `fonts.css`
+matches every element directly, so without `font-family: inherit` an Arabic phrase would be set in
+the body's sans face inside a heading set in the display face.
 
 ### The colour
 

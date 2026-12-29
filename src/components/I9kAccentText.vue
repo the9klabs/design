@@ -19,6 +19,8 @@ const segments = computed(() => splitAccentText(toDisplayString(props.text)));
 <style scoped>
 .i9k-accent-text {
   color: var(--accent-text-color);
+  /* `:lang(ar)` in fonts.css matches this element itself, so it would not inherit by default. */
+  font-family: inherit;
   font-style: normal;
 }
 </style>
