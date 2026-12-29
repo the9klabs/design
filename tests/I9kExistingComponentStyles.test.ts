@@ -500,6 +500,87 @@ describe('scoped existing component compiled styles', () => {
     expect(declarations(band).get('border-image-source')).toBe('none');
   });
 
+  it('bleeds I9kBand with a border-image outset and no box of its own', async () => {
+    const stylesheet = await buildComponentStylesheet('I9kBand');
+    const band = declarations(
+      findRule(stylesheet, '--i9k-band-bg', 'var(--surface-sunken-color)', '.i9k-band'),
+    );
+    const boxes: string[] = [];
+
+    stylesheet.walkDecls((decl) => {
+      if (
+        /^(width|min-width|background|background-color)$/.test(decl.prop) ||
+        /^margin/.test(decl.prop)
+      ) {
+        boxes.push(`${decl.prop}: ${decl.value}`);
+      }
+    });
+
+    expect(band.get('border-image-source')).toContain('var(--i9k-band-bg)');
+    expect(band.get('border-image-slice')).toContain('fill');
+    expect(band.get('border-image-outset')).toContain('100vw');
+    expect(band.get('--i9k-band-padding')).toBe('var(--spacing-18)');
+    expect(band.get('padding-block')).toBe('var(--i9k-band-padding)');
+    // No fill under the column (a hairline where it meets the bleed), no vw box
+    // (a horizontal scrollbar), no margin (two bands in a row must meet).
+    expect(boxes).toEqual([]);
+  });
+
+  it('drops the I9kBand fill in forced colors', async () => {
+    const stylesheet = await buildComponentStylesheet('I9kBand');
+    const forced: Rule[] = [];
+
+    stylesheet.walkRules((rule) => {
+      if (isMediaRule(rule, 'forced-colors') && rule.selector.includes('.i9k-band'))
+        forced.push(rule);
+    });
+
+    expect(forced).toHaveLength(1);
+    expect(hasDeclaration(forced[0], 'border-image-source', 'none')).toBe(true);
+  });
+
+  it.each(['light', 'dark'] as const)(
+    'keeps text on the I9kBand fill at WCAG AA in the %s theme',
+    async (theme) => {
+      const stylesheet = await buildComponentStylesheet('I9kBand');
+      // Read from the component, so the pairs check the color the band paints.
+      const fills = { light: '', dark: '' };
+      stylesheet.walkDecls('--i9k-band-bg', (decl) => {
+        const selector = (decl.parent as Rule).selector;
+        fills[selector.includes('.dark') ? 'dark' : 'light'] = decl.value.replace(
+          /^var\((.+)\)$/,
+          '$1',
+        );
+      });
+      expect(fills).toEqual({ light: '--surface-sunken-color', dark: '--surface-color' });
+
+      const block = tokenSource.slice(tokenSource.indexOf(`html.${theme} {`));
+      const token = (name: string) => {
+        const match = block.match(new RegExp(`${name}:\\s*([^;]+);`));
+        if (!match) throw new Error(`tokens.css defines no ${name} for ${theme}`);
+        return parseHsl(match[1].trim());
+      };
+      const fill = token(fills[theme]);
+      const pairs: [string, number][] = [
+        ['--text-color', 4.5],
+        ['--text-color-light', 4.5],
+        ['--primary-text-color', 4.5],
+        ['--error-color', 4.5],
+        ['--warning-color', 4.5],
+        ['--success-color', 4.5],
+        // Non-text UI: control borders and focus rings need 3:1.
+        ['--control-border-color', 3],
+        ['--focus-color', 3],
+      ];
+      const failures = pairs.flatMap(([name, minimum]) => {
+        const ratio = contrast(token(name), fill);
+        return ratio >= minimum ? [] : [`${name}: ${ratio.toFixed(2)}:1`];
+      });
+
+      expect(failures).toEqual([]);
+    },
+  );
+
   it('stops the I9kGlow drift for reduced motion', async () => {
     const stylesheet = await buildComponentStylesheet('I9kGlow');
     let animatedRule: Rule | undefined;

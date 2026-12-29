@@ -33,6 +33,7 @@ const migratedComponents = [
   ['I9kGrid.vue', 'i9k-grid'],
   ['I9kPageContainer.vue', 'i9k-page-container'],
   ['I9kContainer.vue', 'i9k-container'],
+  ['I9kBand.vue', 'i9k-band'],
   ['I9kPanel.vue', 'i9k-panel'],
   ['I9kStat.vue', 'i9k-stat'],
   ['I9kLevelMeter.vue', 'i9k-level-meter'],
