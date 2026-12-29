@@ -30,6 +30,7 @@ interface MountOptions {
   modelValue?: string;
   tabs?: I9kTabItem[];
   focusablePanel?: boolean;
+  keepMounted?: boolean;
   slots?: Record<string, string | ((props: { value: string }) => VNode)>;
   /** Wraps the component in an element with this dir attribute. */
   dir?: 'ltr' | 'rtl';
@@ -49,6 +50,7 @@ function mountTabs(options: MountOptions = {}) {
       tabs,
       label: 'Sign in',
       ...(options.focusablePanel === undefined ? {} : { focusablePanel: options.focusablePanel }),
+      keepMounted: options.keepMounted,
       'onUpdate:modelValue': (value: string) => wrapper.setProps({ modelValue: value }),
     },
     slots:
@@ -142,6 +144,26 @@ describe('I9kTabs', () => {
     await tabsOf(wrapper)[0].trigger('click');
 
     expect(log.slice(3)).toEqual(['unmounted signup', 'mounted login']);
+  });
+
+  it('keeps every panel and what was typed in it with keepMounted, showing only the selected one', async () => {
+    const wrapper = mountTabs({
+      keepMounted: true,
+      slots: { login: '<input name="email">', signup: '<p>Sign up</p>' },
+    });
+    const panels = () => wrapper.findAll('[role="tabpanel"]');
+    await wrapper.get('input').setValue('typed');
+
+    await tabsOf(wrapper)[1].trigger('click');
+
+    expect(panels().map((panel) => panel.attributes('hidden') !== undefined)).toEqual([
+      true,
+      false,
+    ]);
+    expect(panels()[1].attributes('id')).toBe(tabsOf(wrapper)[1].attributes('aria-controls'));
+
+    await tabsOf(wrapper)[0].trigger('click');
+    expect((wrapper.get('input').element as HTMLInputElement).value).toBe('typed');
   });
 
   it('selects a tab on click', async () => {

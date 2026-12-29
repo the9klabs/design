@@ -171,6 +171,11 @@ plans behind this work live in `docs/superpowers/`.
   `I9kModal` placed inside the section inherits the remap and turns translucent, so keep both out
   of it. `fullWidth` paints the fill past the column with a `border-image` outset rather than a
   `100vw` box, so it never adds a horizontal scrollbar.
+- `I9kPageHeader` and `I9kSectionHeading` set a `*phrase*` in `title` in the accent colour. The rule,
+  which lets sentence punctuation follow the closing mark, is `splitAccentText`
+  (`src/utils/accentText.ts`), the element and its one style are `I9kAccentText.vue` (internal, not
+  exported), and the colour is `--accent-text-color`, which `I9kSection variant="primary"` remaps to
+  a pale tint. A heading that should support it renders `I9kAccentText` in place of its title text.
 - `I9kContainer` is the page column: the one measure `I9kNavigation`, `I9kFooter`,
   `I9kPageContainer` and every page section share, from the `--container-width-sm|md|lg` and
   `--container-gutter` tokens. It sets only width and centring, so padding, backgrounds and

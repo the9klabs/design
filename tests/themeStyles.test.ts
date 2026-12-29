@@ -96,6 +96,7 @@ describe('theme styles', () => {
         '--text-color-light',
         '--error-color',
         '--success-color',
+        '--accent-text-color',
       ]) {
         expect(
           contrast(foreground, background),

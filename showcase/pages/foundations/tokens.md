@@ -37,8 +37,9 @@ library's cascade layers, so it wins:
 ## Color roles
 
 Green marks primary actions and selection. Orange is a brand accent for details such as link
-underlines and featured borders. Errors, warnings and successes each have their own foreground and
-background, tuned per theme.
+underlines and featured borders. `--accent-text-color` is that orange tuned for text in each theme
+(4.5:1), used for the emphasised phrase in headings. Errors, warnings and successes each have their
+own foreground and background, tuned per theme.
 
 | Role           | Tokens                                                                                                                | Use for                                              |
 | -------------- | --------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
