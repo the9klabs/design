@@ -590,6 +590,8 @@ describe('scoped existing component compiled styles', () => {
         ['--error-color', 4.5],
         ['--warning-color', 4.5],
         ['--success-color', 4.5],
+        // Only page and section titles use it, which are large bold text.
+        ['--accent-text-color', 3],
         // Non-text UI: control borders and focus rings need 3:1.
         ['--control-border-color', 3],
         ['--focus-color', 3],
