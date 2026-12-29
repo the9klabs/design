@@ -541,7 +541,7 @@ describe('scoped existing component compiled styles', () => {
   });
 
   it.each(['light', 'dark'] as const)(
-    'keeps text on the I9kBand fill at WCAG AA in the %s theme',
+    'keeps the I9kBand fill apart from the page, and text on it at WCAG AA, in the %s theme',
     async (theme) => {
       const stylesheet = await buildComponentStylesheet('I9kBand');
       // Read from the component, so the pairs check the color the band paints.
@@ -561,6 +561,8 @@ describe('scoped existing component compiled styles', () => {
       // The third argument is the I9kSection green, which the band never reads.
       const token = (name: string) => resolveColor(`var(${name})`, scope, page);
       const fill = over(resolveColor(fills[theme], scope, page), page);
+      // The band has to show: a 1.04:1 step on the page was too faint in a browser.
+      expect(contrast(fill, page)).toBeGreaterThan(1.05);
       const pairs: [string, number][] = [
         ['--text-color', 4.5],
         ['--text-color-light', 4.5],
