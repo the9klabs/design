@@ -153,8 +153,9 @@ warm tint beside the white heading text.
    gets a new prop. Costs: a title that already holds a whole phrase between asterisks changes,
    and a consumer that reuses the string elsewhere sees the asterisks. A search of the
    locale, data and page files of ismail9k.com and of 9k.school's app found no such pair;
-   9k.school's lesson titles live in its database and were not checked, and the9klabs.com does
-   not use either heading yet.
+   9k.school's lesson titles live in its database and were not checked. the9klabs.com uses
+   the headings in 8 page files on its main branch, and a search of its Vue and JSON files found
+   no such pair.
 2. **A second prop naming the phrase.** `title="Not talk. Numbers." accent="Numbers."`. The title
    stays plain text everywhere. Costs: two translation keys that must stay in step (a translator
    who rewords one silently loses the emphasis), one phrase only, and a new prop on both
