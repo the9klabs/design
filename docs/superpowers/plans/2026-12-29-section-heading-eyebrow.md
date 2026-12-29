@@ -166,7 +166,12 @@ git commit -m "feat: add an eyebrow label to I9kSectionHeading"
 
 - In `agentPrompt`'s props list, a new line after `level`: `- eyebrow?: string | null (default null) — a short label above the title, shown in uppercase. Any prefix such as "//" is part of the text.`
 - In `summary`, change "Heading with an optional description" to "Heading with an optional eyebrow label and description".
-- A new gotcha: `'\`eyebrow\` is rendered as a paragraph above the heading, not inside it, so it is not part of the heading text or its anchor. The component adds no prefix: write "// Proof" in the text if you want one.'`
+- A new gotcha:
+
+  ```ts
+  '`eyebrow` is rendered as a paragraph above the heading, not inside it, so it is not part of the heading text or its anchor. The component adds no prefix: write "// Proof" in the text if you want one.',
+  ```
+
 - A new demo, appended: label `With an eyebrow`, code `<I9kSectionHeading eyebrow="Talks" title="Speaking" description="Practical sessions grounded in building, shipping, and leading with AI." />`.
 
 - [ ] **Step 3: Look at it**
