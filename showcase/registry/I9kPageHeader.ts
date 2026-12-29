@@ -10,7 +10,7 @@ export const I9kPageHeaderEntry: ShowcaseEntry = {
 import { I9kPageHeader } from '@9klabs/design';
 
 Props:
-- title: string (required)
+- title: string (required). Wrap a phrase in single asterisks to set it in the accent colour (title="Not talk. *Numbers.*"). The marks need whitespace or the title's edge outside them, and punctuation goes inside them. Everything else, HTML included, is plain text.
 - description?: string | null (default null)
 - id?: string | null (default null) — set on the rendered heading element.
 - level?: 1 | 2 | 3 | 4 | 5 | 6 (default 1) — the rendered heading level (renders <h{level}>).
@@ -35,6 +35,7 @@ Usage:
     'Reserve I9kPageHeader for the single main heading at the top of a page — use I9kSectionHeading for headings inside the page body.',
     'The side-by-side avatar layout only activates when the `avatar` slot is filled; otherwise the header always stacks in one column.',
     '`compactOnMobile` changes nothing above 768px. Below it, only I9kAvatar and I9kBandanaAvatar in the `avatar` slot are resized; size any other avatar content yourself.',
+    'Only these heading components remove the asterisks: a marked string reused elsewhere, such as a page `<title>` or a meta tag, shows them.',
   ],
   demos: [
     {
@@ -65,6 +66,14 @@ Usage:
     <I9kButton variant="link" href="https://ismail9k.com">More about me</I9kButton>
   </template>
 </I9kPageHeader>`,
+    },
+    {
+      label: 'Accent phrase',
+      code: `<I9kPageHeader title="Practical AI from someone who *ships.*" />`,
+    },
+    {
+      label: 'Accent phrase in Arabic',
+      code: `<div dir="rtl" lang="ar"><I9kPageHeader title="عملي، *مش كلام*" :level="2" /></div>`,
     },
   ],
 };

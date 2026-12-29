@@ -10,7 +10,7 @@ export const I9kSectionHeadingEntry: ShowcaseEntry = {
 import { I9kSectionHeading } from '@9klabs/design';
 
 Props:
-- title: string (required)
+- title: string (required). Wrap a phrase in single asterisks to set it in the accent colour (title="Not talk. *Numbers.*"). The marks need whitespace or the title's edge outside them, and punctuation goes inside them. Everything else, HTML included, is plain text.
 - description?: string | null (default null)
 - id?: string | null (default null) — set on the rendered heading element, e.g. for an in-page anchor link.
 - level?: 2 | 3 | 4 | 5 | 6 (default 2) — the rendered heading level (renders <h{level}>).
@@ -24,7 +24,8 @@ IMPORTANT: pick \`level\` to match the surrounding document outline; the compone
 Usage:
 <I9kSectionHeading title="Speaking" description="Practical sessions grounded in building, shipping, and leading with AI." />`,
   gotchas: [
-    'title and description are plain string props, not slots — there is no way to pass rich markup into the heading or description.',
+    'title and description are plain strings, not slots. The one exception is a `*phrase*` in `title`, which is set in the accent colour.',
+    'Only these heading components remove the asterisks: a marked string reused elsewhere, such as a page `<title>` or a meta tag, shows them.',
     '`level` defaults to 2 and is not inferred from context; set it to match the surrounding document outline.',
   ],
   demos: [
@@ -35,6 +36,10 @@ Usage:
     {
       label: 'Title only, custom level',
       code: `<I9kSectionHeading title="Recent projects" :level="3" />`,
+    },
+    {
+      label: 'Accent phrase',
+      code: `<I9kSectionHeading title="Not talk. *Numbers.*" />`,
     },
   ],
 };

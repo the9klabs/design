@@ -19,4 +19,25 @@ describe('I9kPageHeader', () => {
     expect(title.classes()).not.toContain('main-title');
     expect(wrapper.get('.lede').text()).toBe('Shared supporting copy');
   });
+
+  it('sets a marked phrase of the title in the accent element', () => {
+    const wrapper = mount(I9kPageHeader, {
+      props: { title: 'Not talk. *Numbers.* <b>x</b>' },
+    });
+
+    const title = wrapper.get('h1');
+    expect(title.text()).toBe('Not talk. Numbers. <b>x</b>');
+    // text() trims, so this one catches a space added at either end.
+    expect(title.element.textContent).toBe('Not talk. Numbers. <b>x</b>');
+    expect(title.findAll('em')).toHaveLength(1);
+    expect(title.get('em.i9k-accent-text').text()).toBe('Numbers.');
+    expect(title.find('b').exists()).toBe(false);
+  });
+
+  it('sets a marked Arabic phrase in the accent element', () => {
+    const wrapper = mount(I9kPageHeader, { props: { title: 'عملي، *مش كلام*' } });
+
+    expect(wrapper.get('h1').text()).toBe('عملي، مش كلام');
+    expect(wrapper.get('h1 em.i9k-accent-text').text()).toBe('مش كلام');
+  });
 });

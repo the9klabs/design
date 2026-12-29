@@ -33,3 +33,6 @@ export const CompactOnMobile: Story = {
       '<I9kPageHeader v-bind="args"><template #avatar><img alt="" src="https://avatars.githubusercontent.com/u/20756985?s=160&v=4" width="88" height="88" style="border-radius: 50%"></template><template #actions><div class="cluster"><button class="btn btn--primary">Invite Ismail</button></div></template></I9kPageHeader>',
   }),
 };
+export const AccentPhrase: Story = {
+  args: { title: 'Practical AI from someone who *ships.*' },
+};

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import I9kAccentText from './I9kAccentText.vue';
+
 withDefaults(
   defineProps<{
     title: string;
@@ -12,9 +14,9 @@ withDefaults(
 
 <template>
   <div class="section-heading">
-    <component :is="`h${level}`" :id="id ?? undefined" class="section-heading-title">{{
-      title
-    }}</component>
+    <component :is="`h${level}`" :id="id ?? undefined" class="section-heading-title"
+      ><I9kAccentText :text="title"
+    /></component>
     <p v-if="description" class="section-heading-description">{{ description }}</p>
   </div>
 </template>
