@@ -17,7 +17,8 @@ export const SKY_AREA_PER_STAR = 900;
 export const SKY_TILE_WIDTH = 960;
 export const SKY_TILE_HEIGHT = 480;
 
-export type SkyTone = 'faint' | 'warm' | 'cool';
+/** `near` is a petal, firefly or leaf, which only skyStars() makes out of a faint star. */
+export type SkyTone = 'faint' | 'near' | 'warm' | 'cool';
 
 export interface SkyStar {
   x: number;
@@ -64,6 +65,17 @@ export function createSkyTile(seed = 9): SkyStar[] {
 
 export const SKY_TILE_STARS: readonly SkyStar[] = createSkyTile();
 
+const SKY_NEAR_STARS: readonly SkyStar[] = SKY_TILE_STARS.map((star, index) =>
+  star.tone === 'faint' && index % 5 === 0 ? { ...star, tone: 'near' } : star,
+);
+
+/** The tile's stars under a theme: in three of them, one faint star in five is a near one. */
+export function skyStars(theme: I9kNinoSkyTheme): readonly SkyStar[] {
+  return theme === 'spring' || theme === 'summer' || theme === 'autumn'
+    ? SKY_NEAR_STARS
+    : SKY_TILE_STARS;
+}
+
 /**
  * How much slower one copy of the tile twinkles than the first, so repeated
  * tiles start in step (the server paints time 0) and drift apart after.
@@ -76,8 +88,9 @@ export function tilePeriodFactor(column: number, row: number): number {
   return 1 + step * 0.05;
 }
 
-/** A star's side in CSS px: faint stars are the smaller dot. */
+/** A star's side in CSS px: faint stars are the smallest dot, near ones the largest. */
 export function skyStarSize(tone: SkyTone): number {
+  if (tone === 'near') return SKY_GRID;
   return tone === 'faint' ? SKY_GRID / 2 : (SKY_GRID * 3) / 4;
 }
 
@@ -158,6 +171,48 @@ export function snowfallAt(star: SkyStar, timeMs: number): SkyDot {
   };
 }
 
+const wrap = (value: number, size: number) => ((value % size) + size) % size;
+
+/** A petal: slower than snow, on a wide sway. It wraps like the snow, both ways. */
+export function petalAt(star: SkyStar, timeMs: number): SkyDot {
+  const sway = 26 * Math.sin((2 * Math.PI * timeMs) / (star.period * 2.5));
+  return {
+    x: wrap(Math.round(star.x + sway), SKY_TILE_WIDTH),
+    y: wrap(Math.round(star.y + (50 / star.period) * timeMs), SKY_TILE_HEIGHT),
+  };
+}
+
+/** A leaf: blown sideways about as fast as it falls, in gusts. */
+export function leafAt(star: SkyStar, timeMs: number): SkyDot {
+  const gust = 14 * Math.sin((2 * Math.PI * timeMs) / (star.period * 1.5));
+  return {
+    x: wrap(Math.round(star.x + (70 / star.period) * timeMs + gust), SKY_TILE_WIDTH),
+    y: wrap(Math.round(star.y + (75 / star.period) * timeMs), SKY_TILE_HEIGHT),
+  };
+}
+
+/** A firefly: it wanders around where the star was and never leaves. */
+export function fireflyAt(star: SkyStar, timeMs: number): SkyDot {
+  const turn = (periods: number) => Math.sin((2 * Math.PI * timeMs) / (star.period * periods));
+  return {
+    x: star.x + Math.round(22 * turn(3.1) + 8 * turn(1.3)),
+    y: star.y + Math.round(14 * turn(2.3)),
+  };
+}
+
+/** How each theme moves its stars. Every path starts at the star, where the server paints it. */
+export const STAR_MOTION: Record<
+  I9kNinoSkyTheme,
+  Partial<Record<SkyTone, (star: SkyStar, timeMs: number) => SkyDot>>
+> = {
+  night: {},
+  winter: { faint: snowfallAt },
+  spring: { faint: petalAt, near: petalAt },
+  summer: { near: fireflyAt },
+  autumn: { faint: leafAt, near: leafAt },
+  ramadan: {},
+};
+
 /**
  * Planet radii per sky height. They are fixed rather than measured, so the
  * server paints the planets at the size the canvas draws them; the values keep
@@ -171,15 +226,29 @@ export const SKY_PLANET_RADII: Record<I9kComponentSize, { crescent: number; ring
 
 export type SkyPlanet = 'crescent' | 'ringed';
 
+const OVER_LAND: Record<SkyPlanet, SkyDot> = {
+  crescent: { x: 0.14, y: 0.32 },
+  ringed: { x: 0.84, y: 0.3 },
+};
+
 /**
  * Each planet's centre, as a share of the sky from its start edge and its top.
- * The stylesheet places the server's planets at the same shares. Winter lifts
- * the ringed planet clear of the pines.
+ * The stylesheet places the server's planets at the same shares. A theme with
+ * land lifts the ringed planet clear of it.
  */
 export const SKY_PLANET_SPOTS: Record<I9kNinoSkyTheme, Record<SkyPlanet, SkyDot>> = {
   night: { crescent: { x: 0.14, y: 0.32 }, ringed: { x: 0.84, y: 0.72 } },
-  winter: { crescent: { x: 0.14, y: 0.32 }, ringed: { x: 0.84, y: 0.3 } },
+  winter: OVER_LAND,
+  spring: OVER_LAND,
+  summer: OVER_LAND,
+  autumn: OVER_LAND,
+  ramadan: OVER_LAND,
 };
+
+/** How strongly a planet's dots are painted: Ramadan's crescent is the brightest thing in its sky. */
+export function planetAlpha(kind: SkyPlanet, theme: I9kNinoSkyTheme): number {
+  return kind === 'crescent' && theme === 'ramadan' ? 0.95 : 0.34;
+}
 
 /** Half the size of a box, centred on the planet, that holds every one of its dots. */
 export function planetReach(kind: SkyPlanet, radius: number): number {

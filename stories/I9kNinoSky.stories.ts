@@ -8,7 +8,10 @@ const meta = {
   argTypes: {
     boopLabel: { control: 'text' },
     height: { control: 'select', options: ['sm', 'md', 'lg'] },
-    theme: { control: 'select', options: ['night', 'winter'] },
+    theme: {
+      control: 'select',
+      options: ['night', 'winter', 'spring', 'summer', 'autumn', 'ramadan'],
+    },
     animated: { control: 'boolean' },
   },
 } satisfies Meta<typeof I9kNinoSky>;
@@ -21,6 +24,14 @@ export const Default: Story = {};
 export const Small: Story = { args: { height: 'sm' } };
 
 export const Winter: Story = { args: { theme: 'winter' } };
+
+export const Spring: Story = { args: { theme: 'spring' } };
+
+export const Summer: Story = { args: { theme: 'summer' } };
+
+export const Autumn: Story = { args: { theme: 'autumn' } };
+
+export const Ramadan: Story = { args: { theme: 'ramadan' } };
 
 export const Still: Story = { args: { animated: false } };
 
