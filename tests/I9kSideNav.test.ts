@@ -145,6 +145,24 @@ describe('I9kSideNav', () => {
       expect(html.match(/<details[^>]* open/g)).toHaveLength(1);
     });
 
+    it('keeps what the reader opened or closed before the script started', async () => {
+      const app = () => createSSRApp(I9kSideNav, { label: 'Sections', links: grouped('orders') });
+      const container = document.createElement('div');
+      document.body.append(container);
+      container.innerHTML = await renderToString(app());
+      const groups = [...container.querySelectorAll('details')];
+      groups[0]!.open = false;
+      groups[1]!.open = true;
+
+      const hydrated = app();
+      hydrated.mount(container);
+
+      expect([...container.querySelectorAll('details')]).toEqual(groups);
+      expect(groups.map((group) => group.open)).toEqual([false, true]);
+      hydrated.unmount();
+      container.remove();
+    });
+
     it('opens when the reader arrives on one of its pages, leaving the others as they were', async () => {
       const wrapper = mountOn('orders');
 
