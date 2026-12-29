@@ -12,6 +12,8 @@ const props = withDefaults(
     label: string;
     size?: I9kComponentSize;
     focusablePanel?: boolean;
+    /** Render every panel and hide the unselected ones, so their content keeps its state. */
+    keepMounted?: boolean;
   }>(),
   {
     size: 'md',
@@ -33,7 +35,11 @@ const selectedIndex = computed(() => {
   const match = props.tabs.findIndex((tab) => !tab.disabled && tab.value === model.value);
   return match === -1 ? props.tabs.findIndex((tab) => !tab.disabled) : match;
 });
-const selectedTab = computed<I9kTabItem | undefined>(() => props.tabs[selectedIndex.value]);
+const shownPanels = computed(() =>
+  props.tabs
+    .map((tab, index) => ({ tab, index }))
+    .filter(({ index }) => props.keepMounted || index === selectedIndex.value),
+);
 
 const select = (index: number) => {
   const tab = props.tabs[index];
@@ -105,18 +111,19 @@ const onKeydown = (event: KeyboardEvent, index: number) => {
         {{ tab.label }}
       </button>
     </div>
-    <!-- Only the selected panel exists: keyed by value, its content mounts when its tab is
-         selected and unmounts when another is. -->
+    <!-- Only the selected panel exists, unless keepMounted: keyed by value, its content mounts
+         when its tab is selected and unmounts when another is. -->
     <div
-      v-if="selectedTab"
-      :id="panelId(selectedIndex)"
-      :key="selectedTab.value"
+      v-for="{ tab, index } in shownPanels"
+      :id="panelId(index)"
+      :key="tab.value"
       role="tabpanel"
       class="i9k-tabs__panel"
-      :aria-labelledby="tabId(selectedIndex)"
+      :hidden="index !== selectedIndex"
+      :aria-labelledby="tabId(index)"
       :tabindex="focusablePanel ? 0 : undefined"
     >
-      <slot :name="selectedTab.value" :value="selectedTab.value" />
+      <slot :name="tab.value" :value="tab.value" />
     </div>
   </div>
 </template>

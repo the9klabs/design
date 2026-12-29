@@ -20,6 +20,7 @@ import { I9kMenu, type I9kMenuItem } from '@9klabs/design';
 Props:
 - label: string (required) — the button's visible text and accessible name.
 - groups: I9kMenuItem[][] (required) — { id: string; label: string } items, in groups separated by a line. Empty groups are skipped.
+- placement?: 'bottom' | 'top' (default 'bottom') — the side the panel opens on; use 'top' for a button at the bottom of the screen, as in I9kActionBar.
 
 Emits:
 - select — [id: string], fired after the panel has closed and focus is back on the button.

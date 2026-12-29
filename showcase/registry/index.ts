@@ -46,6 +46,7 @@ import { I9kPageHeaderEntry } from './I9kPageHeader';
 import { I9kPanelEntry } from './I9kPanel';
 import { I9kPhoneInputEntry } from './I9kPhoneInput';
 import { I9kProfileCardEntry } from './I9kProfileCard';
+import { I9kActionBarEntry } from './I9kActionBar';
 import { I9kMenuEntry } from './I9kMenu';
 import { I9kProfileMenuEntry } from './I9kProfileMenu';
 import { I9kRadioGroupEntry } from './I9kRadioGroup';
@@ -116,6 +117,7 @@ export const entries: ShowcaseEntry[] = [
   I9kButtonEntry,
   I9kButtonGroupEntry,
   I9kIconButtonEntry,
+  I9kActionBarEntry,
   I9kTabsEntry,
   I9kToastEntry,
   I9kToasterEntry,
