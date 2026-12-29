@@ -56,8 +56,8 @@ that returns the ordered segments `{ text: string; accent: boolean }[]`:
   nor the last character is whitespace (one character is enough). Punctuation that belongs to
   the phrase goes inside the marks: `*Numbers.*`, not `*Numbers*.`
 - A title may hold several phrases; each is emphasised (`*a* and *b*`, `*a* *b*`).
-- Anything else is literal and renders exactly as typed: `2*3*4`, `5 * 3 * 2`, `*args and
-**kwargs`, `*.md and *.txt`, `**word**`, `***`, a lone `*`, `*Numbers*.`
+- Anything else is literal and renders exactly as typed: `2*3*4`, `5 * 3 * 2`,
+  `*args and **kwargs`, `*.md and *.txt`, `**word**`, `***`, a lone `*`, `*Numbers*.`
 - The asterisks of a matched pair are not rendered. Empty-text segments are dropped. A title
   with no phrase returns one plain segment holding the whole title.
 - Do not use a regular-expression lookbehind: Safari before 16.4 fails to parse the whole module.
