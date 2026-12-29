@@ -19,6 +19,7 @@ What each word means in this project. An entry defines a word; rules and limits 
 | Term       | Meaning here                                                                                                             | Where it lives                                                           |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------ |
 | Container  | The page column: width and centering only. A page container is the page-level wrapper, which also sets a minimum height. | `src/components/I9kContainer.vue`, `src/components/I9kPageContainer.vue` |
+| Band       | A full-width fill behind one section of a page, with the content still in the column.                                    | `src/components/I9kBand.vue`, `I9kSection`'s `fullWidth`                 |
 | Field      | The label, hint and error around a form control, not the control itself.                                                 | `src/components/I9kField.vue`                                            |
 | Toast      | One status message. It can stand alone in a page.                                                                        | `src/components/I9kToast.vue`                                            |
 | Toaster    | The place where raised notifications stack up and are announced.                                                         | `src/components/I9kToaster.vue`, `src/composables/i9kToaster.ts`         |

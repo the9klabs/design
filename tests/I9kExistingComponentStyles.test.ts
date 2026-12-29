@@ -520,6 +520,91 @@ describe('scoped existing component compiled styles', () => {
     expect(declarations(band).get('border-image-source')).toBe('none');
   });
 
+  it('bleeds I9kBand with a border-image outset and no box of its own', async () => {
+    const stylesheet = await buildComponentStylesheet('I9kBand');
+    const band = declarations(
+      findRule(stylesheet, 'padding-block', 'var(--i9k-band-padding)', '.i9k-band'),
+    );
+    const boxes: string[] = [];
+
+    stylesheet.walkDecls((decl) => {
+      if (
+        /^((min-|max-)?(width|inline-size)|background|background-color)$/.test(decl.prop) ||
+        /^(margin|padding(?!-block$))/.test(decl.prop)
+      ) {
+        boxes.push(`${decl.prop}: ${decl.value}`);
+      }
+    });
+
+    expect(band.get('border-image-source')).toContain('var(--i9k-band-bg)');
+    expect(band.get('border-image-slice')).toBe('0 fill');
+    expect(band.get('border-image-outset')).toBe('0 100vw');
+    expect(band.get('--i9k-band-padding')).toBe('var(--spacing-18)');
+    expect(band.get('padding-block')).toBe('var(--i9k-band-padding)');
+    // No fill under the column (a hairline where it meets the bleed), no vw box
+    // (a horizontal scrollbar), no margin (two bands in a row must meet), no
+    // inline padding or size (the content must keep the column's edge).
+    expect(boxes).toEqual([]);
+  });
+
+  it('drops the I9kBand fill in forced colors', async () => {
+    const stylesheet = await buildComponentStylesheet('I9kBand');
+    const forced: Rule[] = [];
+
+    stylesheet.walkRules((rule) => {
+      if (isMediaRule(rule, 'forced-colors') && rule.selector.includes('.i9k-band'))
+        forced.push(rule);
+    });
+
+    expect(forced).toHaveLength(1);
+    expect(hasDeclaration(forced[0], 'border-image-source', 'none')).toBe(true);
+  });
+
+  it.each(['light', 'dark'] as const)(
+    'keeps the I9kBand fill apart from the page, and text on it at WCAG AA, in the %s theme',
+    async (theme) => {
+      const stylesheet = await buildComponentStylesheet('I9kBand');
+      // Read from the component, so the pairs check the color the band paints.
+      const fills = { light: '', dark: '' };
+      stylesheet.walkDecls('--i9k-band-bg', (decl) => {
+        const selector = (decl.parent as Rule).selector;
+        fills[selector.includes('.dark') ? 'dark' : 'light'] = decl.value;
+      });
+
+      const block = tokenSource.slice(tokenSource.indexOf(`html.${theme} {`));
+      const scope = new Map(
+        [...block.slice(0, block.indexOf('}')).matchAll(/(--[\w-]+):\s*([^;]+);/g)].map(
+          ([, name, value]) => [name, value.trim()],
+        ),
+      );
+      const page = parseHsl(scope.get('--theme-bg-color') ?? '');
+      // The third argument is the I9kSection green, which the band never reads.
+      const token = (name: string) => resolveColor(`var(${name})`, scope, page);
+      const fill = over(resolveColor(fills[theme], scope, page), page);
+      // The band has to show: a 1.04:1 step on the page was too faint in a browser.
+      expect(contrast(fill, page)).toBeGreaterThan(1.05);
+      const pairs: [string, number][] = [
+        ['--text-color', 4.5],
+        ['--text-color-light', 4.5],
+        ['--primary-text-color', 4.5],
+        ['--error-color', 4.5],
+        ['--warning-color', 4.5],
+        ['--success-color', 4.5],
+        // Only page and section titles use it, which are large bold text.
+        ['--accent-text-color', 3],
+        // Non-text UI: control borders and focus rings need 3:1.
+        ['--control-border-color', 3],
+        ['--focus-color', 3],
+      ];
+      const failures = pairs.flatMap(([name, minimum]) => {
+        const ratio = contrast(token(name), fill);
+        return ratio >= minimum ? [] : [`${name}: ${ratio.toFixed(2)}:1`];
+      });
+
+      expect(failures).toEqual([]);
+    },
+  );
+
   it('stops the I9kGlow drift for reduced motion', async () => {
     const stylesheet = await buildComponentStylesheet('I9kGlow');
     let animatedRule: Rule | undefined;

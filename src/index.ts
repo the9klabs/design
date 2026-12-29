@@ -88,6 +88,7 @@ export { default as I9kButton } from './components/I9kButton.vue';
 export { default as I9kButtonGroup } from './components/I9kButtonGroup.vue';
 export { default as I9kCheckboxGroup } from './components/I9kCheckboxGroup.vue';
 export { default as I9kBadge } from './components/I9kBadge.vue';
+export { default as I9kBand } from './components/I9kBand.vue';
 export { default as I9kChat } from './components/I9kChat.vue';
 export { default as I9kChatBubble } from './components/I9kChatBubble.vue';
 export { default as I9kChatComposer } from './components/I9kChatComposer.vue';
