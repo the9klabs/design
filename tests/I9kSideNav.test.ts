@@ -1,4 +1,5 @@
-import { defineComponent } from 'vue';
+import { createSSRApp, defineComponent } from 'vue';
+import { renderToString } from '@vue/server-renderer';
 import { mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
 
@@ -77,59 +78,105 @@ describe('I9kSideNav', () => {
     expect(wrapper.get('ul').element.contains(footer.element)).toBe(false);
   });
 
-  describe('a link with children', () => {
-    const grouped = [
-      { id: 'dashboard', label: 'Dashboard', href: '/admin' },
+  it('draws a decorative icon on the rows that name one', () => {
+    const wrapper = mount(I9kSideNav, {
+      props: { label: 'Admin sections', links: [{ ...links[0]!, icon: 'dashboard' }, links[1]!] },
+    });
+
+    const rows = wrapper.findAll('a');
+    expect(rows[0]!.get('svg').attributes('aria-hidden')).toBe('true');
+    expect(rows[1]!.find('svg').exists()).toBe(false);
+  });
+
+  describe('a group', () => {
+    const grouped = (current?: string) => [
+      { id: 'dashboard', label: 'Dashboard', href: '/admin', current: current === 'dashboard' },
       {
         id: 'sales',
         label: 'Sales',
-        href: '/admin/orders',
         children: [
-          { id: 'orders', label: 'Orders', href: '/admin/orders', current: true },
+          { id: 'orders', label: 'Orders', href: '/admin/orders', current: current === 'orders' },
           { id: 'report', label: 'Sales report', href: '/admin/sales' },
         ],
       },
+      {
+        id: 'tools',
+        label: 'Tools',
+        children: [
+          { id: 'quiz', label: 'Quizzes', href: '/admin/quizzes', current: current === 'quiz' },
+        ],
+      },
     ];
+    const mountOn = (current?: string) =>
+      mount(I9kSideNav, { props: { label: 'Admin sections', links: grouped(current) } });
+    type Wrapper = ReturnType<typeof mountOn>;
+    const openStates = (wrapper: Wrapper) =>
+      wrapper.findAll('details').map((group) => (group.element as HTMLDetailsElement).open);
+    // jsdom does not toggle a <details> when its summary is pressed.
+    const press = async (wrapper: Wrapper, index: number) => {
+      const group = wrapper.findAll('details')[index]!;
+      const element = group.element as HTMLDetailsElement;
+      element.open = !element.open;
+      await group.trigger('toggle');
+    };
 
-    it("lists the children in a list inside their parent's item", () => {
-      const wrapper = mount(I9kSideNav, { props: { label: 'Admin sections', links: grouped } });
+    it('names a disclosure, not a link, and lists its pages as links', () => {
+      const wrapper = mountOn();
 
-      expect(wrapper.findAll('li li a').map((link) => link.text())).toEqual([
-        'Orders',
-        'Sales report',
+      expect(wrapper.findAll('summary').map((row) => row.text())).toEqual(['Sales', 'Tools']);
+      expect(wrapper.find('summary a').exists()).toBe(false);
+      expect(wrapper.findAll('li li a').map((link) => link.attributes('href'))).toEqual([
+        '/admin/orders',
+        '/admin/sales',
+        '/admin/quizzes',
       ]);
-      expect(wrapper.findAll('li ul')).toHaveLength(1);
     });
 
-    it('marks only the current child, though its parent leads to the same page', () => {
-      // RouterLink and NuxtLink set aria-current themselves on an exact match.
-      const ExactMatchLink = defineComponent({
-        props: { to: { type: String, required: true } },
-        template: `<a :href="to" :aria-current="to === '/admin/orders' ? 'page' : undefined"><slot /></a>`,
-      });
-      const wrapper = mount(I9kSideNav, {
-        props: { label: 'Admin sections', links: grouped, linkComponent: ExactMatchLink },
-      });
+    it('starts open only when it holds the current page', () => {
+      expect(openStates(mountOn('orders'))).toEqual([true, false]);
+      expect(openStates(mountOn('dashboard'))).toEqual([false, false]);
+    });
+
+    it('is open in the server render when it holds the current page', async () => {
+      const html = await renderToString(
+        createSSRApp(I9kSideNav, { label: 'Admin sections', links: grouped('orders') }),
+      );
+
+      expect(html.match(/<details[^>]* open/g)).toHaveLength(1);
+    });
+
+    it('opens when the reader arrives on one of its pages, leaving the others as they were', async () => {
+      const wrapper = mountOn('orders');
+
+      await wrapper.setProps({ links: grouped('quiz') });
+
+      expect(openStates(wrapper)).toEqual([true, true]);
+    });
+
+    it('stays as the reader left it across a navigation', async () => {
+      const wrapper = mountOn('orders');
+      await press(wrapper, 0);
+      await press(wrapper, 1);
+
+      await wrapper.setProps({ links: grouped('dashboard') });
+
+      expect(openStates(wrapper)).toEqual([false, true]);
+    });
+
+    it('marks only the current page', () => {
+      const wrapper = mountOn('orders');
 
       expect(wrapper.findAll('[aria-current="page"]').map((link) => link.text())).toEqual([
         'Orders',
       ]);
     });
 
-    it('renders children through the link component too', () => {
+    it('renders its pages through the link component too', () => {
       const wrapper = mount(I9kSideNav, {
-        props: { label: 'Admin sections', links: grouped, linkComponent: RouterLinkStub },
+        props: { label: 'Admin sections', links: grouped(), linkComponent: RouterLinkStub },
       });
 
-      expect(wrapper.findAll('li li [data-router-link]')).toHaveLength(2);
-    });
-
-    it('renders no inner list for an empty children list', () => {
-      const wrapper = mount(I9kSideNav, {
-        props: { label: 'Admin sections', links: [{ ...grouped[0]!, children: [] }] },
-      });
-
-      expect(wrapper.find('li ul').exists()).toBe(false);
+      expect(wrapper.findAll('li li [data-router-link]')).toHaveLength(3);
     });
   });
 });

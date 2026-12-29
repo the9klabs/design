@@ -2,6 +2,18 @@
 
 What was decided about this project, and why. Newest first. A replaced decision stays here and points to the one that replaced it.
 
+## 2026-12-29: The side nav's icons are pixel art
+
+- **Why:** The owner's icons are pixel art. Pixel icons were kept to lesson content before.
+- **Source:** The owner, for 9k.school's side menus
+- **Replaced by:** Nothing
+
+## 2026-12-29: A group in the side nav opens in place and is not a link
+
+- **Why:** As a link, it loaded its first page and closed the phone drawer before the reader could choose a subpage. The owner wants several groups open at once.
+- **Source:** The owner, for 9k.school's admin menu
+- **Replaced by:** Nothing
+
 ## 2026-12-26: The pines in the sky's winter theme are drawn in text characters
 
 - **Why:** Not recorded

@@ -51,7 +51,7 @@ const learningFrameExports = [
 ] as const;
 
 const sideNavExports = [
-  "export type { I9kSideNavLink } from './types/components';",
+  "export type { I9kSideNavGroup, I9kSideNavLink } from './types/components';",
   "export { default as I9kSideNav } from './components/I9kSideNav.vue';",
 ] as const;
 

@@ -6,8 +6,8 @@ import type { I9kPixelIconTone } from '../types/components';
 import type { I9kPixelIconName } from '../types/icons';
 
 /**
- * A small pixel drawing of what a lesson holds, with a light top edge and a
- * dark bottom edge (showcase: Foundations, Pixel accents).
+ * A small pixel drawing of what a lesson holds or where a menu row leads, with
+ * a light top edge and a dark bottom edge (showcase: Foundations, Pixel accents).
  * Always decorative: the text beside it says what it is. One size, 24px, so
  * each pixel of the 12 by 12 grid is a whole 2px.
  */

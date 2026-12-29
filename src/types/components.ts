@@ -1,3 +1,5 @@
+import type { I9kPixelIconName } from './icons';
+
 export type I9kBadgeVariant = 'solid' | 'outline' | 'tag';
 
 export type I9kComponentSize = 'sm' | 'md' | 'lg';
@@ -138,10 +140,17 @@ export interface I9kSideNavLink {
   id: string;
   label: string;
   href: string;
+  icon?: I9kPixelIconName;
   /** The section the reader is in: rendered with aria-current="page". */
   current?: boolean;
-  /** Subpages listed under this link. Pass them only while the group is open. */
-  children?: Omit<I9kSideNavLink, 'children'>[];
+}
+
+/** Subpages under one name. It opens in place and is not itself a link. */
+export interface I9kSideNavGroup {
+  id: string;
+  label: string;
+  icon?: I9kPixelIconName;
+  children: I9kSideNavLink[];
 }
 
 /** One action in an I9kMenu; `id` is what `select` reports. */

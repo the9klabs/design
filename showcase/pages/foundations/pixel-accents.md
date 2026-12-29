@@ -17,9 +17,10 @@ Use a pixel accent only for:
 - **achievements**: what was earned, what is still locked;
 - **numbers and identifiers**: scores, counts, amounts, dates, references, codes;
 - **what a lesson holds**: a prompt, a file, a quiz, the lock on it, and the check on a finished one;
+- **the rows of a side menu**: the icon beside each page's name in `I9kSideNav`;
 - **an identity mark** when a person has no photo.
 
-Never use it for panels, cards, buttons, inputs, navigation, headings or body text. Those stay in
+Never use it for panels, cards, buttons, inputs, other navigation, headings or body text. Those stay in
 the calm language, so an accent keeps meaning something.
 
 ## The pieces
@@ -43,7 +44,8 @@ the calm language, so an accent keeps meaning something.
 ## Components
 
 `I9kPixelMeter` draws progress and levels in pixel blocks, `I9kPixelAvatar` is an identity mark
-drawn from a seed, and `I9kPixelIcon` marks what a lesson holds.
+drawn from a seed, and `I9kPixelIcon` marks what a lesson holds and
+the rows of a side menu.
 
 ```vue demo
 <div style="display: grid; gap: var(--spacing-6)">
