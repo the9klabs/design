@@ -16,7 +16,7 @@ Emits: none.
 
 Slots: default: the section's content, its heading included.
 
-Behavior: the band's box keeps its parent's width, so inside the page column (I9kPageContainer or I9kContainer) the content keeps the column's edge while the fill reaches both viewport edges, with no horizontal scrollbar. In the light theme the fill is --surface-sunken-color, a step darker than the page, with panels a step above it. In the dark theme it is --surface-color, a step lighter than the page and the same fill as a resting panel, which keeps its border. Block padding is --spacing-18 (3.25rem). No theme token is re-mapped, so status colors, modals and toasts behave as they do on the page.
+Behavior: the band's box keeps its parent's width, so inside the page column (I9kPageContainer or I9kContainer) the content keeps the column's edge while the fill reaches both viewport edges, with no horizontal scrollbar. In the light theme the fill is 7% of --theme-text-color over the page, a clear step darker than it, with panels lighter than both. In the dark theme it is --surface-color, a step lighter than the page and the same fill as a resting panel, which keeps its border. Block padding is --spacing-18 (3.25rem). No theme token is re-mapped, so status colors, modals and toasts behave as they do on the page.
 
 Tuning: set --i9k-band-bg (the fill) or --i9k-band-padding (the block padding) from a class of your own on the band.
 
@@ -36,7 +36,7 @@ Usage:
     'An ancestor with `overflow: hidden`, `clip` or `auto` cuts the fill off at that ancestor edge, and the fill paints over the background of a non-positioned side column beside the page column.',
     'Inside the page column, do not put an I9kContainer in the band: the gutter comes off twice on a phone. Outside a column, put one inside it.',
     'With `as="section"` it is a region landmark only when named with `aria-labelledby` or `aria-label`.',
-    "In the light theme, surfaces that use the sunken color themselves lose that step on the band: the pressed state of every I9kIconButton except primary and of every I9kButton except primary, link and an active filter or page button, I9kChat's footer, I9kNinoMaze's floor and I9kRevealImage's placeholder. A light hover fill is also fainter on the band than on the page.",
+    'In the light theme the hover fill is lighter than the band, so a ghost I9kIconButton brightens on hover instead of darkening, and more faintly than on the page.',
     'In the dark theme, a resting panel or control has the same fill as the band and only its border sets it apart, so a borderless `--surface-color` surface disappears. So does the hover fill of a linked I9kTimelineCard, which is `--surface-color` with no border.',
     'In forced colors the fill is dropped, and the section reads as it does without a band.',
     'For the green band, use `I9kSection variant="primary" full-width`. A band placed inside that green section takes its translucent-white re-map.',

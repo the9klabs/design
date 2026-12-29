@@ -30,9 +30,11 @@ withDefaults(
    background under the column too would antialias a fractional edge differently
    and leave a hairline. Longhands, because Prettier reads the `//` in the
    border-image shorthand as a comment. Padding, not margin, so two bands in a
-   row meet. */
+   row meet. The fill is a tint, not a solid gray, so it also works inside the
+   green I9kSection, and it steps past --surface-hover-color, which would hide a
+   ghost button's hover. */
 .i9k-band {
-  --i9k-band-bg: var(--surface-sunken-color);
+  --i9k-band-bg: color-mix(in srgb, var(--theme-text-color) 7%, transparent);
   --i9k-band-padding: var(--spacing-18);
 
   padding-block: var(--i9k-band-padding);
@@ -41,7 +43,7 @@ withDefaults(
   border-image-outset: 0 100vw;
 }
 
-/* A lighter surface: the sunken step is too faint to see on the dark page. */
+/* The surface token: 7% of the text color would lift the band above its panels. */
 :global(.dark .i9k-band) {
   --i9k-band-bg: var(--surface-color);
 }

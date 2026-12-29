@@ -503,7 +503,7 @@ describe('scoped existing component compiled styles', () => {
   it('bleeds I9kBand with a border-image outset and no box of its own', async () => {
     const stylesheet = await buildComponentStylesheet('I9kBand');
     const band = declarations(
-      findRule(stylesheet, '--i9k-band-bg', 'var(--surface-sunken-color)', '.i9k-band'),
+      findRule(stylesheet, 'padding-block', 'var(--i9k-band-padding)', '.i9k-band'),
     );
     const boxes: string[] = [];
 
@@ -548,20 +548,19 @@ describe('scoped existing component compiled styles', () => {
       const fills = { light: '', dark: '' };
       stylesheet.walkDecls('--i9k-band-bg', (decl) => {
         const selector = (decl.parent as Rule).selector;
-        fills[selector.includes('.dark') ? 'dark' : 'light'] = decl.value.replace(
-          /^var\((.+)\)$/,
-          '$1',
-        );
+        fills[selector.includes('.dark') ? 'dark' : 'light'] = decl.value;
       });
-      expect(fills).toEqual({ light: '--surface-sunken-color', dark: '--surface-color' });
 
       const block = tokenSource.slice(tokenSource.indexOf(`html.${theme} {`));
-      const token = (name: string) => {
-        const match = block.match(new RegExp(`${name}:\\s*([^;]+);`));
-        if (!match) throw new Error(`tokens.css defines no ${name} for ${theme}`);
-        return parseHsl(match[1].trim());
-      };
-      const fill = token(fills[theme]);
+      const scope = new Map(
+        [...block.slice(0, block.indexOf('}')).matchAll(/(--[\w-]+):\s*([^;]+);/g)].map(
+          ([, name, value]) => [name, value.trim()],
+        ),
+      );
+      const page = parseHsl(scope.get('--theme-bg-color') ?? '');
+      // The third argument is the I9kSection green, which the band never reads.
+      const token = (name: string) => resolveColor(`var(${name})`, scope, page);
+      const fill = over(resolveColor(fills[theme], scope, page), page);
       const pairs: [string, number][] = [
         ['--text-color', 4.5],
         ['--text-color-light', 4.5],

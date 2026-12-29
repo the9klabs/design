@@ -185,13 +185,13 @@ plans behind this work live in `docs/superpowers/`.
   the column plus twice that size's gutter (1304px for `lg`, 1232px for `sm`). Anything that must
   share the bar's edge on every viewport is an `I9kContainer`.
 - `I9kBand` is the neutral full-width band for pacing long pages; the caller alternates it. From
-  inside the page column it paints `--surface-sunken-color` in light and `--surface-color` in dark,
-  where the sunken step is too faint to see, with the same `border-image` outset as the green band.
-  It has no heading and re-maps no token, which is why it is its own component and not an
-  `I9kSection` variant: pages keep their `I9kSectionHeading`. A new component that paints either of
-  those colors at rest without a border disappears on the band in that theme, so check it there.
-  `tests/I9kExistingComponentStyles.test.ts` checks text on the fill for WCAG AA contrast in both
-  themes.
+  inside the page column it paints a 7% tint of `--theme-text-color` in light and `--surface-color`
+  in dark, because `--surface-sunken-color` is too faint a step in both, with the same
+  `border-image` outset as the green band. It has no heading and re-maps no token, which is why it
+  is its own component and not an `I9kSection` variant: pages keep their `I9kSectionHeading`. A new
+  component that paints `--surface-color` without a border disappears on the dark band, so check it
+  there. `tests/I9kExistingComponentStyles.test.ts` checks text on the fill for WCAG AA contrast in
+  both themes.
 - `I9kToaster` is the one place notifications appear: install `createI9kToaster()` per app, render
   one `<I9kToaster />` at the root before the page content in the tree (a toaster never announces a
   toast raised before its own setup ran, so one raised by a page's setup above it would be shown but

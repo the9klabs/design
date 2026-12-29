@@ -96,7 +96,7 @@ behalf, and none was confirmed by them. "Decisions" lists each with what it cost
 
 ```css
 .i9k-band {
-  --i9k-band-bg: var(--surface-sunken-color);
+  --i9k-band-bg: color-mix(in srgb, var(--theme-text-color) 7%, transparent);
   --i9k-band-padding: var(--spacing-18);
 
   padding-block: var(--i9k-band-padding);
@@ -105,7 +105,7 @@ behalf, and none was confirmed by them. "Decisions" lists each with what it cost
   border-image-outset: 0 100vw;
 }
 
-/* A lighter surface: the sunken step is too faint to see on the dark page. */
+/* The surface token: 7% of the text color would lift the band above its panels. */
 :global(.dark .i9k-band) {
   --i9k-band-bg: var(--surface-color);
 }
@@ -131,14 +131,19 @@ behalf, and none was confirmed by them. "Decisions" lists each with what it cost
 
 ### The fill, in both themes
 
-Light: `--surface-sunken-color`, `hsl(0 0% 96%)` on the 98% page. Dark: `--surface-color`,
-`hsl(0 0% 10%)` on the 6% page, which is the issue's "a lighter surface", not an accent tint.
+Light: 7% of `--theme-text-color` over the page, which lands at about `hsl(0 0% 92%)` on the 98%
+page (1.15:1). Dark: `--surface-color`, `hsl(0 0% 10%)` on the 6% page (1.09:1), which is the
+issue's "a lighter surface", not an accent tint.
 
-- Changed during the build, after looking at candidates in a browser with real panels and buttons.
-  The first design used the sunken token in both themes. In light it reads as a quiet band; in dark
-  its 2-point step (8% on 6%, 1.04:1) could hardly be seen.
-- Light stays at 96% because one step stronger meets `--surface-hover-color` (94%), and a ghost
-  `I9kIconButton` on the band would lose its hover fill.
+- Changed twice after looking at candidates in a browser with real panels and buttons. The first
+  design used `--surface-sunken-color` in both themes, a 1.04:1 step in each. The build replaced it
+  in dark, where it could hardly be seen, and the review of pull request #90 showed that light had
+  the same weak step.
+- Light cannot sit near `--surface-hover-color` (94%), or a ghost `I9kIconButton` on the band would
+  lose its hover fill. Past it, at 92%, that hover is as far from the band as it was at 96%
+  (1.05:1), but lighter than the band instead of darker.
+- It is a mix with `transparent` and not a fixed gray, because no token has this value, and inside
+  the green `I9kSection` a light gray would sit under white text.
 - In light the order is page, band, panel. In dark a resting panel or control shares the band's
   fill and is told apart by its border (`--border-color`, 25%); hover fills (18%) stay clear,
   except on a linked `I9kTimelineCard`, whose borderless hover fill is `--surface-color` itself and
@@ -147,14 +152,10 @@ Light: `--surface-sunken-color`, `hsl(0 0% 96%)` on the 98% page. Dark: `--surfa
   already mean "selected" and "success", and green emphasis belongs to the primary band.
 - No theme token is re-mapped, so status colours, modals, tooltips and toasts behave on the band
   as they do on the page.
-- Known overlap: in the light theme, components that use `--surface-sunken-color` themselves lose
-  that step on the band: the pressed state of every `I9kIconButton` except primary and of every
-  `I9kButton` except primary, link and an active filter or page button (transient, and the press
-  still moves the button 1px), `I9kChat`'s footer, the floor of `I9kNinoMaze`, and
-  `I9kRevealImage`'s placeholder. A light hover fill is also two points from the band where it is
-  four from the page, so it reads fainter. In the dark theme, resting `--surface-color` surfaces
-  keep only their border, and a linked `I9kTimelineCard` loses its hover fill. The registry
-  entry lists these as a gotcha.
+- Known overlap: in the light theme `--surface-hover-color` and `--surface-sunken-color` are lighter
+  than the band, so a ghost button's hover brightens instead of darkening and is fainter than on the
+  page. In the dark theme, resting `--surface-color` surfaces keep only their border, and a linked
+  `I9kTimelineCard` loses its hover fill. The registry entry lists these as gotchas.
 
 ### Accessibility
 
@@ -196,17 +197,17 @@ Light: `--surface-sunken-color`, `hsl(0 0% 96%)` on the 98% page. Dark: `--surfa
 
 ## Decisions (made on the owner's behalf)
 
-| Decision                                                                                        | Why                                                                                                                                   | Cost if wrong                                                                                                    |
-| ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| Build it.                                                                                       | The owner chose to have this issue built, which answers "is this wanted at all".                                                      | None here: nothing renders the band until a site adds it.                                                        |
-| A new `I9kBand`, not an `I9kSection` variant.                                                   | The target pages use `I9kSectionHeading` inside the column; `I9kSection` forces its own heading.                                      | A public component to deprecate, and the variant to add: about a day, plus a legacy period if a site adopted it. |
-| Dark mode is a lighter neutral surface, not an accent tint.                                     | The tint already means selected and success.                                                                                          | One declaration (`--i9k-band-bg`), or a per-site override, no API change.                                        |
-| The fill is `--surface-sunken-color` in light and `--surface-color` in dark, with no new token. | Existing tokens. In light the sunken step reads as a band and keeps hover fills visible; in dark it was too faint, seen in a browser. | One declaration per theme, or a per-site `--i9k-band-bg`. In dark, panels on the band keep only their border.    |
-| One fill only; no `variant` or `tone` prop.                                                     | Nothing asks for a second.                                                                                                            | Adding a prop later is additive.                                                                                 |
-| The consumer alternates; the component does not.                                                | Pages interleave heroes, CTAs and rails, so nth-child rules would guess wrong.                                                        | Sites write one wrapper per banded section.                                                                      |
-| Default block padding `--spacing-18` (3.25rem), the full-width primary band's.                  | The two bands match when they share a page.                                                                                           | A per-site `--i9k-band-padding`, or one declaration.                                                             |
-| Forced colors drops the fill instead of drawing borders.                                        | A border would span only the column, not the viewport.                                                                                | One rule.                                                                                                        |
-| No consumer-site change in this work.                                                           | The issue's affected system is the package.                                                                                           | The band ships unused until a site adopts it.                                                                    |
+| Decision                                                                                    | Why                                                                                                        | Cost if wrong                                                                                                                                                                             |
+| ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Build it.                                                                                   | The owner chose to have this issue built, which answers "is this wanted at all".                           | None here: nothing renders the band until a site adds it.                                                                                                                                 |
+| A new `I9kBand`, not an `I9kSection` variant.                                               | The target pages use `I9kSectionHeading` inside the column; `I9kSection` forces its own heading.           | A public component to deprecate, and the variant to add: about a day, plus a legacy period if a site adopted it.                                                                          |
+| Dark mode is a lighter neutral surface, not an accent tint.                                 | The tint already means selected and success.                                                               | One declaration (`--i9k-band-bg`), or a per-site override, no API change.                                                                                                                 |
+| The fill is a 7% text-color tint in light and `--surface-color` in dark, with no new token. | Both read as a band in a browser; the sunken token's 1.04:1 step did not in dark and was as weak in light. | One declaration per theme, or a per-site `--i9k-band-bg`. If light reads as too strong, `--surface-sunken-color` is the quiet option. In dark, panels on the band keep only their border. |
+| One fill only; no `variant` or `tone` prop.                                                 | Nothing asks for a second.                                                                                 | Adding a prop later is additive.                                                                                                                                                          |
+| The consumer alternates; the component does not.                                            | Pages interleave heroes, CTAs and rails, so nth-child rules would guess wrong.                             | Sites write one wrapper per banded section.                                                                                                                                               |
+| Default block padding `--spacing-18` (3.25rem), the full-width primary band's.              | The two bands match when they share a page.                                                                | A per-site `--i9k-band-padding`, or one declaration.                                                                                                                                      |
+| Forced colors drops the fill instead of drawing borders.                                    | A border would span only the column, not the viewport.                                                     | One rule.                                                                                                                                                                                 |
+| No consumer-site change in this work.                                                       | The issue's affected system is the package.                                                                | The band ships unused until a site adopts it.                                                                                                                                             |
 
 ## Left to the builder
 
