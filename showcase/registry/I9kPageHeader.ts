@@ -10,7 +10,7 @@ export const I9kPageHeaderEntry: ShowcaseEntry = {
 import { I9kPageHeader } from '@9klabs/design';
 
 Props:
-- title: string (required). Wrap a phrase in single asterisks to set it in the accent colour (title="Not talk. *Numbers.*"). The marks need whitespace or the title's edge outside them, and punctuation goes inside them. Everything else, HTML included, is plain text.
+- title: string (required). Wrap a phrase in single asterisks to set it in the accent colour (title="Not talk. *Numbers.*"). The marks need whitespace or the title's edge outside them; sentence punctuation may follow the closing mark (title="Why *Vue*?") and then keeps the heading's colour. Everything else, HTML included, is plain text.
 - description?: string | null (default null)
 - id?: string | null (default null) — set on the rendered heading element.
 - level?: 1 | 2 | 3 | 4 | 5 | 6 (default 1) — the rendered heading level (renders <h{level}>).

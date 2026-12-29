@@ -42,11 +42,36 @@ describe('splitAccentText', () => {
     '**word**',
     '***',
     'a * b',
-    '*Numbers*.',
     '* spaced *',
     'x*y* z',
+    '*args, **kwargs',
+    '*.log, *.txt',
+    'COUNT(*) vs SUM(*)',
   ])('leaves %s as typed', (title) => {
     expect(splitAccentText(title)).toEqual([plain(title)]);
+  });
+
+  it.each(['.', ',', '!', '?', ':', ';', '…', '،', '؛', '؟', '?!'])(
+    'leaves %s after the closing mark out of the phrase',
+    (punctuation) => {
+      expect(splitAccentText(`هل *نحتاجه*${punctuation}`)).toEqual([
+        plain('هل '),
+        accent('نحتاجه'),
+        plain(punctuation),
+      ]);
+      expect(splitAccentText(`*Vue*${punctuation} Yes`)).toEqual([
+        accent('Vue'),
+        plain(`${punctuation} Yes`),
+      ]);
+    },
+  );
+
+  it.each(['\u200e', '\u200f', '\u061c'])('sees past an invisible direction mark (%j)', (mark) => {
+    expect(splitAccentText(`هل ${mark}*نحتاجه*${mark}؟`)).toEqual([
+      plain(`هل ${mark}`),
+      accent('نحتاجه'),
+      plain(`${mark}؟`),
+    ]);
   });
 
   it('keeps a literal asterisk beside a marked phrase', () => {

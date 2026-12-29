@@ -53,11 +53,15 @@ that returns the ordered segments `{ text: string; accent: boolean }[]`:
 
 - A phrase opens with a `*` that starts the title or follows whitespace, and closes with a `*`
   that ends the title or is followed by whitespace. Between them: no `*`, and neither the first
-  nor the last character is whitespace (one character is enough). Punctuation that belongs to
-  the phrase goes inside the marks: `*Numbers.*`, not `*Numbers*.`
+  nor the last character is whitespace (one character is enough).
+- Sentence punctuation (`. , ! ? : ; …` and the Arabic `، ؛ ؟`) may stand between the closing `*`
+  and that whitespace or end. Inside the marks it takes the accent colour (`*Numbers.*`); after
+  them it keeps the heading's (`هل *نحتاجه*؟`).
+- Invisible direction marks (U+200E, U+200F, U+061C), common in pasted Arabic, may sit outside
+  either mark.
 - A title may hold several phrases; each is emphasised (`*a* and *b*`, `*a* *b*`).
 - Anything else is literal and renders exactly as typed: `2*3*4`, `5 * 3 * 2`,
-  `*args and **kwargs`, `*.md and *.txt`, `**word**`, `***`, a lone `*`, `*Numbers*.`
+  `*args and **kwargs`, `*.md and *.txt`, `**word**`, `***`, a lone `*`.
 - The asterisks of a matched pair are not rendered. Empty-text segments are dropped. A title
   with no phrase returns one plain segment holding the whole title.
 - Do not use a regular-expression lookbehind: Safari before 16.4 fails to parse the whole module.
@@ -177,7 +181,7 @@ Each was the planner's call.
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Mark the phrase with `*…*` in the title string (approach 1).                                                                                                                                                                                     | Switching to a prop or slot later means editing every marked string on the sites; the parser and tests are thrown away.                                                                                                    |
 | Marked phrases are always parsed, in every title both components receive, including 9k.school lesson titles from its database; no opt-in prop, no escape. The word-boundary rule keeps code-like titles (`2*3*4`, `*args and **kwargs`) literal. | A stored title holding a standalone `*word*` loses its asterisks and turns that word orange. Fix: an opt-out prop on both components (a small conflict with #55). Worth one query of lesson titles for `*` before release. |
-| Punctuation must sit inside the marks (`*Numbers.*`).                                                                                                                                                                                            | An author who writes `*Numbers*.` sees literal asterisks, which is visible at once and fixed in the string.                                                                                                                |
+| Sentence punctuation may follow the closing mark and keeps the heading's colour (`Why *Vue*?`). Changed in review: at first it had to sit inside the marks.                                                                                      | Slightly more titles match, such as `*args*, explained`. Fix: take the punctuation out of one pattern.                                                                                                                     |
 | Arabic and Latin share one look: colour only, never italic.                                                                                                                                                                                      | If italics are wanted for Latin, one `font-style` rule scoped away from `:lang(ar)`.                                                                                                                                       |
 | The colour is a new themed token, `--accent-text-color`, tuned to 4.5:1, so the light theme's word is a darker orange than the brand `--accent-color`.                                                                                           | If the pure brand orange is wanted, set the token to `hsl(23 98% 46%)` and lower the tests to 3:1 (large text only).                                                                                                       |
 | On the green section the word is a pale orange tint, not the orange.                                                                                                                                                                             | If it reads too weak, the alternative is a different treatment there (underline); one rule in `I9kSection`.                                                                                                                |

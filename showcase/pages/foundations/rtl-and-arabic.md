@@ -49,6 +49,9 @@ emphasis is colour only in every language, never italic, because the Arabic face
 <I9kPageHeader title="عملي، *مش كلام*" />
 ```
 
+Punctuation after the closing mark, as in `هل *نحتاجه*؟`, keeps the heading's own colour. Put it
+inside the marks to colour it too.
+
 ## Mixed content
 
 A page in one language often quotes the other. Mark the quoted part on its own element:
