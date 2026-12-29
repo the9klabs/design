@@ -52,6 +52,10 @@ withDefaults(
   font-family: var(--font-arabic-sans);
   letter-spacing: 0;
 }
+/* An anchor jump lands on the title, so leave room for a one-line eyebrow and its margin. */
+.section-heading-eyebrow + .section-heading-title {
+  scroll-margin-top: calc(0.75rem * 1.5 + var(--spacing-4));
+}
 @media (max-width: 991px) {
   .section-heading-title {
     font-size: 1.25rem;
