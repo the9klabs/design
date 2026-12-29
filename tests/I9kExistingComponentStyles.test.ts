@@ -438,6 +438,12 @@ describe('scoped existing component compiled styles', () => {
       ['--theme-text-color', '--surface-sunken-color', 4.5],
       ['--theme-text-color', '--selected-hover-bg-color', 4.5],
       ['--theme-text-color', '--selected-pressed-bg-color', 4.5],
+      ['--accent-text-color', null, 4.5],
+      // On nested panels, only for headings: large bold text needs 3:1.
+      ['--accent-text-color', '--surface-color', 3],
+      ['--accent-text-color', '--surface-raised-color', 3],
+      ['--accent-text-color', '--surface-hover-color', 3],
+      ['--accent-text-color', '--surface-sunken-color', 3],
       ['--on-primary-color', '--primary-color', 4.5],
       ['--on-primary-color', '--primary-hover-color', 4.5],
       ['--on-primary-color', '--primary-pressed-color', 4.5],
@@ -548,5 +554,18 @@ describe('scoped existing component compiled styles', () => {
 
     expect(physical).toEqual([]);
     expect(endRule).toBeDefined();
+  });
+
+  it("keeps the heading's font on an accent phrase, upright in every language", async () => {
+    const stylesheet = await buildComponentStylesheet('I9kAccentText');
+    const accentRule = findRule(
+      stylesheet,
+      'color',
+      'var(--accent-text-color)',
+      '.i9k-accent-text',
+    );
+
+    expect(declarations(accentRule).get('font-family')).toBe('inherit');
+    expect(declarations(accentRule).get('font-style')).toBe('normal');
   });
 });

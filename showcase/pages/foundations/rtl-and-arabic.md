@@ -40,6 +40,18 @@ They do different jobs, so set both:
 The other right-to-left demos on this site work the same way: each one sets `lang` and `dir` on its
 own wrapper. To check a component in both directions, wrap it like this too.
 
+## Accent phrases in headings
+
+`I9kPageHeader` and `I9kSectionHeading` set a `*phrase*` in their title in the accent colour. The
+emphasis is colour only in every language, never italic, because the Arabic faces have no italic:
+
+```html
+<I9kPageHeader title="عملي، *مش كلام*" />
+```
+
+Punctuation after the closing mark, as in `هل *نحتاجه*؟`, keeps the heading's own colour. Put it
+inside the marks to colour it too.
+
 ## Mixed content
 
 A page in one language often quotes the other. Mark the quoted part on its own element:

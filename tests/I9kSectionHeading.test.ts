@@ -20,6 +20,20 @@ describe('I9kSectionHeading', () => {
     expect(wrapper.get('.section-heading-description').text()).toBe('Section supporting copy');
   });
 
+  it('sets a marked phrase of the title in the accent element', () => {
+    const wrapper = mount(I9kSectionHeading, {
+      props: { title: 'Not talk. *Numbers.* <b>x</b>' },
+    });
+
+    const title = wrapper.get('h2');
+    expect(title.text()).toBe('Not talk. Numbers. <b>x</b>');
+    // text() trims, so this one catches a space added at either end.
+    expect(title.element.textContent).toBe('Not talk. Numbers. <b>x</b>');
+    expect(title.findAll('em')).toHaveLength(1);
+    expect(title.get('em.i9k-accent-text').text()).toBe('Numbers.');
+    expect(title.find('b').exists()).toBe(false);
+  });
+
   it('renders the eyebrow above the heading, outside it', () => {
     const wrapper = mount(I9kSectionHeading, {
       props: { title: 'Books', eyebrow: 'Reading', id: 'books' },
@@ -39,5 +53,15 @@ describe('I9kSectionHeading', () => {
 
     expect(wrapper.find('.section-heading-eyebrow').exists()).toBe(false);
     expect(wrapper.element.firstElementChild?.tagName).toBe('H2');
+  });
+
+  it('marks a phrase in the title only, not in the eyebrow above it', () => {
+    const wrapper = mount(I9kSectionHeading, {
+      props: { title: 'Not talk. *Numbers.*', eyebrow: '*Proof*' },
+    });
+
+    expect(wrapper.get('.section-heading-eyebrow').text()).toBe('*Proof*');
+    expect(wrapper.get('h2').text()).toBe('Not talk. Numbers.');
+    expect(wrapper.findAll('em')).toHaveLength(1);
   });
 });

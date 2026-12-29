@@ -121,6 +121,7 @@ html.light {
   --theme-text-color: hsl(0 0% 10%);
   --text-color: hsl(0 0% 10%);
   --primary-text-color: hsl(143 64% 24%);
+  --accent-text-color: hsl(23 98% 38%);
   --text-color-light: hsl(0 0% 40%);
   --code-bg: hsl(0 0% 90%);
   --border-color: hsl(0 0% 84%);
@@ -153,6 +154,7 @@ html.dark {
   --theme-text-color: hsl(0 0% 96%);
   --text-color: hsl(0 0% 96%);
   --primary-text-color: hsl(143 58% 44%);
+  --accent-text-color: hsl(23 98% 50%);
   --text-color-light: hsl(0 0% 60%);
   --code-bg: hsl(0 0% 10%);
   --border-color: hsl(0 0% 25%);
