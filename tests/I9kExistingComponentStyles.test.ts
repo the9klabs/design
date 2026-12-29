@@ -425,6 +425,11 @@ describe('scoped existing component compiled styles', () => {
       ['--theme-text-color', '--selected-hover-bg-color', 4.5],
       ['--theme-text-color', '--selected-pressed-bg-color', 4.5],
       ['--accent-text-color', null, 4.5],
+      // On nested panels, only for headings: large bold text needs 3:1.
+      ['--accent-text-color', '--surface-color', 3],
+      ['--accent-text-color', '--surface-raised-color', 3],
+      ['--accent-text-color', '--surface-hover-color', 3],
+      ['--accent-text-color', '--surface-sunken-color', 3],
       ['--on-primary-color', '--primary-color', 4.5],
       ['--on-primary-color', '--primary-hover-color', 4.5],
       ['--on-primary-color', '--primary-pressed-color', 4.5],
