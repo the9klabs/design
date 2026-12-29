@@ -71,6 +71,7 @@ describe('showcase prop extraction', () => {
       'label',
       'size',
       'focusablePanel',
+      'keepMounted',
     ]);
   });
 
@@ -130,7 +131,7 @@ describe('showcase emit and slot extraction', () => {
   });
 
   it('reports a bound slot name in dynamic slot syntax rather than as default', () => {
-    expect(component('I9kTabs').slots).toEqual(['[selectedTab.value]']);
+    expect(component('I9kTabs').slots).toEqual(['[tab.value]']);
   });
 
   it('reports an unnamed slot as default', () => {

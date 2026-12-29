@@ -71,6 +71,14 @@ describe('I9kMenu', () => {
     expect(document.activeElement).toBe(trigger(wrapper).element);
   });
 
+  it('opens below its button unless placed on top', async () => {
+    const wrapper = mountMenu();
+    expect(wrapper.classes()).toContain('i9k-menu--bottom');
+
+    await wrapper.setProps({ placement: 'top' });
+    expect(wrapper.classes()).toContain('i9k-menu--top');
+  });
+
   it('closes on a press outside it', async () => {
     const wrapper = mountMenu();
     await trigger(wrapper).trigger('click');

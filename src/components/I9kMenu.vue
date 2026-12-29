@@ -6,7 +6,15 @@ import type { I9kMenuItem } from '../types/components';
 import I9kButton from './I9kButton.vue';
 import I9kIcon from './I9kIcon.vue';
 
-const props = defineProps<{ label: string; groups: I9kMenuItem[][] }>();
+const props = withDefaults(
+  defineProps<{
+    label: string;
+    groups: I9kMenuItem[][];
+    /** Which side of the button the panel opens on: `top` for a button at the bottom of the screen. */
+    placement?: 'bottom' | 'top';
+  }>(),
+  { placement: 'bottom' },
+);
 const emit = defineEmits<{ select: [id: string] }>();
 
 const shownGroups = computed(() => props.groups.filter((group) => group.length > 0));
@@ -36,7 +44,12 @@ const choose = (id: string) => {
 </script>
 
 <template>
-  <div ref="root" class="i9k-menu" @keydown="handleKeydown" @focusout="handleFocusout">
+  <div
+    ref="root"
+    :class="['i9k-menu', `i9k-menu--${placement}`]"
+    @keydown="handleKeydown"
+    @focusout="handleFocusout"
+  >
     <I9kButton
       :ref="setTrigger"
       class="i9k-menu__trigger"
@@ -90,6 +103,10 @@ const choose = (id: string) => {
   border-radius: var(--radius-md);
   background: var(--theme-bg-color);
   box-shadow: var(--shadow-md);
+}
+
+.i9k-menu--top .i9k-menu__panel {
+  inset-block: auto calc(100% + var(--spacing-4));
 }
 
 .i9k-menu__group {
