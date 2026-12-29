@@ -38,4 +38,10 @@ const href = computed(() => `https://github.com/${props.repo}`);
   font-weight: 600;
   transition: var(--transition);
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .github-embed__repo {
+    transition: none;
+  }
+}
 </style>

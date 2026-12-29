@@ -122,9 +122,14 @@ const editHintId = useId();
   transition: var(--transition);
 }
 
-.i9k-chat-bubble--editable .i9k-chat-bubble__body:hover,
-.i9k-chat-bubble--editable .i9k-chat-bubble__body:focus-visible {
-  opacity: 0.82;
+.i9k-chat-bubble--user.i9k-chat-bubble--editable .i9k-chat-bubble__body:hover,
+.i9k-chat-bubble--user.i9k-chat-bubble--editable .i9k-chat-bubble__body:focus-visible {
+  background: var(--primary-hover-color);
+}
+
+.i9k-chat-bubble--bot.i9k-chat-bubble--editable .i9k-chat-bubble__body:hover,
+.i9k-chat-bubble--bot.i9k-chat-bubble--editable .i9k-chat-bubble__body:focus-visible {
+  background: var(--surface-hover-color);
 }
 
 .i9k-chat-bubble__speaker {

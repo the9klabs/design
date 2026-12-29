@@ -206,7 +206,7 @@ function onBlur(event: FocusEvent) {
 }
 
 .i9k-code-input--disabled .i9k-code-input__box {
-  opacity: 0.6;
+  opacity: 0.5;
 }
 
 @media (prefers-reduced-motion: reduce) {

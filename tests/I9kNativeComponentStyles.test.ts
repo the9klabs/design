@@ -127,7 +127,14 @@ describe('native component compiled styles', () => {
     expect(
       findRule(stylesheet, 'outline', ring, ':has(.i9k-chat-composer__field:focus-visible)'),
     ).toBeDefined();
-    expect(findRule(stylesheet, 'outline', ring, '.i9k-chat-composer__send[data-v')).toBeDefined();
+    expect(
+      findRule(
+        stylesheet,
+        'outline',
+        '3px solid var(--focus-color)',
+        '.i9k-chat-composer__send[data-v',
+      ),
+    ).toBeDefined();
   });
 
   it('renders a custom aligned default radio while keeping card marks hidden', async () => {

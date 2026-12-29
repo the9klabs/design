@@ -436,8 +436,11 @@ onUnmounted(() => {
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .navigation,
+  .navigation__link,
   .navigation__blur,
   .navigation--phone-menu::after,
+  .navigation--phone-menu.is-open::after,
   .navigation--phone-menu .navigation__inner,
   .navigation--phone-menu .navigation__end,
   .navigation__bars span {

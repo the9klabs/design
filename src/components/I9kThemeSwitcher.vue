@@ -54,12 +54,12 @@ const icon = computed<I9kIconName>(() => (props.modelValue ? 'sun' : 'moon'));
 }
 
 .i9k-theme-switcher:hover {
-  border-color: var(--primary-color);
+  border-color: var(--primary-text-color);
   color: var(--primary-text-color);
 }
 
 .i9k-theme-switcher:focus-visible {
-  outline: 2px solid var(--focus-color);
+  outline: 3px solid var(--focus-color);
   outline-offset: 2px;
 }
 

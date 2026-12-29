@@ -289,4 +289,10 @@ const linkComponentFor = (link: I9kFooterLink) =>
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .i9k-footer__link {
+    transition: none;
+  }
+}
 </style>

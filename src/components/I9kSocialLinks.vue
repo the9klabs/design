@@ -87,9 +87,9 @@ const accessibleName = (item: I9kSocialLink) => {
   padding-inline: var(--spacing-6);
 }
 .social-link:hover {
-  border-color: var(--primary-color);
+  border-color: var(--primary-text-color);
   color: var(--primary-text-color);
-  transform: translateY(-1px);
+  transform: translateY(var(--lift));
 }
 .social-link__initial {
   display: grid;

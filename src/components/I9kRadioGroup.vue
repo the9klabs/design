@@ -286,7 +286,7 @@ const fieldsetAttrs = computed(() =>
 
 .i9k-radio-group--card .i9k-radio-group__option:not(:has(input:disabled)):hover {
   border-color: var(--primary-text-color);
-  transform: translateY(-2px);
+  transform: translateY(var(--lift));
 }
 
 .i9k-radio-group--card .i9k-radio-group__option:has(input:focus-visible) {

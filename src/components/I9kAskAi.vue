@@ -92,8 +92,8 @@ const links = computed(() =>
 }
 .i9k-ask-ai__link:hover,
 .i9k-ask-ai__link:focus-visible {
-  border-color: var(--primary-color);
-  transform: translateY(-1px);
+  border-color: var(--primary-text-color);
+  transform: translateY(var(--lift));
 }
 /* Each logo sits on a white disc in its own brand colour, so it reads the same
    on the light and the dark theme. */
@@ -110,6 +110,10 @@ const links = computed(() =>
   color: #d97757;
 }
 @media (prefers-reduced-motion: reduce) {
+  .i9k-ask-ai__link {
+    transition: none;
+  }
+
   .i9k-ask-ai__link:hover,
   .i9k-ask-ai__link:focus-visible {
     transform: none;

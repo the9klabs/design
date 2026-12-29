@@ -62,7 +62,7 @@ defineEmits<{ click: [event: MouseEvent] }>();
 
 .i9k-link-card:hover {
   transform: translateY(var(--lift));
-  border-color: var(--primary-color);
+  border-color: var(--primary-text-color);
   box-shadow: var(--shadow-md);
 }
 
@@ -122,6 +122,10 @@ defineEmits<{ click: [event: MouseEvent] }>();
   white-space: nowrap;
   transition: var(--transition);
 }
+/* Arabic letters join, so any spacing pulls them apart or pushes them together. */
+.i9k-link-card__badge:where(:lang(ar), .i9k-arabic *) {
+  letter-spacing: 0;
+}
 .link-card-image {
   width: var(--i9k-link-card-image-size);
   height: var(--i9k-link-card-image-size);
@@ -158,6 +162,7 @@ defineEmits<{ click: [event: MouseEvent] }>();
 
 @media (prefers-reduced-motion: reduce) {
   .i9k-link-card,
+  .i9k-link-card__badge,
   .link-card-name,
   .link-card-arrow {
     transition: none;

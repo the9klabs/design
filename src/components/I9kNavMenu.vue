@@ -309,6 +309,11 @@ onUnmounted(() => {
   text-decoration: none;
 }
 
+/* Arabic letters join, so any spacing pulls them apart or pushes them together. */
+.nav-menu__link:where(:lang(ar), .i9k-arabic *) {
+  letter-spacing: 0;
+}
+
 /* The active route borrows the wordmark's caret instead of inventing a
    separate active treatment. A router link marks itself: vue-router adds
    router-link-active for the whole branch and aria-current="page" on an exact
