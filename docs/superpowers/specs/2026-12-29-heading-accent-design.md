@@ -61,7 +61,8 @@ that returns the ordered segments `{ text: string; accent: boolean }[]`:
 - The asterisks of a matched pair are not rendered. Empty-text segments are dropped. A title
   with no phrase returns one plain segment holding the whole title.
 - Do not use a regular-expression lookbehind: Safari before 16.4 fails to parse the whole module.
-- The asterisk is safe in vue-i18n messages (its special characters are `{ } @ $ |`) and in JSON.
+- The asterisk needs no escaping in JSON, and vue-i18n leaves it alone: `Not talk. *Numbers.*`
+  and `*Ship* it`, run through the vue-i18n installed in ismail9k.com, came back unchanged.
 
 The boundary rule exists because titles are not only locale strings: 9k.school passes lesson
 titles from its database to `I9kPageHeader`, and a programming lesson may be called `2*3*4` or
@@ -85,9 +86,10 @@ its own `<style scoped>`:
 
 `I9kPageHeader` and `I9kSectionHeading` each replace the `{{ title }}` interpolation inside their
 heading element with `<I9kAccentText :text="title" />`. That is the only change to either
-component: no new prop, no new class on the heading, no change to their style blocks. This keeps
-the change to `I9kSectionHeading` to one hunk, so it merges cleanly beside #55, which adds an
-eyebrow label to the same file.
+component besides the import: no new prop, no new class on the heading, no change to their
+style blocks. #55 adds an eyebrow label to `I9kSectionHeading` in parallel; with no shared prop
+or style, the most the two can collide on is the template lines around the heading, a
+keep-both merge.
 
 `<em>` is the right element: the phrase is stressed. Screen readers read the title as one run of
 text, and the heading's text content is the title without the asterisks.
@@ -149,9 +151,10 @@ warm tint beside the white heading text.
 1. **Marks inside the string (chosen).** `title="Not talk. *Numbers.*"`. One translated string
    carries the emphasis, a translator moves the asterisks with the word, and neither component
    gets a new prop. Costs: a title that already holds a whole phrase between asterisks changes,
-   and a consumer that reuses the string elsewhere sees the asterisks. No locale or data file on
-   ismail9k.com or 9k.school holds such a pair today; 9k.school's lesson titles live in its
-   database and were not checked.
+   and a consumer that reuses the string elsewhere sees the asterisks. A search of the
+   locale, data and page files of ismail9k.com and of 9k.school's app found no such pair;
+   9k.school's lesson titles live in its database and were not checked, and the9klabs.com does
+   not use either heading yet.
 2. **A second prop naming the phrase.** `title="Not talk. Numbers." accent="Numbers."`. The title
    stays plain text everywhere. Costs: two translation keys that must stay in step (a translator
    who rewords one silently loses the emphasis), one phrase only, and a new prop on both

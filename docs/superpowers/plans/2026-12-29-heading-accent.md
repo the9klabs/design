@@ -15,7 +15,7 @@ Intent-Issue: #56 — https://github.com/the9klabs/design/issues/56
 
 - No `v-html` anywhere. Markup in a title stays visible text.
 - No existing prop, class, selector or test case is removed, renamed or edited. New tests and stories are appended.
-- `I9kSectionHeading.vue` and `I9kPageHeader.vue` change in exactly two places each: one `import` line and the `{{ title }}` interpolation. No new prop, no new class on the heading, no change to their `<style>` blocks. (#55 edits `I9kSectionHeading.vue` in parallel; this keeps the merge to one hunk.)
+- `I9kSectionHeading.vue` and `I9kPageHeader.vue` change in exactly two places each: one `import` line and the `{{ title }}` interpolation. No new prop, no new class on the heading, no change to their `<style>` blocks. (#55 edits `I9kSectionHeading.vue` in parallel; this keeps any conflict to a keep-both merge of the template lines around the heading.)
 - `I9kAccentText` is not exported from `src/index.ts`.
 - No regular-expression lookbehind (`(?<!…)`, `(?<=…)`) in `src/`.
 - Emphasis is colour only: `font-style: normal`, in every language.
@@ -138,7 +138,7 @@ git commit -m "feat: add splitAccentText for marked heading phrases"
 
 - [ ] **Step 1: Write the failing tests**
 
-In `tests/themeStyles.test.ts`, in the contrast test, add `'--accent-text-color'` to the foreground list that already holds `'--theme-text-color'`, `'--text-color-light'`, `'--error-color'`, `'--success-color'` (each must reach 4.5 on the three backgrounds). Check how that test resolves a theme: it must cover both light and dark as it does for the others.
+In `tests/themeStyles.test.ts`, in the contrast test, add `'--accent-text-color'` to the foreground list that already holds `'--theme-text-color'`, `'--text-color-light'`, `'--error-color'`, `'--success-color'` (each must reach 4.5 on the three backgrounds). That test is `it.each(['light', 'dark'])('keeps semantic text and controls legible in %s mode', …)`, so the one added line covers both themes.
 
 In `tests/I9kExistingComponentStyles.test.ts`, in `'keeps the text on every primary I9kSection surface at WCAG AA contrast'`, add to `pairs`:
 
