@@ -86,12 +86,18 @@ const displayCode = computed(() => props.code?.toUpperCase() ?? null);
 }
 
 .i9k-language-switcher:hover {
-  border-color: var(--primary-color);
+  border-color: var(--primary-text-color);
   color: var(--primary-text-color);
 }
 
 .i9k-language-switcher:focus-visible {
-  outline: 2px solid var(--focus-color);
+  outline: 3px solid var(--focus-color);
   outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .i9k-language-switcher {
+    transition: none;
+  }
 }
 </style>

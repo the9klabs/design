@@ -122,7 +122,7 @@ defineExpose({ focus });
 }
 
 .i9k-chat-composer--invalid {
-  border-color: var(--accent-color);
+  border-color: var(--error-color);
 }
 
 .i9k-chat-composer__field {
@@ -165,16 +165,16 @@ defineExpose({ focus });
 }
 
 .i9k-chat-composer__send:disabled {
-  opacity: 0.35;
+  opacity: 0.5;
   cursor: default;
 }
 
 .i9k-chat-composer__send:not(:disabled):hover {
-  opacity: 0.88;
+  background: var(--primary-hover-color);
 }
 
 .i9k-chat-composer__send:focus-visible {
-  outline: 2px solid var(--focus-color);
+  outline: 3px solid var(--focus-color);
   outline-offset: 2px;
 }
 

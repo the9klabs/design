@@ -150,7 +150,7 @@ const handleLinkClick = (link: I9kNavigationLink, event: MouseEvent) => {
 
 .i9k-profile-menu__trigger:hover :deep(.i9k-avatar),
 .i9k-profile-menu__trigger[aria-expanded='true'] :deep(.i9k-avatar) {
-  border-color: var(--primary-color);
+  border-color: var(--primary-text-color);
 }
 
 .i9k-profile-menu__trigger:focus-visible {
@@ -244,5 +244,11 @@ const handleLinkClick = (link: I9kNavigationLink, event: MouseEvent) => {
   display: grid;
   padding-block-start: var(--spacing-6);
   border-block-start: 1px solid var(--border-color);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .i9k-profile-menu__trigger :deep(.i9k-avatar) {
+    transition: none;
+  }
 }
 </style>

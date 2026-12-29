@@ -78,6 +78,11 @@ withDefaults(
   letter-spacing: 0.3px;
 }
 
+/* Arabic letters join, so any spacing pulls them apart or pushes them together. */
+.i9k-badge:where(:lang(ar), .i9k-arabic *) {
+  letter-spacing: 0;
+}
+
 .i9k-badge--tag.i9k-badge--sm {
   --i9k-badge-padding-block: var(--spacing-2);
   --i9k-badge-padding-inline: var(--spacing-5);

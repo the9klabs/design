@@ -191,7 +191,7 @@ const meterAttrs = computed(() => ({
 /* Focusable only with a description, to open its tooltip from a keyboard. */
 .i9k-level-meter[tabindex]:focus-visible {
   border-radius: var(--radius-sm);
-  outline: 2px solid var(--primary-text-color);
+  outline: 3px solid var(--focus-color);
   outline-offset: 2px;
 }
 </style>
