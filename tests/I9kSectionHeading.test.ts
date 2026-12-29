@@ -19,4 +19,25 @@ describe('I9kSectionHeading', () => {
     expect(title.classes()).not.toContain('title');
     expect(wrapper.get('.section-heading-description').text()).toBe('Section supporting copy');
   });
+
+  it('renders the eyebrow above the heading, outside it', () => {
+    const wrapper = mount(I9kSectionHeading, {
+      props: { title: 'Books', eyebrow: 'Reading', id: 'books' },
+    });
+
+    const eyebrow = wrapper.get('p.section-heading-eyebrow');
+    expect(eyebrow.text()).toBe('Reading');
+    expect(wrapper.element.firstElementChild).toBe(eyebrow.element);
+
+    const title = wrapper.get('h2');
+    expect(title.text()).toBe('Books');
+    expect(title.attributes('id')).toBe('books');
+  });
+
+  it.each([undefined, null, ''])('renders no eyebrow for %s', (eyebrow) => {
+    const wrapper = mount(I9kSectionHeading, { props: { title: 'Books', eyebrow } });
+
+    expect(wrapper.find('.section-heading-eyebrow').exists()).toBe(false);
+    expect(wrapper.element.firstElementChild?.tagName).toBe('H2');
+  });
 });

@@ -165,6 +165,20 @@ describe('scoped existing component compiled styles', () => {
     expect(stylesheet.index(arabic!)).toBeGreaterThan(stylesheet.index(latin!));
   });
 
+  it('sets Arabic section eyebrows in the Arabic font and keeps their letters joined', async () => {
+    const stylesheet = await buildComponentStylesheet('I9kSectionHeading');
+    const arabic = findRule(stylesheet, 'letter-spacing', '0', '.section-heading-eyebrow');
+    const latin = findRule(stylesheet, 'letter-spacing', '.08em', '.section-heading-eyebrow');
+
+    expect(arabic?.selector).toContain(':lang(ar)');
+    expect(arabic?.selector).toContain('.i9k-arabic *');
+    expect(declarations(arabic).get('font-family')).toBe('var(--font-arabic-sans)');
+    // The primary section remaps this token, so the label stays readable on the green.
+    expect(declarations(latin).get('color')).toBe('var(--text-color-light)');
+    // :where() adds nothing to the specificity, so the later rule is the one that applies.
+    expect(stylesheet.index(arabic!)).toBeGreaterThan(stylesheet.index(latin!));
+  });
+
   it('makes the current SideNav link heavier than the others, which base.css sets in bold', async () => {
     const stylesheet = await buildComponentStylesheet('I9kSideNav');
     const weights = new Map<string, number>();
