@@ -40,4 +40,17 @@ describe('I9kPageHeader', () => {
     expect(wrapper.get('h1').text()).toBe('عملي، مش كلام');
     expect(wrapper.get('h1 em.i9k-accent-text').text()).toBe('مش كلام');
   });
+
+  it('renders a missing title blank and a numeric one as its digits', () => {
+    const titleText = (title: unknown) =>
+      mount(I9kPageHeader, {
+        props: { title: title as string },
+        // Vue warns about the prop's type, which is the point here.
+        global: { config: { warnHandler: () => {} } },
+      }).get('h1').element.textContent;
+
+    expect(titleText(undefined)).toBe('');
+    expect(titleText(null)).toBe('');
+    expect(titleText(404)).toBe('404');
+  });
 });

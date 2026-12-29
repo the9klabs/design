@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, toDisplayString } from 'vue';
 
 import { splitAccentText } from '../utils/accentText';
 
 const props = defineProps<{ text: string }>();
 
-const segments = computed(() => splitAccentText(props.text));
+// Titles come from data, so a missing or numeric one renders as `{{ }}` would render it.
+const segments = computed(() => splitAccentText(toDisplayString(props.text)));
 </script>
 
 <template>

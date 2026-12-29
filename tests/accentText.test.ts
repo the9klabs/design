@@ -48,4 +48,8 @@ describe('splitAccentText', () => {
   ])('leaves %s as typed', (title) => {
     expect(splitAccentText(title)).toEqual([plain(title)]);
   });
+
+  it('keeps a literal asterisk beside a marked phrase', () => {
+    expect(splitAccentText('2*3 is *six*')).toEqual([plain('2*3 is '), accent('six')]);
+  });
 });
