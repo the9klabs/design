@@ -22,6 +22,8 @@ Tuning: set --i9k-band-bg (the fill) or --i9k-band-padding (the block padding) f
 
 IMPORTANT: it only paints. It does not alternate by itself, so wrap every other section yourself.
 
+IMPORTANT: the band pads only itself. Give the plain sections between bands block padding of their own, at the top too, or the heading after a band sits against its edge.
+
 IMPORTANT: inside the page column, do not put an I9kContainer in the band, or the gutter comes off twice on a phone. Outside a column, put one inside the band to hold the content.
 
 IMPORTANT: for the green band, use I9kSection with variant="primary" and full-width instead.
@@ -33,6 +35,7 @@ Usage:
 </I9kBand>`,
   gotchas: [
     'It only paints the fill and block padding; alternate by wrapping every other section yourself.',
+    'The band pads only itself. Give the plain sections between bands block padding of their own, at the top too, or the heading after a band sits against its edge.',
     'An ancestor with `overflow: hidden`, `clip` or `auto` cuts the fill off at that ancestor edge, and the fill paints over the background of a non-positioned side column beside the page column.',
     'Inside the page column, do not put an I9kContainer in the band: the gutter comes off twice on a phone. Outside a column, put one inside it.',
     'With `as="section"` it is a region landmark only when named with `aria-labelledby` or `aria-label`.',
