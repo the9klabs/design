@@ -21,7 +21,7 @@ Behavior: the root is exactly the column wide once the viewport allows it, and c
 
 Alignment: I9kNavigation's bar and I9kFooter's content render inside an I9kContainer of their own, and I9kPageContainer derives its width from the same token, so anything you put in an I9kContainer lines up with the brand in the header and the columns in the footer. To give a whole area the wide column, chrome included (an admin area, say), redefine --container-width-md: var(--container-width-lg) on that area's root element instead of passing size="lg" to each container.
 
-IMPORTANT: a background or a full-bleed band goes on the element around the container, not on it: a <section> with the fill wraps the I9kContainer that holds the content.
+IMPORTANT: a background or a full-bleed band goes on the element around the container, not on it: a <section> with the fill wraps the I9kContainer that holds the content. For a neutral band behind a section already inside the column, use I9kBand instead.
 
 IMPORTANT: do not nest one I9kContainer inside another. The inner one measures its 100% from the outer column and takes the gutter off again, so on a phone the content loses the gutter twice. A narrower block inside a column is a plain element with max-width and margin-inline: auto.
 
@@ -37,7 +37,7 @@ Usage:
   <I9kText v-for="paragraph in terms" :key="paragraph">{{ paragraph }}</I9kText>
 </I9kContainer>`,
   gotchas: [
-    "It sets only width and centring. Padding, backgrounds, flex and min-height are the caller's; a full-bleed band is an element around the container.",
+    "It sets only width and centring. Padding, backgrounds, flex and min-height are the caller's; a full-bleed band is an element around the container, or an I9kBand for a neutral band behind a section already inside the column.",
     'Do not nest containers: the inner one takes the gutter off a second time on narrow viewports. A narrower block inside a column is `max-width` + `margin-inline: auto`.',
     "`size` picks the column (`--container-width-sm|md|lg`), not the gutter. To widen a whole area including its header and footer, redefine `--container-width-md` on the area's root.",
     'I9kNavigation and I9kFooter already render their content in one; do not wrap them in another container.',

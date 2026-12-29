@@ -140,17 +140,21 @@ Light: `--surface-sunken-color`, `hsl(0 0% 96%)` on the 98% page. Dark: `--surfa
 - Light stays at 96% because one step stronger meets `--surface-hover-color` (94%), and a ghost
   `I9kIconButton` on the band would lose its hover fill.
 - In light the order is page, band, panel. In dark a resting panel or control shares the band's
-  fill and is told apart by its border (`--border-color`, 25%); hover fills (18%) stay clear.
+  fill and is told apart by its border (`--border-color`, 25%); hover fills (18%) stay clear,
+  except on a linked `I9kTimelineCard`, whose borderless hover fill is `--surface-color` itself and
+  so disappears on the dark band.
 - A green tint is ruled out: `--selected-bg-color` and `--success-bg-color` are that tint and
   already mean "selected" and "success", and green emphasis belongs to the primary band.
 - No theme token is re-mapped, so status colours, modals, tooltips and toasts behave on the band
   as they do on the page.
 - Known overlap: in the light theme, components that use `--surface-sunken-color` themselves lose
-  that step on the band: the pressed state of a default `I9kButton` and `I9kIconButton` (transient,
-  and the press still moves the button 1px), `I9kChat`'s footer, the floor of `I9kNinoMaze`, and
+  that step on the band: the pressed state of every `I9kIconButton` except primary and of every
+  `I9kButton` except primary, link and an active filter or page button (transient, and the press
+  still moves the button 1px), `I9kChat`'s footer, the floor of `I9kNinoMaze`, and
   `I9kRevealImage`'s placeholder. A light hover fill is also two points from the band where it is
   four from the page, so it reads fainter. In the dark theme, resting `--surface-color` surfaces
-  keep only their border. The registry entry lists these as a gotcha.
+  keep only their border, and a linked `I9kTimelineCard` loses its hover fill. The registry
+  entry lists these as a gotcha.
 
 ### Accessibility
 

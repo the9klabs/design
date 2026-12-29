@@ -509,20 +509,21 @@ describe('scoped existing component compiled styles', () => {
 
     stylesheet.walkDecls((decl) => {
       if (
-        /^(width|min-width|background|background-color)$/.test(decl.prop) ||
-        /^margin/.test(decl.prop)
+        /^((min-|max-)?(width|inline-size)|background|background-color)$/.test(decl.prop) ||
+        /^(margin|padding(?!-block$))/.test(decl.prop)
       ) {
         boxes.push(`${decl.prop}: ${decl.value}`);
       }
     });
 
     expect(band.get('border-image-source')).toContain('var(--i9k-band-bg)');
-    expect(band.get('border-image-slice')).toContain('fill');
-    expect(band.get('border-image-outset')).toContain('100vw');
+    expect(band.get('border-image-slice')).toBe('0 fill');
+    expect(band.get('border-image-outset')).toBe('0 100vw');
     expect(band.get('--i9k-band-padding')).toBe('var(--spacing-18)');
     expect(band.get('padding-block')).toBe('var(--i9k-band-padding)');
     // No fill under the column (a hairline where it meets the bleed), no vw box
-    // (a horizontal scrollbar), no margin (two bands in a row must meet).
+    // (a horizontal scrollbar), no margin (two bands in a row must meet), no
+    // inline padding or size (the content must keep the column's edge).
     expect(boxes).toEqual([]);
   });
 
