@@ -167,6 +167,7 @@ function toggle() {
   --text-color: var(--white-color);
   --text-color-light: color-mix(in srgb, var(--white-color) 85%, transparent);
   --primary-text-color: var(--white-color);
+  --accent-text-color: color-mix(in srgb, var(--accent-color) 30%, var(--white-color));
   --focus-color: var(--white-color);
   --primary-color: var(--white-color);
   --on-primary-color: var(--i9k-section-bg);
