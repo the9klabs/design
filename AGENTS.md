@@ -174,15 +174,24 @@ plans behind this work live in `docs/superpowers/`.
 - `I9kContainer` is the page column: the one measure `I9kNavigation`, `I9kFooter`,
   `I9kPageContainer` and every page section share, from the `--container-width-sm|md|lg` and
   `--container-gutter` tokens. It sets only width and centring, so padding, backgrounds and
-  min-height stay with the caller and a full-bleed band is an element around it. Do not nest one
-  inside another (the inner one takes the gutter off twice on a phone); a narrower block inside a
-  column is `max-width` plus `margin-inline: auto`. `size="lg"` widens one container; an area that
-  needs the wide column throughout, chrome included, redefines `--container-width-md` on its root.
+  min-height stay with the caller and a full-bleed band is an element around it, or an `I9kBand`
+  inside the column. Do not nest one container inside another (the inner one takes the gutter off
+  twice on a phone); a narrower block inside a column is `max-width` plus `margin-inline: auto`.
+  `size="lg"` widens one container; an area that needs the wide column throughout, chrome included,
+  redefines `--container-width-md` on its root.
   `I9kPageContainer` remains the page-level wrapper (flex column, minimum height) and derives its
   width from the same token through its own `--i9k-page-container-width`; its `size` is still the
   gutter, so its content lines up with the chrome only for `md`, or once the viewport is wider than
   the column plus twice that size's gutter (1304px for `lg`, 1232px for `sm`). Anything that must
   share the bar's edge on every viewport is an `I9kContainer`.
+- `I9kBand` is the neutral full-width band for pacing long pages; the caller alternates it. From
+  inside the page column it paints `--surface-sunken-color` in light and `--surface-color` in dark,
+  where the sunken step is too faint to see, with the same `border-image` outset as the green band.
+  It has no heading and re-maps no token, which is why it is its own component and not an
+  `I9kSection` variant: pages keep their `I9kSectionHeading`. A new component that paints either of
+  those colors at rest without a border disappears on the band in that theme, so check it there.
+  `tests/I9kExistingComponentStyles.test.ts` checks text on the fill for WCAG AA contrast in both
+  themes.
 - `I9kToaster` is the one place notifications appear: install `createI9kToaster()` per app, render
   one `<I9kToaster />` at the root before the page content in the tree (a toaster never announces a
   toast raised before its own setup ran, so one raised by a page's setup above it would be shown but

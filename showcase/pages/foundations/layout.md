@@ -45,6 +45,20 @@ bar and the columns in the footer.
    chrome included, redefine `--container-width-md: var(--container-width-lg)` on the area's root
    instead of passing `size="lg"` to each container.
 
+### Bands
+
+To pace a long page, wrap every other section in [`I9kBand`](/components/band). It works from inside
+the page column: its neutral fill reaches both viewport edges while the content keeps the column's
+edge, so it needs no container of its own. The hand-made form in rule 1 is still the one for a fill
+that goes around an `I9kContainer`.
+
+```vue
+<I9kBand as="section" aria-labelledby="process-heading">
+  <I9kSectionHeading id="process-heading" title="How we work" description="Three steps, one team." />
+  <I9kGrid :columns="3">…</I9kGrid>
+</I9kBand>
+```
+
 ## The page wrapper
 
 [`I9kPageContainer`](/components/page-container) is the page-level wrapper: a flex column with a

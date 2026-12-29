@@ -2,6 +2,12 @@
 
 What was decided about this project, and why. Newest first. A replaced decision stays here and points to the one that replaced it.
 
+## 2026-12-29: The content of a full-width band stays on the shared page column
+
+- **Why:** So the navbar, sections and footer keep one edge.
+- **Source:** [Issue #57](https://github.com/the9klabs/design/issues/57), Constraints
+- **Replaced by:** Nothing
+
 ## 2026-12-29: The side nav's icons are pixel art
 
 - **Why:** The owner's icons are pixel art. Pixel icons were kept to lesson content before.
