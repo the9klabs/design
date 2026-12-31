@@ -5,8 +5,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import I9kBandanaAvatar from '../src/components/I9kBandanaAvatar.vue';
 import I9kRevealImage from '../src/components/I9kRevealImage.vue';
+import { BANDANA_PIXELS } from '../src/data/bandana';
 
-const props = { src: '/me.webp', alt: 'Abdelrahman Ismail', bandanaSrc: '/bandana.webp' };
+const photoProps = { src: '/me.webp', alt: 'Abdelrahman Ismail' };
+const props = { ...photoProps, bandanaSrc: '/bandana.webp' };
 
 // The bandana starts two animation frames after it is asked to, so that a
 // replay restarts the CSS animation. The frames are run by hand here.
@@ -171,14 +173,60 @@ describe('I9kBandanaAvatar', () => {
     expect(html).not.toMatch(/\sstyle=/);
   });
 
-  it('draws a pixel ring only when asked to', () => {
-    const round = mount(I9kBandanaAvatar, { props });
-    expect(round.classes()).not.toContain('i9k-bandana-avatar--pixel');
-
-    const pixel = mount(I9kBandanaAvatar, { props: { ...props, pixel: true } });
+  it('draws a pixel ring unless asked for a smooth one', () => {
+    const pixel = mount(I9kBandanaAvatar, { props });
     expect(pixel.classes()).toContain('i9k-bandana-avatar--pixel');
     expect(pixel.get('img').attributes('alt')).toBe('Abdelrahman Ismail');
+
+    const smooth = mount(I9kBandanaAvatar, { props: { ...props, pixel: false } });
+    expect(smooth.classes()).not.toContain('i9k-bandana-avatar--pixel');
   });
+
+  it.each([true, false])('draws its own pixel bandana with no image given (pixel: %s)', (pixel) => {
+    const wrapper = mount(I9kBandanaAvatar, { props: { ...photoProps, pixel } });
+
+    expect(wrapper.findAll('img')).toHaveLength(1);
+    const bandana = wrapper.get('svg[data-bandana]');
+    expect(bandana.attributes()).toMatchObject({
+      viewBox: '0 0 22 7',
+      'shape-rendering': 'crispEdges',
+      'aria-hidden': 'true',
+      focusable: 'false',
+    });
+    expect(bandana.findAll('path').map((path) => path.attributes('data-ink'))).toEqual([
+      'l',
+      'o',
+      'k',
+      'd',
+    ]);
+  });
+
+  it('keeps the bandana on its grid', () => {
+    expect(BANDANA_PIXELS).toHaveLength(7);
+    for (const row of BANDANA_PIXELS) expect(row).toMatch(/^[.oldk]{22}$/);
+  });
+
+  it('shows an image given to it in place of its own bandana', () => {
+    const wrapper = mount(I9kBandanaAvatar, { props });
+
+    expect(wrapper.find('svg').exists()).toBe(false);
+    expect(wrapper.get('[data-bandana]').attributes('src')).toBe('/bandana.webp');
+  });
+
+  it.each(['eager', 'lazy'] as const)(
+    'draws its own bandana as soon as the %s photo has loaded',
+    async (loading) => {
+      const wrapper = mount(I9kBandanaAvatar, { props: { ...photoProps, loading } });
+      await runFrames();
+      await wrapper.vm.$nextTick();
+      expect(isPlaying(wrapper)).toBe(false);
+
+      await wrapper.get('img').trigger('load');
+      await runFrames();
+      await wrapper.vm.$nextTick();
+      expect(isPlaying(wrapper)).toBe(true);
+    },
+  );
 
   it('passes attributes such as a class to its root', () => {
     const wrapper = mount(I9kBandanaAvatar, { props, attrs: { class: 'hero-avatar' } });
@@ -228,6 +276,10 @@ describe('I9kBandanaAvatar styles', () => {
 
     expect(css).toContain('prefers-reduced-motion');
     expect(reduced).toContain('i9k-bandana-avatar__bandana--playing');
+    // The pixel bandana's animation has a stronger selector, so it is stopped by name.
+    expect(reduced).toContain(
+      '.i9k-bandana-avatar__bandana--pixel.i9k-bandana-avatar__bandana--playing',
+    );
     expect(reduced).toMatch(/animation:\s*none/);
     expect(reduced).toMatch(/opacity:\s*0/);
   });

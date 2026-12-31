@@ -18,7 +18,8 @@ Use a pixel accent only for:
 - **numbers and identifiers**: scores, counts, amounts, dates, references, codes;
 - **what a lesson holds**: a prompt, a file, a quiz, the lock on it, and the check on a finished one;
 - **the rows of a side menu**: the icon beside each page's name in `I9kSideNav`;
-- **an identity mark** when a person has no photo.
+- **an identity mark** when a person has no photo;
+- **the author's photo** in `I9kBandanaAvatar`: its ring and its bandana, never the photo itself.
 
 Never use it for panels, cards, buttons, inputs, other navigation, headings or body text. Those stay in
 the calm language, so an accent keeps meaning something.
@@ -48,8 +49,8 @@ Arabic font itself.
 ## Components
 
 `I9kPixelMeter` draws progress and levels in pixel blocks, `I9kPixelAvatar` is an identity mark
-drawn from a seed, and `I9kPixelIcon` marks what a lesson holds and
-the rows of a side menu.
+drawn from a seed, `I9kPixelIcon` marks what a lesson holds and
+the rows of a side menu, and `I9kBandanaAvatar` puts a pixel ring and bandana on the author's photo.
 
 ```vue demo
 <div style="display: grid; gap: var(--spacing-6)">
