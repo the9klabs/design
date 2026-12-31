@@ -1,36 +1,42 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue';
 
+import { BANDANA_PIXELS } from '../data/bandana';
 import type { I9kComponentSize } from '../types/components';
+import { pixelInkPaths } from '../utils/pixelArt';
 import I9kRevealImage from './I9kRevealImage.vue';
 
 // The displayed diameter of each size, in CSS pixels: the lazy photo's width and height
 // attributes, which give its placeholder a square box before the photo arrives.
 const SIZE_PX: Record<I9kComponentSize, number> = { sm: 128, md: 176, lg: 224 };
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     /** The photo. A square image; it is cropped to a circle. */
     src: string;
     /** The photo's alternative text. Pass '' when the person is named beside it. */
     alt: string;
-    /** The bandana drawn over the eyes: a wide image with a transparent background. */
-    bandanaSrc: string;
+    /**
+     * An image to use in place of the pixel-art bandana the component draws over the eyes:
+     * a wide one with a transparent background.
+     */
+    bandanaSrc?: string;
     size?: I9kComponentSize;
-    /** Draws the ring and the photo's edge in square pixel steps instead of a smooth circle. */
+    /** Draws the ring and the photo's edge in square pixel steps; false for a smooth circle. */
     pixel?: boolean;
     /**
      * 'lazy' for an avatar below the fold: the photo then loads as it comes near the view,
-     * through I9kRevealImage, and the bandana draws when both images have arrived.
+     * through I9kRevealImage, and the bandana draws once it has arrived.
      */
     loading?: 'eager' | 'lazy';
   }>(),
-  { size: 'md', pixel: false, loading: 'eager' },
+  { bandanaSrc: undefined, size: 'md', pixel: true, loading: 'eager' },
 );
 
 const clip = useTemplateRef<HTMLElement>('clip');
 const bandana = useTemplateRef<HTMLImageElement>('bandana');
 const isPlaying = ref(false);
+const bandanaInks = pixelInkPaths(BANDANA_PIXELS);
 
 let photoLoaded = false;
 let bandanaLoaded = false;
@@ -60,10 +66,10 @@ function restart() {
   });
 }
 
-// The first draw waits for both images: a bandana that draws before its own
-// file has arrived draws nothing.
+// The first draw waits for the photo and, when the bandana is an image, for that
+// too: one that draws before its own file has arrived draws nothing.
 function playOnce() {
-  if (hasPlayed || !photoLoaded || !bandanaLoaded) return;
+  if (hasPlayed || !photoLoaded || (props.bandanaSrc && !bandanaLoaded)) return;
   hasPlayed = true;
   restart();
 }
@@ -125,6 +131,7 @@ onBeforeUnmount(cancelReplay);
         @load="onPhotoLoad"
       />
       <img
+        v-if="bandanaSrc"
         ref="bandana"
         :class="[
           'i9k-bandana-avatar__bandana',
@@ -139,22 +146,38 @@ onBeforeUnmount(cancelReplay);
         decoding="async"
         @load="onBandanaLoad"
       />
+      <svg
+        v-else
+        :class="[
+          'i9k-bandana-avatar__bandana',
+          'i9k-bandana-avatar__bandana--pixel',
+          { 'i9k-bandana-avatar__bandana--playing': isPlaying },
+        ]"
+        :viewBox="`0 0 ${BANDANA_PIXELS[0]!.length} ${BANDANA_PIXELS.length}`"
+        shape-rendering="crispEdges"
+        aria-hidden="true"
+        focusable="false"
+        data-bandana
+      >
+        <path v-for="[ink, d] in bandanaInks" :key="ink" :data-ink="ink" :d="d" />
+      </svg>
     </span>
   </span>
 </template>
 
 <style scoped>
 /* A round photo of a person with a bandana that draws itself across the
-   eyes, once when the images load and again whenever a pointer enters. The
+   eyes, once when the photo loads and again whenever a pointer enters. The
    bandana's place is in percentages of the photo, so it follows the size;
    the defaults fit the photo this was drawn for, and another photo moves it
    through the --i9k-bandana-avatar-bandana-* properties. */
 .i9k-bandana-avatar {
   --i9k-bandana-avatar-size: 11rem;
-  --i9k-bandana-avatar-bandana-top: 38%;
-  --i9k-bandana-avatar-bandana-left: 35%;
-  --i9k-bandana-avatar-bandana-width: 44%;
-  --i9k-bandana-avatar-bandana-tilt: -2deg;
+  --i9k-bandana-avatar-bandana-top: 25%;
+  --i9k-bandana-avatar-bandana-left: 32.5%;
+  --i9k-bandana-avatar-bandana-width: 30%;
+  --i9k-bandana-avatar-bandana-tilt: -3deg;
+  --i9k-bandana-avatar-bandana-color: var(--accent-color);
 
   position: relative;
   display: inline-block;
@@ -202,7 +225,7 @@ onBeforeUnmount(cancelReplay);
 
 .i9k-bandana-avatar--pixel .i9k-bandana-avatar__clip {
   border-radius: 0;
-  background: #4ade80;
+  background: var(--primary-color);
   /* prettier-ignore */
   clip-path: polygon(
     57% 0, 57% 1%, 62% 1%, 62% 2%, 66% 2%, 66% 3%, 68% 3%, 68% 4%,
@@ -295,6 +318,29 @@ onBeforeUnmount(cancelReplay);
   animation: i9k-bandana-avatar-draw 2.35s ease-out both;
 }
 
+/* The bandana the component draws. It takes no tilt: turned pixels are no
+   longer square to the ring's. */
+.i9k-bandana-avatar__bandana--pixel {
+  fill: var(--i9k-bandana-avatar-bandana-color);
+  transform: none;
+}
+
+.i9k-bandana-avatar__bandana--pixel [data-ink='l'] {
+  fill: color-mix(in srgb, var(--i9k-bandana-avatar-bandana-color), white 30%);
+}
+
+.i9k-bandana-avatar__bandana--pixel [data-ink='d'] {
+  fill: color-mix(in srgb, var(--i9k-bandana-avatar-bandana-color), black 30%);
+}
+
+.i9k-bandana-avatar__bandana--pixel [data-ink='k'] {
+  fill: color-mix(in srgb, var(--i9k-bandana-avatar-bandana-color), black 50%);
+}
+
+.i9k-bandana-avatar__bandana--pixel.i9k-bandana-avatar__bandana--playing {
+  animation-name: i9k-bandana-avatar-draw-pixels;
+}
+
 /* The clip grows from the left edge to a torn right edge, holds, then the
    whole bandana fades. */
 @keyframes i9k-bandana-avatar-draw {
@@ -349,10 +395,52 @@ onBeforeUnmount(cancelReplay);
   }
 }
 
+/* The same beats in pixels: a stepped edge crosses the 22 columns one whole
+   column at a time (25 steps, as its rows are up to three columns apart), and
+   the fade goes in four. */
+@keyframes i9k-bandana-avatar-draw-pixels {
+  0% {
+    opacity: 1;
+    /* prettier-ignore */
+    clip-path: polygon(
+      -14% 0, -4.545% 0, -4.545% 14.286%, -13.636% 14.286%, -13.636% 28.571%,
+      0% 28.571%, 0% 42.857%, -9.091% 42.857%, -9.091% 57.143%,
+      0% 57.143%, 0% 71.429%, -13.636% 71.429%, -13.636% 85.714%,
+      -4.545% 85.714%, -4.545% 100%, -14% 100%
+    );
+    animation-timing-function: steps(25);
+  }
+
+  30%,
+  90% {
+    opacity: 1;
+    /* prettier-ignore */
+    clip-path: polygon(
+      -14% 0, 109.091% 0, 109.091% 14.286%, 100% 14.286%, 100% 28.571%,
+      113.636% 28.571%, 113.636% 42.857%, 104.545% 42.857%, 104.545% 57.143%,
+      113.636% 57.143%, 113.636% 71.429%, 100% 71.429%, 100% 85.714%,
+      109.091% 85.714%, 109.091% 100%, -14% 100%
+    );
+    animation-timing-function: steps(4);
+  }
+
+  100% {
+    opacity: 0;
+    /* prettier-ignore */
+    clip-path: polygon(
+      -14% 0, 109.091% 0, 109.091% 14.286%, 100% 14.286%, 100% 28.571%,
+      113.636% 28.571%, 113.636% 42.857%, 104.545% 42.857%, 104.545% 57.143%,
+      113.636% 57.143%, 113.636% 71.429%, 100% 71.429%, 100% 85.714%,
+      109.091% 85.714%, 109.091% 100%, -14% 100%
+    );
+  }
+}
+
 /* No bandana at all: it is only ever seen moving. */
 @media (prefers-reduced-motion: reduce) {
   .i9k-bandana-avatar__bandana,
-  .i9k-bandana-avatar__bandana--playing {
+  .i9k-bandana-avatar__bandana--playing,
+  .i9k-bandana-avatar__bandana--pixel.i9k-bandana-avatar__bandana--playing {
     opacity: 0;
     animation: none;
   }

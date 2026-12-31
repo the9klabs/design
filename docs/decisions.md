@@ -2,6 +2,12 @@
 
 What was decided about this project, and why. Newest first. A replaced decision stays here and points to the one that replaced it.
 
+## 2026-12-31: The bandana avatar's bandana is pixel art the component draws, and its ring is forest green pixels unless a page asks for a smooth one
+
+- **Why:** The owner wants the pixel ring 9k.school already uses, in the brand's green. The photo itself stays a real photo. `bandanaSrc` stays as an option, so a site that passes its own image keeps it.
+- **Source:** The owner, in chat
+- **Replaced by:** Nothing
+
 ## 2026-12-29: The content of a full-width band stays on the shared page column
 
 - **Why:** So the navbar, sections and footer keep one edge.

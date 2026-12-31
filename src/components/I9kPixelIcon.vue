@@ -4,6 +4,7 @@ import { computed } from 'vue';
 import { I9K_PIXEL_ICONS } from '../icons/pixelIcons';
 import type { I9kPixelIconTone } from '../types/components';
 import type { I9kPixelIconName } from '../types/icons';
+import { pixelInkPaths } from '../utils/pixelArt';
 
 /**
  * A small pixel drawing of what a lesson holds or where a menu row leads, with
@@ -19,18 +20,7 @@ const props = withDefaults(
   { tone: 'accent' },
 );
 
-// One path per ink, a run of equal pixels being one rectangle in it.
-const inks = computed(() => {
-  const paths = new Map<string, string>();
-  I9K_PIXEL_ICONS[props.name].forEach((row, y) => {
-    for (const run of row.matchAll(/([oldwk])\1*/g)) {
-      const ink = run[1]!;
-      const width = run[0].length;
-      paths.set(ink, `${paths.get(ink) ?? ''}M${run.index} ${y}h${width}v1h-${width}z`);
-    }
-  });
-  return [...paths];
-});
+const inks = computed(() => pixelInkPaths(I9K_PIXEL_ICONS[props.name]));
 </script>
 
 <template>
