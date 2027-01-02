@@ -547,6 +547,25 @@ describe('scoped existing component compiled styles', () => {
     expect(boxes).toEqual([]);
   });
 
+  it('keeps the focus ring off the green of the I9kPixelPanel bar, and its box drawn in forced colors', async () => {
+    const stylesheet = await buildComponentStylesheet('I9kPixelPanel');
+    const bar = findRule(
+      stylesheet,
+      '--focus-color',
+      'var(--on-primary-color)',
+      '.i9k-pixel-panel__bar',
+    );
+    const forced: Rule[] = [];
+
+    stylesheet.walkRules((rule) => {
+      if (isMediaRule(rule, 'forced-colors')) forced.push(rule);
+    });
+
+    expect(bar?.selector).toContain('.i9k-pixel-panel--primary');
+    expect(forced).toHaveLength(1);
+    expect(hasDeclaration(forced[0], 'border', '1px solid')).toBe(true);
+  });
+
   it('drops the I9kBand fill in forced colors', async () => {
     const stylesheet = await buildComponentStylesheet('I9kBand');
     const forced: Rule[] = [];

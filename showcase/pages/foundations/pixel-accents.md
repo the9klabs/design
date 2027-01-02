@@ -17,12 +17,14 @@ Use a pixel accent only for:
 - **achievements**: what was earned, what is still locked;
 - **numbers and identifiers**: scores, counts, amounts, dates, references, codes;
 - **what a lesson holds**: a prompt, a file, a quiz, the lock on it, and the check on a finished one;
+- **the box around it**: `I9kPixelPanel`, for a lesson's prompt, code, link, note, quiz or file;
 - **the rows of a side menu**: the icon beside each page's name in `I9kSideNav`;
 - **an identity mark** when a person has no photo;
 - **the author's photo** in `I9kBandanaAvatar`: its ring and its bandana, never the photo itself.
 
-Never use it for panels, cards, buttons, inputs, other navigation, headings or body text. Those stay in
-the calm language, so an accent keeps meaning something.
+Never use it for other panels, cards, buttons, inputs, other navigation, headings or body text. Those
+stay in the calm language, so an accent keeps meaning something. The button inside an `I9kPixelPanel`
+is a plain `I9kButton`.
 
 Outside a pixel accent, the one use of the monospace face for words is the `eyebrow` of
 `I9kSectionHeading`. It takes the face only, no pixel shapes, and the component switches to the
@@ -50,7 +52,7 @@ Arabic font itself.
 
 `I9kPixelMeter` draws progress and levels in pixel blocks, `I9kPixelAvatar` is an identity mark
 drawn from a seed, `I9kPixelIcon` marks what a lesson holds and
-the rows of a side menu, and `I9kBandanaAvatar` puts a pixel ring and bandana on the author's photo.
+the rows of a side menu, `I9kPixelPanel` is the box around what a lesson gives, and `I9kBandanaAvatar` puts a pixel ring and bandana on the author's photo.
 
 ```vue demo
 <div style="display: grid; gap: var(--spacing-6)">
@@ -58,6 +60,7 @@ the rows of a side menu, and `I9kBandanaAvatar` puts a pixel ring and bandana on
   <I9kPixelMeter :value="21" :max="100" :segments="false" tone="primary" label="Course progress"><template #end>21%</template></I9kPixelMeter>
   <I9kCluster><I9kPixelAvatar seed="user_1" /><I9kPixelAvatar seed="user_2" /><I9kPixelAvatar seed="user_3" /></I9kCluster>
   <I9kCluster><I9kPixelIcon name="prompt" /><I9kPixelIcon name="file" /><I9kPixelIcon name="quiz" /><I9kPixelIcon name="lock" tone="neutral" /><I9kPixelIcon name="check" tone="primary" /></I9kCluster>
+  <I9kPixelPanel><template #bar><I9kPixelIcon name="file" /><strong>checklist.pdf</strong></template><template #action><I9kButton size="sm">Download</I9kButton></template></I9kPixelPanel>
 </div>
 ```
 

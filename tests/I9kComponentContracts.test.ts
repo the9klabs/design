@@ -72,6 +72,10 @@ const tabsExports = [
 
 const bandExports = ["export { default as I9kBand } from './components/I9kBand.vue';"] as const;
 
+const pixelPanelExports = [
+  "export { default as I9kPixelPanel } from './components/I9kPixelPanel.vue';",
+] as const;
+
 const containerExports = [
   "export { default as I9kContainer } from './components/I9kContainer.vue';",
 ] as const;
@@ -200,6 +204,10 @@ describe('shared component contracts', () => {
   });
 
   it.each(bandExports)('exports %s', (statement) => {
+    expect(indexSource).toContain(statement);
+  });
+
+  it.each(pixelPanelExports)('exports %s', (statement) => {
     expect(indexSource).toContain(statement);
   });
 

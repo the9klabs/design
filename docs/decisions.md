@@ -2,6 +2,12 @@
 
 What was decided about this project, and why. Newest first. A replaced decision stays here and points to the one that replaced it.
 
+## 2027-01-02: What a lesson gives the learner sits in a pixel box, the one panel in the pixel look
+
+- **Why:** 9k.school drew these boxes itself, and the owner wants them to change with the design language. Pixel accents were never for panels before; every other panel stays `I9kPanel`. The line, a step of the corners and a pixel of the icons are all 2px, and the buttons inside are plain `I9kButton`s.
+- **Source:** The owner, for 9k.school's lesson page
+- **Replaced by:** Nothing
+
 ## 2026-12-31: The bandana avatar's bandana is pixel art the component draws, and its ring is forest green pixels unless a page asks for a smooth one
 
 - **Why:** The owner wants the pixel ring 9k.school already uses, in the brand's green. The photo itself stays a real photo. `bandanaSrc` stays as an option, so a site that passes its own image keeps it.
