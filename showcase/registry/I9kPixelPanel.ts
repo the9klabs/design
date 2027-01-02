@@ -29,6 +29,7 @@ Usage:
   Save the current state as a commit.
 </I9kPixelPanel>`,
   gotchas: [
+    'A name too long for the bar wraps under the icon, and the button under the name. To keep a long name beside the icon, give it `flex: 1 1 0`.',
     'Use `tone="primary"` for the prompt a learner should act on, not for every box on the page.',
     'The corners are a `clip-path`, which also cuts a `box-shadow` or an outline drawn past the line. The bar leaves 8px around its button, enough for the 6px focus ring of `I9kButton`.',
     'For code that scrolls sideways edge to edge, set `--i9k-pixel-panel-padding: 0` on the panel and pad the `<pre>` itself.',

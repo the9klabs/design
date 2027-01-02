@@ -91,13 +91,16 @@ defineSlots<{
   background: var(--surface-color);
 }
 
+/* A long name wraps: the clipped corners would cut off what overflows. */
 .i9k-pixel-panel__bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--spacing-4);
+  gap: var(--spacing-3) var(--spacing-4);
   padding: var(--spacing-4);
   padding-inline-start: var(--spacing-6);
   background: var(--i9k-pixel-panel-bar-bg);
+  overflow-wrap: anywhere;
 }
 
 .i9k-pixel-panel__bar:not(:last-child) {

@@ -52,6 +52,18 @@ export const LessonResources: Story = {
   }),
 };
 
+export const LongName: Story = {
+  render: () => ({
+    components,
+    template: `
+      <I9kPixelPanel>
+        <template #bar><I9kPixelIcon name="file" /><strong>the-complete-ai-native-software-engineer-release-checklist-2027.pdf</strong></template>
+        <template #action><I9kButton size="sm">Download</I9kButton></template>
+      </I9kPixelPanel>
+    `,
+  }),
+};
+
 export const Rtl: Story = {
   render: () => ({
     components,
