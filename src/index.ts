@@ -1,5 +1,5 @@
 export type { I9kComponentSize, I9kIconButtonVariant, I9kTone } from './types/components';
-export type { I9kPixelIconTone, I9kPixelMeterTone } from './types/components';
+export type { I9kPixelIconTone, I9kPixelMeterTone, I9kPixelPanelTone } from './types/components';
 export type { I9kBadgeVariant } from './types/components';
 export type { I9kGlowPosition } from './types/components';
 export type { I9kGridColumns } from './types/components';
@@ -102,6 +102,7 @@ export { default as I9kInput } from './components/I9kInput.vue';
 export { default as I9kLevelMeter } from './components/I9kLevelMeter.vue';
 export { default as I9kPixelIcon } from './components/I9kPixelIcon.vue';
 export { default as I9kPixelMeter } from './components/I9kPixelMeter.vue';
+export { default as I9kPixelPanel } from './components/I9kPixelPanel.vue';
 export { default as I9kPixelAvatar } from './components/I9kPixelAvatar.vue';
 export { default as I9kTooltip } from './components/I9kTooltip.vue';
 export { default as I9kLinkCard } from './components/I9kLinkCard.vue';

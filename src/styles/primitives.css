@@ -616,8 +616,9 @@
 
 /* Pixel accents: a small, game-like mark of progress or achievement on top of
    the calm language. Only for progress and levels, achievements, numbers and
-   identifiers; never panels, buttons, inputs, navigation, headings or body
-   text (showcase: Foundations, Pixel accents). */
+   identifiers, and I9kPixelPanel around what a lesson gives; never other
+   panels, buttons, inputs, navigation, headings or body text (showcase:
+   Foundations, Pixel accents). */
 .i9k-pixel-corners {
   clip-path: polygon(
     0 var(--pixel-size),

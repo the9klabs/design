@@ -33,6 +33,7 @@ import { I9kLanguageSwitcherEntry } from './I9kLanguageSwitcher';
 import { I9kLevelMeterEntry } from './I9kLevelMeter';
 import { I9kPixelIconEntry } from './I9kPixelIcon';
 import { I9kPixelMeterEntry } from './I9kPixelMeter';
+import { I9kPixelPanelEntry } from './I9kPixelPanel';
 import { I9kPixelAvatarEntry } from './I9kPixelAvatar';
 import { I9kStickerEntry } from './I9kSticker';
 import { I9kLinkCardEntry } from './I9kLinkCard';
@@ -86,6 +87,7 @@ export const entries: ShowcaseEntry[] = [
   I9kLevelMeterEntry,
   I9kPixelIconEntry,
   I9kPixelMeterEntry,
+  I9kPixelPanelEntry,
   I9kStickerEntry,
   I9kLinkCardEntry,
   I9kTimelineCardEntry,

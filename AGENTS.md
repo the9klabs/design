@@ -200,6 +200,11 @@ plans behind this work live in `docs/superpowers/`.
   component that paints `--surface-color` without a border disappears on the dark band, so check it
   there. `tests/I9kExistingComponentStyles.test.ts` checks text on the fill for WCAG AA contrast in
   both themes.
+- `I9kPixelPanel` is the one panel in the pixel look, for what a lesson gives the learner. Its line is
+  the edge's background showing around the clipped box inside, not a border, so it follows the
+  stepped corners. 9k.school writes the same markup by hand where a lesson's text is an HTML string,
+  with the component's classes and its `__scopeId`, so a change to the class names or the nesting
+  needs a change there too.
 - `I9kToaster` is the one place notifications appear: install `createI9kToaster()` per app, render
   one `<I9kToaster />` at the root before the page content in the tree (a toaster never announces a
   toast raised before its own setup ran, so one raised by a page's setup above it would be shown but

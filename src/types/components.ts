@@ -27,6 +27,9 @@ export type I9kTone = 'neutral' | 'primary' | 'success' | 'warning' | 'danger';
 /** A pixel accent's colour: the accent for a level or an achievement, primary for progress. */
 export type I9kPixelMeterTone = 'accent' | 'primary';
 
+/** A pixel panel's colour: gray, or the primary green for the one to act on. */
+export type I9kPixelPanelTone = 'neutral' | 'primary';
+
 /** A pixel icon's colour: the accent orange, the primary green, or gray. */
 export type I9kPixelIconTone = 'accent' | 'primary' | 'neutral';
 
